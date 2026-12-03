@@ -2020,6 +2020,8 @@
     return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
   }
 
+  let updatePomodoroPropUiHook = () => {};
+
   function updatePomoUi() {
     if (pomoPill && pomoPillLabel && pomoPillTime) {
       pomoPill.classList.remove('focusing', 'breaking', 'paused');
@@ -2038,12 +2040,7 @@
       pomoPillTime.textContent = formatClock(pomo.remainingSec);
     }
 
-    const phaseEl = $('#pomoPhaseEl', pomoDrawerEl);
-    const clockEl = $('#pomoClockEl', pomoDrawerEl);
-    const metaEl = $('#pomoMetaEl', pomoDrawerEl);
-    if (phaseEl) phaseEl.textContent = pomo.phase.toUpperCase() + ' MODE';
-    if (clockEl) clockEl.textContent = formatClock(pomo.remainingSec);
-    if (metaEl) metaEl.textContent = `CYCLES: ${pomo.completedCycles}  WORK ${pomo.focusMins}M / BREAK ${pomo.breakMins}M`;
+    updatePomodoroPropUiHook();
   }
 
   // ---------------------------------------------------------------------------
@@ -2077,26 +2074,6 @@
     </label>`).join('');
     pomoDrawerEl.innerHTML = `
     ${roomMenuHeader("✦ DESK STATION", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "")}
-    <section class="dr-sec">
-      <h3>⏱ POMODORO / FOCUS</h3>
-      <div class="pomo-readout">
-        <div class="pomo-phase" id="pomoPhaseEl">${pomo.phase.toUpperCase()} MODE</div>
-        <div class="pomo-clock" id="pomoClockEl">${formatClock(pomo.remainingSec)}</div>
-        <div class="pomo-meta" id="pomoMetaEl">CYCLES: ${pomo.completedCycles}  WORK ${pomo.focusMins}M / BREAK ${pomo.breakMins}M</div>
-      </div>
-      <div class="grid2">
-        <button type="button" class="pxb ${pomo.phase === 'focus' ? 'on' : ''}" data-act="pomo-start"> ${pomo.phase === 'focus' ? 'FOCUSING' : 'START FOCUS'}</button>
-        <button type="button" class="pxb ${pomo.phase === 'paused' ? 'on' : ''}" data-act="pomo-pause"> ${pomo.phase === 'paused' ? 'RESUME' : 'PAUSE'}</button>
-        <button type="button" class="pxb ${pomo.phase === 'break' ? 'on' : ''}" data-act="pomo-break"> BREAK</button>
-        <button type="button" class="pxb" data-act="pomo-reset"> RESET</button>
-      </div>
-      <h3 style="margin-top:10px">PRESETS</h3>
-      <div class="grid3">
-        <button type="button" class="pxb ${pomo.focusMins === 25 ? 'on' : ''}" data-act="pomo-preset" data-v="25/5">25 / 5</button>
-        <button type="button" class="pxb ${pomo.focusMins === 45 ? 'on' : ''}" data-act="pomo-preset" data-v="45/10">45 / 10</button>
-        <button type="button" class="pxb ${pomo.focusMins === 15 ? 'on' : ''}" data-act="pomo-preset" data-v="15/5">15 / 5</button>
-      </div>
-    </section>
     <section class="dr-sec desk-tool-section">
       <h3>✎ NOTES</h3>
       <textarea id="deskNotesInput" class="desk-notes-input" rows="5" maxlength="5000" placeholder="Jot down an idea, reminder, or little thought">${escapeUiText(deskNotes)}</textarea>
@@ -3854,36 +3831,7 @@
       saveDeskTools(); playUiSfx('delete'); buildPomoDrawer(); return;
     }
     if (act === 'task-clear-done') { deskTasks = deskTasks.filter(t => !t.done); saveDeskTools(); playUiSfx('delete'); buildPomoDrawer(); return; }
-    if (act === 'pomo-start') {
-      if (pomo.phase !== 'focus') {
-        if (pomo.remainingSec <= 0 || pomo.phase === 'break' || pomo.phase === 'idle') {
-          pomo.remainingSec = pomo.focusMins * 60;
-        }
-        pomo.phase = 'focus';
-        say('Focus timer started! ' + pomo.focusMins + ' minutes of quiet focus.', 4200);
-      }
-    } else if (act === 'pomo-pause') {
-      if (pomo.phase === 'focus' || pomo.phase === 'break') {
-        pomo.pausedFrom = pomo.phase;
-        pomo.phase = 'paused';
-      } else if (pomo.phase === 'paused') {
-        pomo.phase = pomo.pausedFrom || 'focus';
-      }
-    } else if (act === 'pomo-break') {
-      pomo.phase = 'break';
-      pomo.remainingSec = pomo.breakMins * 60;
-      say('Break time! Stretch and take a breather.', 4200);
-    } else if (act === 'pomo-reset') {
-      pomo.phase = 'idle';
-      pomo.remainingSec = pomo.focusMins * 60;
-    } else if (act === 'pomo-preset') {
-      const [fM, bM] = (b.dataset.v || '25/5').split('/').map(Number);
-      pomo.focusMins = fM || 25;
-      pomo.breakMins = bM || 5;
-      if (pomo.phase === 'idle') pomo.remainingSec = pomo.focusMins * 60;
-    }
-    updatePomoUi();
-    buildPomoDrawer();
+    return;
   });
 
   // Pomodoro opens only when the desk is clicked.
@@ -7625,8 +7573,7 @@
       const id = target.id;
       if (id === 'claw') { retroSfx.play('blip'); openUfo(); return; }
       if (id === 'desk') {
-        if (pomo.phase === 'idle') { pomo.remainingSec = pomo.focusMins * 60; pomo.phase = 'focus'; updatePomoUi(); }
-        setPomoMode(true); retroSfx.play('book'); say('Your desk station is ready.', 2200); return;
+        setPomoMode(true); retroSfx.play('book'); say('Your notes and task list are waiting at the desk.', 2200); return;
       }
       if (id === 'closet') { retroSfx.play('dress'); openDressUp(); return; }
       if (id === 'lamp') {
@@ -8175,7 +8122,7 @@
       if (id !== 'tvDrawer' && id !== 'buildDrawer') el.classList.add('room-menu-standard');
       return el;
     };
-    const timerDrawer = makeExtraDrawer('timerDrawer', 'Timer and stopwatch');
+    const timerDrawer = makeExtraDrawer('timerDrawer', 'Pomodoro focus timer');
     // Radio audio is played directly from the station stream; no separate drawer/player UI.
     const radioDrawer = document.getElementById('radioDrawer');
     if (radioDrawer) radioDrawer.remove();
@@ -9191,7 +9138,7 @@
     // sits beside the desk.
     const FEATURE_PROPS = [
       {
-        id: 'alarmClock', label: 'TIMER & STOPWATCH', kind: 'floor', w: 52, h: 42, y: 185, x: 102, z: 30, on: true,
+        id: 'alarmClock', label: 'POMODORO CLOCK', kind: 'floor', w: 52, h: 42, y: 185, x: 102, z: 30, on: true,
         variants: ['PINK', 'MINT', 'LILAC'], draw: (v) => {
           const c = ['#ff9ebb', '#8bc9a8', '#bda2e8'][v % 3];
           return svg(52, 42, svgRect(5, 5, 42, 32, '#2c3e50') + svgRect(8, 8, 36, 25, c) + svgRect(12, 12, 28, 17, '#fff7ed') + '<path d="M19 3 L16 0 M33 3 L36 0" stroke="#2c3e50" stroke-width="3"/>' + circ(26, 20, 7, '#fff7ed', 1) + '<path d="M26 20 L26 15 M26 20 L30 22" stroke="#2c3e50" stroke-width="1.8" fill="none"/>' + svgRect(13, 34, 7, 4, '#2c3e50') + svgRect(32, 34, 7, 4, '#2c3e50'));
@@ -9456,194 +9403,86 @@
     // Keep the station controls directly on the boombox; no separate drawer is opened.
     const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-    // TIMER & STOPWATCH — local, browser-only timing tools.
-    // The countdown uses an absolute deadline; the stopwatch uses elapsed time,
-    // so both remain accurate if the tab is briefly suspended.
-    const TIMER_STOPWATCH_KEY = STORE_KEY + '.timerStopwatch.v1';
-    const blankTimerStopwatch = () => ({
-      timer: { durationMs: 5 * 60 * 1000, remainingMs: 5 * 60 * 1000, endsAt: 0, running: false },
-      stopwatch: { elapsedMs: 0, startedAt: 0, running: false, laps: [] }
-    });
-    let timerStopwatch = blankTimerStopwatch();
-    try {
-      const saved = JSON.parse(localStorage.getItem(TIMER_STOPWATCH_KEY) || 'null');
-      if (saved && typeof saved === 'object') {
-        const t = saved.timer || {}, w = saved.stopwatch || {};
-        timerStopwatch.timer = {
-          durationMs: Math.max(0, Number(t.durationMs) || 5 * 60000),
-          remainingMs: Math.max(0, Number(t.remainingMs) || 0),
-          endsAt: Math.max(0, Number(t.endsAt) || 0),
-          running: !!t.running
-        };
-        timerStopwatch.stopwatch = {
-          elapsedMs: Math.max(0, Number(w.elapsedMs) || 0),
-          startedAt: Math.max(0, Number(w.startedAt) || 0),
-          running: !!w.running,
-          laps: Array.isArray(w.laps) ? w.laps.slice(0, 100).map((lap, i) => ({
-            elapsedMs: Math.max(0, Number(lap.elapsedMs) || 0),
-            lapMs: Math.max(0, Number(lap.lapMs) || 0),
-            number: Number(lap.number) || i + 1
-          })) : []
-        };
-      }
-    } catch (_) { }
-    function saveTimerStopwatch() {
-      try { localStorage.setItem(TIMER_STOPWATCH_KEY, JSON.stringify(timerStopwatch)); } catch (_) { }
-    }
-    function formatStopwatchTime(ms, hundredths = false) {
-      ms = Math.max(0, Math.floor(ms));
-      const totalSeconds = Math.floor(ms / 1000);
-      const hours = Math.floor(totalSeconds / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-      const tenths = Math.floor((ms % 1000) / 100);
-      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}${hundredths ? '.' + tenths : ''}`;
-    }
-    function currentTimerRemaining() {
-      const t = timerStopwatch.timer;
-      return t.running ? Math.max(0, t.endsAt - Date.now()) : t.remainingMs;
-    }
-    function currentStopwatchElapsed() {
-      const w = timerStopwatch.stopwatch;
-      return w.elapsedMs + (w.running ? Math.max(0, Date.now() - w.startedAt) : 0);
-    }
-    let timerStopwatchTab = 'timer';
-    let timerStopwatchTick = 0;
-    function updateTimerStopwatchReadouts() {
-      const remaining = currentTimerRemaining();
-      const elapsed = currentStopwatchElapsed();
-      const timerReadout = $('#timerReadout', timerDrawer);
-      const stopwatchReadout = $('#stopwatchReadout', timerDrawer);
-      if (timerReadout) timerReadout.textContent = formatStopwatchTime(remaining);
-      if (stopwatchReadout) stopwatchReadout.textContent = formatStopwatchTime(elapsed, true);
-      const timerStatus = $('#timerStatus', timerDrawer);
-      if (timerStatus) timerStatus.textContent = timerStopwatch.timer.running ? 'COUNTING DOWN' : (remaining <= 0 ? 'FINISHED' : 'READY');
-      const stopwatchStatus = $('#stopwatchStatus', timerDrawer);
-      if (stopwatchStatus) stopwatchStatus.textContent = timerStopwatch.stopwatch.running ? 'RUNNING' : (elapsed > 0 ? 'PAUSED' : 'READY');
-      const timerButton = $('[data-timer-act="timer-toggle"]', timerDrawer);
-      if (timerButton) timerButton.textContent = timerStopwatch.timer.running ? 'PAUSE' : 'START';
-      const stopwatchButton = $('[data-timer-act="watch-toggle"]', timerDrawer);
-      if (stopwatchButton) stopwatchButton.textContent = timerStopwatch.stopwatch.running ? 'PAUSE' : 'START';
-      const lapButton = $('[data-timer-act="lap"]', timerDrawer);
-      if (lapButton) lapButton.disabled = !timerStopwatch.stopwatch.running;
-    }
-    function buildTimerStopwatchDrawer() {
-      const t = timerStopwatch.timer, w = timerStopwatch.stopwatch;
-      const laps = w.laps.map((lap, i) => `<div class="timer-lap-row"><span>LAP ${lap.number || i + 1}</span><strong>${formatStopwatchTime(lap.lapMs, true)}</strong><small>${formatStopwatchTime(lap.elapsedMs, true)}</small></div>`).join('');
+    // POMODORO — the existing focus and break cycle now lives on the clock prop.
+    function buildPomodoroPropDrawer() {
       timerDrawer.innerHTML = `
-        ${roomMenuHeader("⏱ TIMER & STOPWATCH", "class=\"pxb\" data-feature-act=\"close\"", "")}
-        <div class="timer-tabs">
-          <button class="pxb ${timerStopwatchTab === 'timer' ? 'on' : ''}" data-timer-tab="timer">TIMER</button>
-          <button class="pxb ${timerStopwatchTab === 'stopwatch' ? 'on' : ''}" data-timer-tab="stopwatch">STOPWATCH</button>
-        </div>
-        <section class="timer-panel" data-timer-panel="timer" ${timerStopwatchTab !== 'timer' ? 'hidden' : ''}>
-          <div class="timer-face"><strong id="timerReadout">${formatStopwatchTime(currentTimerRemaining())}</strong><span id="timerStatus">${t.running ? 'COUNTING DOWN' : (currentTimerRemaining() <= 0 ? 'FINISHED' : 'READY')}</span></div>
-          <div class="timer-duration">
-            <label>HOURS<input id="timerHours" type="number" min="0" max="99" inputmode="numeric" value="${Math.floor(t.durationMs / 3600000)}"></label>
-            <label>MINUTES<input id="timerMinutes" type="number" min="0" max="59" inputmode="numeric" value="${Math.floor((t.durationMs % 3600000) / 60000)}"></label>
-            <label>SECONDS<input id="timerSeconds" type="number" min="0" max="59" inputmode="numeric" value="${Math.floor((t.durationMs % 60000) / 1000)}"></label>
+        ${roomMenuHeader("⏱ POMODORO / FOCUS", "class="pxb" data-feature-act="close"", "")}
+        <section class="dr-sec">
+          <div class="pomo-readout">
+            <div class="pomo-phase" id="pomoPhaseEl">${pomo.phase.toUpperCase()} MODE</div>
+            <div class="pomo-clock" id="pomoClockEl">${formatClock(pomo.remainingSec)}</div>
+            <div class="pomo-meta" id="pomoMetaEl">CYCLES: ${pomo.completedCycles}  WORK ${pomo.focusMins}M / BREAK ${pomo.breakMins}M</div>
           </div>
-          <div class="grid2 timer-controls">
-            <button class="pxb" data-timer-act="timer-toggle">${t.running ? 'PAUSE' : 'START'}</button>
-            <button class="pxb" data-timer-act="timer-reset">RESET</button>
+          <div class="grid2">
+            <button type="button" class="pxb ${pomo.phase === 'focus' ? 'on' : ''}" data-pomo-act="start">${pomo.phase === 'focus' ? 'FOCUSING' : 'START FOCUS'}</button>
+            <button type="button" class="pxb ${pomo.phase === 'paused' ? 'on' : ''}" data-pomo-act="pause">${pomo.phase === 'paused' ? 'RESUME' : 'PAUSE'}</button>
+            <button type="button" class="pxb ${pomo.phase === 'break' ? 'on' : ''}" data-pomo-act="break">BREAK</button>
+            <button type="button" class="pxb" data-pomo-act="reset">RESET</button>
           </div>
-          <p class="dr-hint">The countdown keeps its place if you switch tabs or briefly leave the room.</p>
-        </section>
-        <section class="timer-panel" data-timer-panel="stopwatch" ${timerStopwatchTab !== 'stopwatch' ? 'hidden' : ''}>
-          <div class="timer-face"><strong id="stopwatchReadout">${formatStopwatchTime(currentStopwatchElapsed(), true)}</strong><span id="stopwatchStatus">${w.running ? 'RUNNING' : (currentStopwatchElapsed() > 0 ? 'PAUSED' : 'READY')}</span></div>
-          <div class="grid2 timer-controls">
-            <button class="pxb" data-timer-act="watch-toggle">${w.running ? 'PAUSE' : 'START'}</button>
-            <button class="pxb" data-timer-act="lap" ${w.running ? '' : 'disabled'}>LAP</button>
+          <h3 style="margin-top:10px">PRESETS</h3>
+          <div class="grid3">
+            <button type="button" class="pxb ${pomo.focusMins === 25 ? 'on' : ''}" data-pomo-act="preset" data-v="25/5">25 / 5</button>
+            <button type="button" class="pxb ${pomo.focusMins === 45 ? 'on' : ''}" data-pomo-act="preset" data-v="45/10">45 / 10</button>
+            <button type="button" class="pxb ${pomo.focusMins === 15 ? 'on' : ''}" data-pomo-act="preset" data-v="15/5">15 / 5</button>
           </div>
-          <button class="pxb feature-full" data-timer-act="watch-reset">RESET STOPWATCH</button>
-          <div class="timer-laps"><h3>LAPS (${w.laps.length})</h3>${laps || '<p class="dr-hint">Your lap times will appear here.</p>'}</div>
+          <p class="dr-hint">Focus and break sessions switch automatically. Your cycle count stays visible here.</p>
         </section>`;
       decorateRetroIcons(timerDrawer);
-      updateTimerStopwatchReadouts();
+      updatePomoUi();
     }
-    function openTimerStopwatch() {
-      timerStopwatchTab = 'timer';
-      buildTimerStopwatchDrawer();
+    function updatePomodoroPropReadouts() {
+      const phaseEl = $('#pomoPhaseEl', timerDrawer);
+      const clockEl = $('#pomoClockEl', timerDrawer);
+      const metaEl = $('#pomoMetaEl', timerDrawer);
+      if (phaseEl) phaseEl.textContent = pomo.phase.toUpperCase() + ' MODE';
+      if (clockEl) clockEl.textContent = formatClock(pomo.remainingSec);
+      if (metaEl) metaEl.textContent = `CYCLES: ${pomo.completedCycles}  WORK ${pomo.focusMins}M / BREAK ${pomo.breakMins}M`;
+    }
+    updatePomodoroPropUiHook = updatePomodoroPropReadouts;
+
+    function openPomodoroProp() {
+      buildPomodoroPropDrawer();
       openFeatureDrawer(timerDrawer);
       retroSfx.play('blip');
     }
-    function finishRoomTimer() {
-      const t = timerStopwatch.timer;
-      if (!t.running || currentTimerRemaining() > 0) return;
-      t.running = false; t.remainingMs = 0; t.endsAt = 0;
-      saveTimerStopwatch();
-      updateTimerStopwatchReadouts();
-      retroSfx.play('alarm');
-      say('Your timer is finished!', 3000);
-      if (!timerDrawer.classList.contains('open')) {
-        timerStopwatchTab = 'timer';
-        buildTimerStopwatchDrawer();
-        openFeatureDrawer(timerDrawer);
-      }
-      timerDrawer.querySelector('.timer-face')?.classList.add('timer-finished');
-    }
+
     timerDrawer.addEventListener('click', (e) => {
-      const tab = e.target.closest('[data-timer-tab]');
-      if (tab) { timerStopwatchTab = tab.dataset.timerTab; buildTimerStopwatchDrawer(); return; }
-      const b = e.target.closest('[data-timer-act]');
+      const b = e.target.closest('[data-pomo-act]');
       if (!b) return;
       startAudio();
-      const act = b.dataset.timerAct;
-      const t = timerStopwatch.timer, w = timerStopwatch.stopwatch;
-      if (act === 'timer-toggle') {
-        if (t.running) { t.remainingMs = currentTimerRemaining(); t.running = false; t.endsAt = 0; }
-        else {
-          if (!t.remainingMs) {
-            const h = clamp(Number($('#timerHours', timerDrawer)?.value) || 0, 0, 99);
-            const m = clamp(Number($('#timerMinutes', timerDrawer)?.value) || 0, 0, 59);
-            const sec = clamp(Number($('#timerSeconds', timerDrawer)?.value) || 0, 0, 59);
-            t.durationMs = (h * 3600 + m * 60 + sec) * 1000;
-            t.remainingMs = t.durationMs;
+      const act = b.dataset.pomoAct;
+      if (act === 'start') {
+        if (pomo.phase !== 'focus') {
+          if (pomo.remainingSec <= 0 || pomo.phase === 'break' || pomo.phase === 'idle') {
+            pomo.remainingSec = pomo.focusMins * 60;
           }
-          if (t.remainingMs > 0) { t.running = true; t.endsAt = Date.now() + t.remainingMs; }
-          else { say('Set a timer duration first.', 2000); return; }
+          pomo.phase = 'focus';
+          say('Focus timer started! ' + pomo.focusMins + ' minutes of quiet focus.', 4200);
         }
-        saveTimerStopwatch(); buildTimerStopwatchDrawer();
-      } else if (act === 'timer-reset') {
-        t.running = false; t.endsAt = 0;
-        const h = clamp(Number($('#timerHours', timerDrawer)?.value) || 0, 0, 99);
-        const m = clamp(Number($('#timerMinutes', timerDrawer)?.value) || 0, 0, 59);
-        const sec = clamp(Number($('#timerSeconds', timerDrawer)?.value) || 0, 0, 59);
-        t.durationMs = (h * 3600 + m * 60 + sec) * 1000;
-        t.remainingMs = t.durationMs;
-        saveTimerStopwatch(); buildTimerStopwatchDrawer();
-      } else if (act === 'watch-toggle') {
-        if (w.running) { w.elapsedMs = currentStopwatchElapsed(); w.running = false; w.startedAt = 0; }
-        else { w.running = true; w.startedAt = Date.now(); }
-        saveTimerStopwatch(); buildTimerStopwatchDrawer();
-      } else if (act === 'lap' && w.running) {
-        const elapsed = currentStopwatchElapsed();
-        const previous = w.laps[0]?.elapsedMs || 0;
-        w.laps.unshift({ number: w.laps.length + 1, elapsedMs: elapsed, lapMs: elapsed - previous });
-        w.laps = w.laps.slice(0, 100);
-        saveTimerStopwatch(); buildTimerStopwatchDrawer();
-      } else if (act === 'watch-reset') {
-        w.running = false; w.startedAt = 0; w.elapsedMs = 0; w.laps = [];
-        saveTimerStopwatch(); buildTimerStopwatchDrawer();
+      } else if (act === 'pause') {
+        if (pomo.phase === 'focus' || pomo.phase === 'break') {
+          pomo.pausedFrom = pomo.phase;
+          pomo.phase = 'paused';
+        } else if (pomo.phase === 'paused') {
+          pomo.phase = pomo.pausedFrom || 'focus';
+        }
+      } else if (act === 'break') {
+        pomo.phase = 'break';
+        pomo.remainingSec = pomo.breakMins * 60;
+        say('Break time! Stretch and take a breather.', 4200);
+      } else if (act === 'reset') {
+        pomo.phase = 'idle';
+        pomo.remainingSec = pomo.focusMins * 60;
+      } else if (act === 'preset') {
+        const [focusMinutes, breakMinutes] = (b.dataset.v || '25/5').split('/').map(Number);
+        pomo.focusMins = focusMinutes || 25;
+        pomo.breakMins = breakMinutes || 5;
+        if (pomo.phase === 'idle') pomo.remainingSec = pomo.focusMins * 60;
       }
+      updatePomoUi();
+      buildPomodoroPropDrawer();
       retroSfx.play('confirm');
     });
-    timerDrawer.addEventListener('input', (e) => {
-      if (!['timerHours', 'timerMinutes', 'timerSeconds'].includes(e.target.id) || timerStopwatch.timer.running) return;
-      const h = clamp(Number($('#timerHours', timerDrawer)?.value) || 0, 0, 99);
-      const m = clamp(Number($('#timerMinutes', timerDrawer)?.value) || 0, 0, 59);
-      const sec = clamp(Number($('#timerSeconds', timerDrawer)?.value) || 0, 0, 59);
-      const ms = (h * 3600 + m * 60 + sec) * 1000;
-      timerStopwatch.timer.durationMs = ms;
-      timerStopwatch.timer.remainingMs = ms;
-      saveTimerStopwatch();
-      updateTimerStopwatchReadouts();
-    });
-    timerStopwatchTick = window.setInterval(() => {
-      if (timerStopwatch.timer.running && currentTimerRemaining() <= 0) finishRoomTimer();
-      if (timerDrawer.classList.contains('open')) updateTimerStopwatchReadouts();
-    }, 100);
-    if (timerStopwatch.timer.running && currentTimerRemaining() <= 0) finishRoomTimer();
 
     // Hourly wall-clock chime with animated sound waves around the clock face.
     const CLOCK_CHIME_KEY = STORE_KEY + '.hourlyChime';
@@ -9754,8 +9593,7 @@
         closeAllDrawers();
         if (dialogueOpen) endDialogue();
         closeInteractionChooser();
-        // Pause the countdown while Focus Mode is active; the stopwatch can keep tracking elapsed time.
-        try { if (timerStopwatch?.timer?.running) { timerStopwatch.timer.remainingMs = currentTimerRemaining(); timerStopwatch.timer.running = false; timerStopwatch.timer.endsAt = 0; saveTimerStopwatch(); updateTimerStopwatchReadouts(); } } catch (_) { }
+        // Pomodoro remains independent of the room's Focus Mode toggle.
         try { if (clockChimeOn) { clockChimeOn = false; localStorage.setItem(CLOCK_CHIME_KEY, 'false'); } } catch (_) { }
         if (state.lampLit) { state.lampLit = false; renderProp(PROP_BY_ID.lamp); placeGlows(); save(); }
         clearTimeout(focusBgmResumeTimer); focusBgmResumeTimer = 0; fadeBgmTo(0, () => bgm.pause());
@@ -9817,7 +9655,7 @@
           if (!buildOpen) openStandeeDrawer(target.instanceId || null);
           return;
         }
-        if (target.id === 'alarmClock') { openTimerStopwatch(); return; }
+        if (target.id === 'alarmClock') { openPomodoroProp(); return; }
         if (target.id === 'coffeeMachine') { makeCoffee(); return; }
         if (target.id === 'analogClock') {
           clockChimeOn = !clockChimeOn; try { localStorage.setItem(CLOCK_CHIME_KEY, String(clockChimeOn)); } catch (_) { }
@@ -10025,18 +9863,7 @@
       width: 100%;
       margin-top: 7px;
     }
-    .timer-tabs { display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0 12px; }
-    .timer-face { display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;margin:6px 0 12px;border:2px solid #2c3e50;background:linear-gradient(135deg,#fff0f6,#eaf8ff); }
-    .timer-face strong { font:clamp(20px,5vw,30px)/1.4 'Press Start 2P',monospace;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums; }
-    .timer-face span { font-size:13px;letter-spacing:.08em; }
-    .timer-finished { background:linear-gradient(135deg,#fff0b8,#ffd2df);animation:timer-finish-pulse .8s steps(2,end) infinite alternate; }
-    @keyframes timer-finish-pulse { to { box-shadow:0 0 0 4px #ffcf70; } }
-    .timer-duration { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }
-    .timer-duration label { display:grid;gap:5px;min-width:0;text-align:center;font-size:11px; }
-    .timer-duration input { box-sizing:border-box;width:100%;min-width:0;padding:8px 3px;border:2px solid #2c3e50;background:#fffdf9;color:#2c3e50;text-align:center;font:16px 'Press Start 2P',monospace; }
-    .timer-controls { margin-top:10px; }
-    .timer-laps { margin-top:12px; }
-    .timer-laps h3 { margin:0 0 6px; }
+    /* Pomodoro uses the shared retro desk-station readout and button styles. */
     .timer-lap-row { display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:7px 5px;border-bottom:1px solid #ddced8;font-size:13px;font-variant-numeric:tabular-nums; }
     .timer-lap-row strong { font-size:13px; }
     .timer-lap-row small { opacity:.65;font-size:11px; }
@@ -10069,26 +9896,7 @@
       padding: 4px;
       font-size: 15px;
     }
-    .timer-face {
-      justify-content: center;
-      flex-direction: column;
-      text-align: center;
-      min-height: 76px;
-    }
-    .timer-face strong {
-      font-size: 57.5px;
-      letter-spacing: 3px;
-    }
-    .timer-face.ringing {
-      animation: alarmPulse .45s steps(2,end) infinite;
-      background: #ffe3a8;
-    }
-    @keyframes alarmPulse {
-      50% {
-        transform: translateX(2px);
-        filter: brightness(1.08);
-      }
-    }
+
     .gym-state-card {
       margin-top: 9px;
       padding: 11px;
