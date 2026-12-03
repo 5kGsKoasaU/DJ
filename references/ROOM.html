@@ -4188,7 +4188,7 @@
   const MUSIC_PLAYER_READY_TIMEOUT_MS = 18000;
   let applyRoomMusicVolumeFromSettings = null;
   let roomMusicYoutubeApiPromise = null, roomMusicPlayer = null;
-  let roomMusicQueue = [], roomMusicSongIds = [], roomMusicTitles = [], roomMusicStartSeconds = [], roomMusicEndSeconds = [], roomMusicIndex = 0;
+  let roomMusicQueue = [], roomMusicSongIds = [], roomMusicTitles = [], roomMusicSources = [], roomMusicStartSeconds = [], roomMusicEndSeconds = [], roomMusicIndex = 0;
   let roomMusicRequest = 0, roomMusicPlaying = false, roomMusicCurrentLiked = false;
   let roomMusicSnippetTimer = null, roomMusicSnippetStopPending = false;
 
@@ -4286,8 +4286,10 @@
     const uploader = roomMusicUploaders[roomMusicIndex] || '';
     const marquee = roomMusicControls.querySelector('.room-music-marquee span');
     if (marquee) marquee.textContent = title ? title + (uploader ? ' - ' + uploader : '') : 'NO VIDEO PLAYING';
+    const isSmuleTrack = roomMusicSources[roomMusicIndex] === 'smule';
     const like = roomMusicControls.querySelector('[data-room-music="like"]');
     if (like) {
+      like.hidden = isSmuleTrack;
       like.innerHTML = roomMusicCurrentLiked ? '<svg viewBox="0 0 24 24" width="9" height="9" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="9" height="9" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       like.style.color = roomMusicCurrentLiked ? '#ff69b4' : '#42210b';
       like.setAttribute('aria-pressed', String(roomMusicCurrentLiked));
@@ -4711,6 +4713,7 @@
         event.stopPropagation();
         closeMenu();
         if (action === 'youtube') {
+          if (roomMusicSources[roomMusicIndex] === 'smule') return;
           const id = roomMusicQueue[roomMusicIndex];
           if (id) {
             const opened = window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id), '_blank', 'noopener,noreferrer');
@@ -4748,6 +4751,9 @@
   function updateRoomMusicUploaderOption() {
     if (!roomMusicInfoDrawer) return;
     const option = roomMusicInfoDrawer.querySelector('[data-action="uploader"]');
+    const youtubeOption = roomMusicInfoDrawer.querySelector('[data-action="youtube"]');
+    const isSmuleTrack = roomMusicSources[roomMusicIndex] === 'smule';
+    if (youtubeOption) youtubeOption.hidden = isSmuleTrack;
     if (!option) return;
     const videoId = roomMusicQueue[roomMusicIndex] || '';
     option.hidden = !(roomMusicCatalogVideoIds && roomMusicCatalogVideoIds.has(videoId));
@@ -4941,6 +4947,7 @@
     roomMusicSongIds = [];
     roomMusicTitles = [];
     roomMusicUploaders = [];
+    roomMusicSources = [];
     roomMusicStartSeconds = [];
     roomMusicEndSeconds = [];
     roomMusicIndex = 0;
@@ -4951,6 +4958,7 @@
     roomMusicSongIds = Array.isArray(data.songIds) ? data.songIds.map((id, index) => /^[A-Za-z0-9_-]{11}$/.test(String(id || '')) ? String(id) : roomMusicQueue[index]) : roomMusicQueue.slice();
     roomMusicTitles = Array.isArray(data.titles) ? data.titles.map(title => String(title || 'UNKNOWN SONG')) : [];
     roomMusicUploaders = Array.isArray(data.uploaders) ? data.uploaders.map(name => String(name || '')) : [];
+    roomMusicSources = Array.isArray(data.sources) ? data.sources.map(source => String(source || '')) : [];
     roomMusicStartSeconds = Array.isArray(data.startSeconds) ? data.startSeconds : [];
     roomMusicEndSeconds = Array.isArray(data.endSeconds) ? data.endSeconds : [];
     roomMusicIndex = Math.max(0, Math.min(roomMusicQueue.length - 1, Math.floor(Number(data.startIndex) || 0)));
