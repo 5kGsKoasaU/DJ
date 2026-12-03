@@ -10,7 +10,7 @@ Edit `smule-metadata.json` to add your own details. Use each YouTube video ID as
 {
   "videos": {
     "VIDEO_ID": {
-      "uploaderName": "Your preferred uploader label",
+      "singers": ["Uploader / first singer", "Additional singer"],
       "hqImage": "https://example.com/high-resolution-thumbnail.jpg",
       "uploadDate": "2026-12-03"
     }
@@ -18,7 +18,7 @@ Edit `smule-metadata.json` to add your own details. Use each YouTube video ID as
 }
 ```
 
-- `uploaderName` is optional. Leave it empty to hide the uploader label.
+- `singers` is an optional array of names. List the uploader first, followed by any other singers. The card displays the names in that order, and the first name is also used as the uploader label for playback.
 - `hqImage` is optional. When present, a magnifying-glass control appears over the normal thumbnail and opens this image in a new tab.
 - `uploadDate` is optional. Enter it as `YYYY-MM-DD`; it appears below the video title when provided.
 - Numbered titles are automatically sorted by their leading number, highest to lowest. Unnumbered titles follow, keeping their source order.
