@@ -1516,7 +1516,7 @@ button {
     var cards=S.smule.map(function(song,index){
       return '<button type="button" class="album-card" data-smule-video="'+index+'">'+
         '<span class="smule-art">'+
-          (song.image?'<img src="'+esc(song.image)+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">':'<span class="album-art-placeholder"></span>')+
+          (song.image?'<img src="'+esc(song.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="album-art-placeholder"></span>')+
           (song.hqImage?'<button type="button" class="smule-hq-button" data-smule-hq="'+index+'" aria-label="View high-quality thumbnail" title="View high-quality thumbnail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>':'')+
         '</span>'+
         '<strong>'+esc(song.title)+'</strong>'+
