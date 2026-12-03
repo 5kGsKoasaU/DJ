@@ -1496,8 +1496,10 @@ button {
     var disabled=S.likes.length?'':'disabled';
     content.innerHTML=header('LIKES')+
       '<section class="panel">'+
-        '<div class="actions"><button class="px" data-a="play-likes" '+disabled+'>PLAY LIKES</button></div>'+
-        likesExportMarkup()+
+        '<div class="actions"><button class="px" data-a="play-likes" '+disabled+'>PLAY LIKES</button>'+
+          (S.likes.length?'<button class="px" data-a="toggle-likes-export" aria-expanded="false">EXPORT PLAYLIST</button>':'')+
+        '</div>'+
+        (S.likes.length?'<div class="likes-export-wrap" hidden>'+likesExportMarkup()+'</div>':'')+
         '<div class="list">'+(rows||'<p class="note">Songs you like will appear here.</p>')+'</div>'+
       '</section>';
   }
@@ -2107,6 +2109,15 @@ button {
         case 'play-likes':
           playItems(S.likes);
           break;
+        case 'toggle-likes-export': {
+          var exportWrap=content.querySelector('.likes-export-wrap');
+          if(exportWrap){
+            exportWrap.hidden=!exportWrap.hidden;
+            button.setAttribute('aria-expanded',String(!exportWrap.hidden));
+            button.textContent=exportWrap.hidden?'EXPORT PLAYLIST':'HIDE EXPORT';
+          }
+          break;
+        }
         case 'copy-likes-url': {
           var exportUrl=String(button.dataset.url||'');
           function reportCopy(success){status(success?'YouTube playlist URL copied.':'Could not copy the playlist URL.');}
