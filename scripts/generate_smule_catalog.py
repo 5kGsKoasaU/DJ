@@ -51,7 +51,7 @@ def main():
         })
 
     def sort_key(video):
-        match = re.match(r"^\\s*(\\d+)\\b", video["title"])
+        match = re.match(r"^\s*(\d+)\b", video["title"])
         number = int(match.group(1)) if match else -1
         return (-number, video["_sourceIndex"])
 
