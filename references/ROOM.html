@@ -1540,7 +1540,7 @@
       <aside class="side-drawer" id="buildDrawer" aria-label="Build mode"></aside>
       <aside class="side-drawer" id="optionsDrawer" aria-label="Options"></aside>
       <aside class="side-drawer" id="dressDrawer" aria-label="Closet dress-up mode"></aside>
-      <aside class="side-drawer" id="pomoDrawer" aria-label="Desk focus, notes and tasks"></aside>
+      <aside class="side-drawer" id="notebookDrawer" aria-label="Notebook notes and task list"></aside>
       <aside class="side-drawer" id="bookDrawer" aria-label="Bookshelf collection"></aside>
       <aside class="side-drawer" id="sleepDrawer" aria-label="Sleep aide"></aside>
 
@@ -1624,7 +1624,7 @@
    * 5. NPC movement, ambient behavior, and dialogue
    * 6. Camera, viewport, and navigation
    * 7. Build mode and options UI
-   * 8. Pomodoro and desk tools
+   * 8. Pomodoro and notebook tools
    * 9. Responsive layout and application startup
    * 10. Extension bundle (isolated feature scope)
    *     10.1 Additional furniture and prop catalog
@@ -1642,7 +1642,7 @@
    *
    * FEATURE OWNERSHIP:
    * - Core room: state, persistence, rendering, audio, NPC, camera, build/options
-   * - Desk tools: notes and task list; Pomodoro clock prop
+   * - Notebook prop: notes and task list; Pomodoro clock prop
    * - Companion systems: pets, care, follow/call, wardrobe, and inventory
    * - Room interactions: bookshelf, sleep, art, standees, posters, and frames
    * - Room utilities: alarms, coffee, clock, and weather
@@ -1796,6 +1796,24 @@
     },
 
     {
+      id: 'notebook', label: 'NOTEBOOK', kind: 'floor', w: 48, h: 58, y: PROP_BASE_Y, x: 330, z: 4, on: true,
+      variants: ['ROSE', 'MINT', 'LILAC'],
+      draw: (v) => {
+        const covers = ['#ffb6c1', '#9be7b5', '#c8a2f5'];
+        const cover = covers[v % covers.length];
+        return svg(48, 58,
+          svgRect(5, 3, 38, 52, '#fff7ed') +
+          svgRect(3, 2, 38, 52, cover) +
+          svgRect(7, 7, 30, 42, '#fffdf9', false) +
+          svgRect(8, 8, 4, 40, '#fff7ed') +
+          svgRect(15, 15, 18, 2, '#c4b8c5') +
+          svgRect(15, 22, 18, 2, '#c4b8c5') +
+          svgRect(15, 29, 18, 2, '#c4b8c5') +
+          svgRect(15, 36, 14, 2, '#c4b8c5') +
+          svgRect(3, 2, 38, 52, 'none'));
+      }
+    },
+    {
       id: 'desk', label: 'DESK + CHAIR', kind: 'floor', w: 150, h: 106, y: PROP_BASE_Y, x: 232, z: 3, on: true,
       variants: ['HONEY', 'WALNUT', 'CREAM'],
       draw: (v) => {
@@ -1933,7 +1951,7 @@
   ];
 
   const dressDrawerEl = $('#dressDrawer');
-  const pomoDrawerEl = $('#pomoDrawer');
+  const notebookDrawerEl = $('#notebookDrawer');
   const bookDrawerEl = $('#bookDrawer');
   const sleepDrawerEl = $('#sleepDrawer');
   const pomoBtn = $('#pomoBtn');
@@ -1964,7 +1982,7 @@
     if (hideForDialogue) closeCharacterQuickMenus();
   }
 
-  let pomoOpen = false;
+  let notebookOpen = false;
   let autoFollowNpc = true;
   let followTrackingEnabled = true;
   let getFollowTargetPosition = () => ({ x: npc.x, y: npc.y });
@@ -2040,7 +2058,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // CORE DRAWER CONTENT BUILDERS — wardrobe, desk station, and bookshelf.
+  // CORE DRAWER CONTENT BUILDERS — wardrobe, notebook, and bookshelf.
   // Keep each builder beside the state/helpers used to render its contents.
   // ---------------------------------------------------------------------------
   function buildDressDrawer() {
@@ -2061,15 +2079,15 @@
     <section class="dr-sec"><h3>CLOSET WARDROBE</h3><p class="dr-hint">PICK AN OUTFIT FOR DANJOSHI. CLICK OUTSIDE OR CLOSE TO EXIT DRESS-UP MODE.</p>${cards}</section>`;
   }
 
-  function buildPomoDrawer() {
+  function buildNotebookDrawer() {
     const taskRows = deskTasks.map((task, i) => `
     <label class="desk-task-row ${task.done ? 'done' : ''}">
       <input type="checkbox" data-act="task-toggle" data-idx="${i}" ${task.done ? 'checked' : ''}>
       <span>${escapeUiText(task.text)}</span>
       <button type="button" class="pxb desk-task-delete" data-act="task-delete" data-idx="${i}" aria-label="Delete task">${roomXIcon()}</button>
     </label>`).join('');
-    pomoDrawerEl.innerHTML = `
-    ${roomMenuHeader("✦ DESK STATION", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "")}
+    notebookDrawerEl.innerHTML = `
+    ${roomMenuHeader("✎ NOTEBOOK", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "")}
     <section class="dr-sec desk-tool-section">
       <h3>✎ NOTES</h3>
       <textarea id="deskNotesInput" class="desk-notes-input" rows="5" maxlength="5000" placeholder="Jot down an idea, reminder, or little thought">${escapeUiText(deskNotes)}</textarea>
@@ -2081,7 +2099,7 @@
       <div class="desk-task-list">${taskRows || '<p class="dr-hint desk-task-empty">No tasks yet. Add one tiny thing to begin.</p>'}</div>
       <div class="desk-task-footer"><span>${deskTasks.filter(t => !t.done).length} LEFT</span><button type="button" class="pxb" data-act="task-clear-done">CLEAR DONE</button></div>
     </section>`;
-    decorateRetroIcons(pomoDrawerEl);
+    decorateRetroIcons(notebookDrawerEl);
   }
 
   function roomXIcon() {
@@ -2120,8 +2138,8 @@
       <button type="button" class="pxb" data-act="book-prize">OPEN</button>
     </section>
     <section class="book-shelf-row">
-      <div class="book-cover mint">☘</div><div class="book-copy"><strong>DESK TASK LIST</strong><small>Your saved tasks and little reminders.</small></div>
-      <button type="button" class="pxb" data-act="book-room">READ</button>
+      <div class="book-cover mint">☘</div><div class="book-copy"><strong>PERSONAL NOTEBOOK</strong><small>Your saved notes and task list.</small></div>
+      <button type="button" class="pxb" data-act="book-room">OPEN</button>
     </section>
     <section class="dr-sec"><h3>✧ ON THE SHELF</h3><div class="book-spines"><span>★</span><span>♡</span><span>☾</span><span>✿</span><span></span><span>✧</span></div></section>`;
     decorateRetroIcons(bookDrawerEl);
@@ -2138,7 +2156,7 @@
       if (buildOpen && !setBuildMode(false)) return;
       if (optionsOpen) setOptionsMode(false);
       if (dressOpen) setDressMode(false);
-      if (pomoOpen) setPomoMode(false);
+      if (notebookOpen) setNotebookMode(false);
       if (sleepOpen) setSleepMode(false);
       if (artOpen) closeArtDrawerIfOpen();
     }
@@ -2154,7 +2172,7 @@
       if (buildOpen && !setBuildMode(false)) return;
       if (optionsOpen) setOptionsMode(false);
       if (dressOpen) setDressMode(false);
-      if (pomoOpen) setPomoMode(false);
+      if (notebookOpen) setNotebookMode(false);
       if (bookOpen) setBookMode(false);
       if (artOpen) closeArtDrawerIfOpen();
     }
@@ -2170,14 +2188,14 @@
       if (dialogueOpen) endDialogue();
       if (buildOpen) setBuildMode(false);
       if (optionsOpen) setOptionsMode(false);
-      if (pomoOpen) setPomoMode(false);
+      if (notebookOpen) setNotebookMode(false);
       if (artOpen) closeArtDrawerIfOpen();
       cam.follow = true;
       cam.tcx = focusPet ? focusPet.x : npc.x;
       cam.tcy = focusPet ? clamp(focusPet.y - 35, 120, 320) : clamp(npc.y - 45, 120, 320);
       if (cam.tz < 1.65) cam.tz = 1.65;
       say(focusPet ? `${focusPet.name} says hello!` : "Welcome to the wardrobe studio!", 3200);
-    } else if (cam.tz > 1.01 && !dialogueOpen && !pomoOpen) {
+    } else if (cam.tz > 1.01 && !dialogueOpen && !notebookOpen) {
       resetCamera();
     }
     dressOpen = open;
@@ -2185,8 +2203,8 @@
     if (open) buildDressDrawer();
   }
 
-  function setPomoMode(open) {
-    if (open === pomoOpen) return;
+  function setNotebookMode(open) {
+    if (open === notebookOpen) return;
     if (open) {
       setBookMode(false); setSleepMode(false);
       if (dialogueOpen) endDialogue();
@@ -2195,13 +2213,13 @@
       if (dressOpen) setDressMode(false);
       if (artOpen) closeArtDrawerIfOpen();
     }
-    pomoOpen = open;
-    pomoDrawerEl.classList.toggle('open', open);
+    notebookOpen = open;
+    notebookDrawerEl.classList.toggle('open', open);
     if (pomoBtn) {
       pomoBtn.classList.toggle('on', open);
       pomoBtn.setAttribute('aria-expanded', String(open));
     }
-    if (open) buildPomoDrawer();
+    if (open) buildNotebookDrawer();
     updatePomoUi();
   }
 
@@ -2222,7 +2240,7 @@
 
   // Small decor may rest on the floor or on any compatible furniture top.
   const SMALL_DECOR_IDS = new Set([
-    'plushies', 'figurines', 'snowGlobe', 'alarmClock',
+    'plushies', 'figurines', 'snowGlobe', 'alarmClock', 'notebook',
     'coffeeMachine', 'radio', 'recordPlayer', 'ukulele'
   ]);
   // Support capability is independent of placement category: wall-mounted
@@ -3204,7 +3222,7 @@
   let suppressCatalogClickUntil = 0;
   let extraDrawerOpen = false;
   let closeExtraDrawersHook = null;
-  const anyDrawerOpen = () => buildOpen || optionsOpen || dressOpen || pomoOpen || bookOpen || sleepOpen || artOpen || extraDrawerOpen;
+  const anyDrawerOpen = () => buildOpen || optionsOpen || dressOpen || notebookOpen || bookOpen || sleepOpen || artOpen || extraDrawerOpen;
 
   function viewMetrics() {
     const vw = Math.max(200, canvasWidth - view.rx);
@@ -3415,7 +3433,7 @@
 
   function buildPropGroup(id) {
     const furniture = new Set(['bed','closet','shelf','displayShelf','desk','coffeeMachine','aquarium','television']);
-    const activities = new Set(['ukulele','alarmClock','radio','recordPlayer']);
+    const activities = new Set(['ukulele','alarmClock','radio','recordPlayer','notebook']);
     return furniture.has(id) ? 'FURNITURE' : activities.has(id) ? 'ACTIVITIES' : 'DECOR';
   }
 
@@ -3604,7 +3622,7 @@
     if (buildOpen) setBuildMode(false);
     if (optionsOpen) setOptionsMode(false);
     if (dressOpen) setDressMode(false);
-    if (pomoOpen) setPomoMode(false);
+    if (notebookOpen) setNotebookMode(false);
     if (bookOpen) setBookMode(false);
     if (sleepOpen) setSleepMode(false);
     if (artOpen) closeArtDrawerIfOpen();
@@ -3612,7 +3630,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // CORE DRAWER ACTION ROUTING — Build, Options, Wardrobe, and Desk Station.
+  // CORE DRAWER ACTION ROUTING — Build, Options, Wardrobe, and Notebook.
   // Feature-specific extensions attach their own handlers beside their state.
   // ---------------------------------------------------------------------------
   let resetArm = 0;
@@ -3801,35 +3819,35 @@
     if (b.dataset.act === 'close') { setDressMode(false); return; }
   });
 
-  pomoDrawerEl.addEventListener('pointerover', (e) => { const b = e.target.closest('.pxb'); if (b) b.style.setProperty('--hv', pick(PASTELS)); });
-  pomoDrawerEl.addEventListener('click', (e) => {
+  notebookDrawerEl.addEventListener('pointerover', (e) => { const b = e.target.closest('.pxb'); if (b) b.style.setProperty('--hv', pick(PASTELS)); });
+  notebookDrawerEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     startAudio(); blip(740, 0.04, 0.06);
     const act = b.dataset.act;
-    if (act === 'close') { setPomoMode(false); return; }
+    if (act === 'close') { setNotebookMode(false); return; }
     if (act === 'note-save') {
-      deskNotes = $('#deskNotesInput', pomoDrawerEl)?.value || '';
-      saveDeskTools(); playUiSfx('note'); say('Note saved to your desk!', 2200); buildPomoDrawer(); return;
+      deskNotes = $('#deskNotesInput', notebookDrawerEl)?.value || '';
+      saveDeskTools(); playUiSfx('note'); say('Note saved to your notebook!', 2200); buildNotebookDrawer(); return;
     }
     if (act === 'task-add') {
-      const field = $('#deskTaskInput', pomoDrawerEl); const value = (field?.value || '').trim();
-      if (value) { deskTasks.push({ text: value, done: false }); deskTasks = deskTasks.slice(-100); saveDeskTools(); playUiSfx('task'); buildPomoDrawer(); }
+      const field = $('#deskTaskInput', notebookDrawerEl); const value = (field?.value || '').trim();
+      if (value) { deskTasks.push({ text: value, done: false }); deskTasks = deskTasks.slice(-100); saveDeskTools(); playUiSfx('task'); buildNotebookDrawer(); }
       else { field?.focus(); playUiSfx('blip'); }
       return;
     }
     if (act === 'task-toggle') {
       const idx = Number(b.dataset.idx); if (deskTasks[idx]) deskTasks[idx].done = !!b.checked;
-      saveDeskTools(); playUiSfx('task'); buildPomoDrawer(); return;
+      saveDeskTools(); playUiSfx('task'); buildNotebookDrawer(); return;
     }
     if (act === 'task-delete') {
       const idx = Number(b.dataset.idx); if (Number.isInteger(idx)) deskTasks.splice(idx, 1);
-      saveDeskTools(); playUiSfx('delete'); buildPomoDrawer(); return;
+      saveDeskTools(); playUiSfx('delete'); buildNotebookDrawer(); return;
     }
-    if (act === 'task-clear-done') { deskTasks = deskTasks.filter(t => !t.done); saveDeskTools(); playUiSfx('delete'); buildPomoDrawer(); return; }
+    if (act === 'task-clear-done') { deskTasks = deskTasks.filter(t => !t.done); saveDeskTools(); playUiSfx('delete'); buildNotebookDrawer(); return; }
     return;
   });
 
-  // The desk opens notes and tasks; Pomodoro lives on the clock prop.
+  // The notebook opens notes and tasks; Pomodoro lives on the clock prop.
 
   // -----------------------------------------------------------------------------
   // 8. POMODORO AND DESK TOOLS
@@ -7372,8 +7390,8 @@
       if (b.dataset.act === 'close-panel') { setBookMode(false); return; }
       if (b.dataset.act === 'book-prize') { openRoomPrizeAlbum(); return; }
       if (b.dataset.act === 'book-room') {
-        setBookMode(false); setPomoMode(true);
-        say('Your notes and task list are waiting at the desk.', 2600);
+        setBookMode(false); setNotebookMode(true);
+        say('Your notes and task list are waiting in your notebook.', 2600);
       }
     });
 
@@ -7439,7 +7457,7 @@
       const bed = placedCopy || (state.props.bed?.on ? state.props.bed : null);
       if (!bed) { say('The couch is tucked away in inventory.', 2200); return; }
       if (dressOpen) setDressMode(false);
-      if (pomoOpen) setPomoMode(false);
+      if (notebookOpen) setNotebookMode(false);
       sleepState.bedPosition = { x: bed.x, y: bed.y };
       sleepState.bedInstanceId = placedCopy?.uid || null;
       npcSleepBedPosition = { x: bed.x, y: bed.y };
@@ -7540,7 +7558,7 @@
         if (!st?.on || (!instanceId && state.inventory.includes(p.id)) || ['displayShelf', 'rug'].includes(p.id)) return;
         const top = isWallMountedProp(p) ? st.y : st.y - p.h;
         if (wx >= st.x - p.w / 2 && wx <= st.x + p.w / 2 && wy >= top && wy <= top + p.h) {
-          const icon = ({ bed: '🛋', desk: '▤', lamp: '☼', shelf: '▥', displayShelf: '▤', closet: '', rug: '▰', snowGlobe: '❄', plushies: '♡', plant: '♣', wallPoster: '', analogClock: '', digitalClock: '', stringLights: '✧', artFrame: '', ukulele: '', window: '▦', alarmClock: '⏱', coffeeMachine: '', radio: '📻', recordPlayer: '💿', aquarium: '🐠', oshiStandees: '☆', television: '📺' })[p.id] || '✦';
+          const icon = ({ bed: '🛋', desk: '▤', notebook: '📓', lamp: '☼', shelf: '▥', displayShelf: '▤', closet: '', rug: '▰', snowGlobe: '❄', plushies: '♡', plant: '♣', wallPoster: '', analogClock: '', digitalClock: '', stringLights: '✧', artFrame: '', ukulele: '', window: '▦', alarmClock: '⏱', coffeeMachine: '', radio: '📻', recordPlayer: '💿', aquarium: '🐠', oshiStandees: '☆', television: '📺' })[p.id] || '✦';
           found.push({ id: p.id, instanceId, type: 'prop', label: p.label, icon, depth: st.y });
         }
       };
@@ -7567,8 +7585,8 @@
       if (target.type === 'npc') { if (sleepState.active) { setSleepMode(true); } else talkToNpc(); return; }
       const id = target.id;
       if (id === 'claw') { retroSfx.play('blip'); openUfo(); return; }
-      if (id === 'desk') {
-        setPomoMode(true); retroSfx.play('book'); say('Your notes and task list are waiting at the desk.', 2200); return;
+      if (id === 'notebook') {
+        setNotebookMode(true); retroSfx.play('book'); say('Your notes and task list are waiting in your notebook.', 2200); return;
       }
       if (id === 'closet') { retroSfx.play('dress'); openDressUp(); return; }
       if (id === 'lamp') {
@@ -7648,11 +7666,11 @@
       if (ufoOpen || e.target.closest('#interactionChooser')) return;
       const worldPosition = worldPoint(e.clientX, e.clientY);
       if (focusModeActive) {
-        // In Focus Mode, all world targets are inert except the desk station.
+        // In Focus Mode, all world targets are inert except the notebook.
         e.preventDefault(); e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        const deskTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && item.id === 'desk');
-        if (deskTarget) activateWorldTarget(deskTarget);
+        const notebookTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && item.id === 'notebook');
+        if (notebookTarget) activateWorldTarget(notebookTarget);
         return;
       }
       // A nearby poop takes priority over overlapping pets/furniture so the
@@ -7968,7 +7986,7 @@
         if (dialogueOpen) endDialogue();
         if (optionsOpen) setOptionsMode(false);
         if (dressOpen) setDressMode(false);
-        if (pomoOpen) setPomoMode(false);
+        if (notebookOpen) setNotebookMode(false);
         if (bookOpen) setBookMode(false);
         if (sleepOpen) setSleepMode(false);
       }
@@ -9068,7 +9086,7 @@
       if (buildOpen) setBuildMode(false);
       if (optionsOpen) setOptionsMode(false);
       if (dressOpen) setDressMode(false);
-      if (pomoOpen) setPomoMode(false);
+      if (notebookOpen) setNotebookMode(false);
       if (bookOpen) setBookMode(false);
       if (sleepOpen) setSleepMode(false);
       if (artOpen) closeArtDrawerIfOpen();
@@ -9632,7 +9650,7 @@
     // 10.12 Final world-action routing and presentation.
     const previousActivateForFeatures = activateWorldTarget;
     activateWorldTarget = function (target) {
-      if (focusModeActive && !(target?.type === 'prop' && target.id === 'desk')) return;
+      if (focusModeActive && !(target?.type === 'prop' && target.id === 'notebook')) return;
       if (target?.type === 'prop') {
         if (target.id === 'television') { openTelevision(target.instanceId || null); return; }
         if (target.id === 'wallPoster') {
@@ -9730,7 +9748,7 @@
     @keyframes focusBotBob { to { transform:translateY(-3px); } }
     @keyframes focusBotWork { to { transform:rotate(8deg) translateY(-2px); } }
     #world[data-focus-mode="true"] .prop { pointer-events:none !important; cursor:default !important; }
-    #world[data-focus-mode="true"] .prop[data-id="desk"] { pointer-events:auto !important; cursor:pointer !important; }
+    #world[data-focus-mode="true"] .prop[data-id="notebook"] { pointer-events:auto !important; cursor:pointer !important; }
     #world[data-focus-mode="true"] .npc,
     #world[data-focus-mode="true"] .claw,
     #world[data-focus-mode="true"] .tama-pet,
@@ -10475,7 +10493,7 @@
 
   /* Menus: consistent moderate increase rather than oversized jumps. */
   .side-drawer, .feature-drawer,
-  #artDrawer, #buildDrawer, #optionsDrawer, #dressDrawer, #pomoDrawer,
+  #artDrawer, #buildDrawer, #optionsDrawer, #dressDrawer, #notebookDrawer,
   #bookDrawer, #sleepDrawer, #deskDrawer, #timerDrawer,
   #standeeDrawer, #posterDrawer {
     font-size: 19.5px !important;
