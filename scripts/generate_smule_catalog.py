@@ -48,7 +48,7 @@ def main():
         })
 
     OUTPUT.write_text(
-        json.dumps({"videos": videos}, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps({"videos": videos}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"Generated {OUTPUT.relative_to(ROOT)} with {len(videos)} videos.")
