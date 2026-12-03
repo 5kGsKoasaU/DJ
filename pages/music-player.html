@@ -1506,7 +1506,7 @@ button {
   function renderSmule(){
     var cards=S.smule.map(function(song,index){
       return '<button type="button" class="album-card" data-smule-video="'+index+'">'+
-        (song.image?'<img src="'+esc(song.image)+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">':'<span class="album-art-placeholder"></span>')+
+        (song.image?'<img src="'+esc(song.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="album-art-placeholder"></span>')+
         '<strong>'+esc(song.title)+'</strong>'+
         (song.uploaderName?'<small>'+esc(song.uploaderName)+'</small>':'')+
       '</button>';
