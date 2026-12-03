@@ -963,6 +963,34 @@ button {
   flex-wrap: wrap;
   gap: 7px
 }
+
+.likes-export {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border: 2px dashed #b06b8e;
+  background: #fff7fb
+}
+.likes-export-title {
+  color: var(--plum);
+  font-size: 8px;
+  line-height: 1.5
+}
+.likes-export-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0
+}
+.likes-export-url {
+  flex: 1 1 240px;
+  min-width: 0;
+  color: var(--ink-soft);
+  font: 10px/1.5 monospace;
+  overflow-wrap: anywhere
+}
 .year strong {
   font-size: 13px;
   min-width: 72px;
@@ -1436,6 +1464,28 @@ button {
       '</div>';
   }
   function row(x,i,pick){return songRow(x,{pick:pick===true,index:i,context:'archive'});}
+  function likesExportMarkup(){
+    if(!S.likes.length)return '';
+    var links=[];
+    for(var start=0;start<S.likes.length;start+=50){
+      var ids=S.likes.slice(start,start+50).map(function(song){return vid(song.id);}).filter(Boolean);
+      if(!ids.length)continue;
+      var url='https://www.youtube.com/watch_videos?video_ids='+ids.join(',');
+      links.push(
+        '<div class="likes-export-item">'+
+          (S.likes.length>50?'<strong class="note">PART '+(links.length+1)+'</strong>':'')+
+          '<a class="likes-export-url" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>'+
+          '<button class="px" data-a="copy-likes-url" data-url="'+esc(url)+'">COPY URL</button>'+
+          '<button class="px" data-a="open-likes-url" data-url="'+esc(url)+'">OPEN URL</button>'+
+        '</div>'
+      );
+    }
+    return '<section class="likes-export">'+
+      '<strong class="likes-export-title">YOUTUBE PLAYLIST EXPORT</strong>'+
+      links.join('')+
+      '<p class="note">YouTube creates a temporary playlist from each link. Use YouTube’s Save option to keep it. Each link contains up to 50 songs.</p>'+
+    '</section>';
+  }
   function renderLikes(){
     var rows=S.likes.map(function(song,index){
       return songRow(song,{
@@ -1447,6 +1497,7 @@ button {
     content.innerHTML=header('LIKES')+
       '<section class="panel">'+
         '<div class="actions"><button class="px" data-a="play-likes" '+disabled+'>PLAY LIKES</button></div>'+
+        likesExportMarkup()+
         '<div class="list">'+(rows||'<p class="note">Songs you like will appear here.</p>')+'</div>'+
       '</section>';
   }
@@ -2056,6 +2107,31 @@ button {
         case 'play-likes':
           playItems(S.likes);
           break;
+        case 'copy-likes-url': {
+          var exportUrl=String(button.dataset.url||'');
+          function reportCopy(success){status(success?'YouTube playlist URL copied.':'Could not copy the playlist URL.');}
+          function fallbackExportCopy(value){
+            var temp=document.createElement('textarea');
+            temp.value=value;
+            temp.style.position='fixed';
+            temp.style.opacity='0';
+            document.body.appendChild(temp);
+            temp.select();
+            var copied=false;
+            try{copied=document.execCommand('copy');}catch(_){}
+            temp.remove();
+            return copied;
+          }
+          if(navigator.clipboard&&navigator.clipboard.writeText){
+            navigator.clipboard.writeText(exportUrl).then(function(){reportCopy(true);}).catch(function(){reportCopy(fallbackExportCopy(exportUrl));});
+          }else reportCopy(fallbackExportCopy(exportUrl));
+          break;
+        }
+        case 'open-likes-url': {
+          var openUrl=String(button.dataset.url||'');
+          if(openUrl)window.open(openUrl,'_blank','noopener,noreferrer');
+          break;
+        }
         case 'play-recents':
           playItems(S.recents);
           break;
