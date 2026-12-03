@@ -4719,7 +4719,7 @@
           const destination = isSmuleTrack
             ? String(roomMusicSmuleUrls[roomMusicIndex] || '').trim()
             : (roomMusicQueue[roomMusicIndex] ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(roomMusicQueue[roomMusicIndex]) : '');
-          if (destination && /^https?:\\/\\//i.test(destination)) {
+          if (destination && /^https?:\/\//i.test(destination)) {
             const opened = window.open(destination, '_blank', 'noopener,noreferrer');
             if (!opened) setRoomMusicStatus('Your browser blocked the pop-up. Please allow pop-ups for this page.');
           } else setRoomMusicStatus(isSmuleTrack ? 'No Smule link has been added for this video yet.' : 'There is no video to open right now.');
@@ -4761,7 +4761,7 @@
     const smuleUrl = String(roomMusicSmuleUrls[roomMusicIndex] || '').trim();
     if (youtubeOption) {
       youtubeOption.textContent = isSmuleTrack ? 'OPEN IN SMULE' : 'OPEN IN YOUTUBE';
-      youtubeOption.hidden = isSmuleTrack ? !/^https?:\\/\\//i.test(smuleUrl) : false;
+      youtubeOption.hidden = isSmuleTrack ? !/^https?:\/\//i.test(smuleUrl) : false;
     }
     if (!option) return;
     const videoId = roomMusicQueue[roomMusicIndex] || '';
