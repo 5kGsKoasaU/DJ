@@ -2370,7 +2370,7 @@ button {
       if(S.musicPlaying&&Number.isInteger(index)&&index>=0&&index<queue.length){
         var videoId=queue[index];
         if((message.sources||[])[index]==='smule'){
-          S.lastRecentKey=videoId;
+          S.lastRecentKey='';
           return;
         }
         if(S.lastRecentKey!==videoId){
