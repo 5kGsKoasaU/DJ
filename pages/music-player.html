@@ -1522,6 +1522,7 @@ button {
         '</span>'+
         '<strong>'+esc(song.title)+'</strong>'+
         (song.uploaderName?'<small>'+esc(song.uploaderName)+'</small>':'')+
+        (song.uploadDate?'<small>UPLOADED · '+esc(song.uploadDate)+'</small>':'')+
       '</div>';
     }).join('');
     content.innerHTML=header('SMULE ARCHIVE')+
@@ -1548,7 +1549,8 @@ button {
           uploader:String(song.uploaderName||''),
           uploaderName:String(song.uploaderName||''),
           image:String(song.image||''),
-          hqImage:String(song.hqImage||'')
+          hqImage:String(song.hqImage||''),
+          uploadDate:String(song.uploadDate||'')
         };
       }).filter(function(song){return song.id;});
       S.smuleLoaded=true;
