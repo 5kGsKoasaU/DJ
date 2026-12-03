@@ -1552,7 +1552,7 @@ button {
     var popover=document.createElement('section');
     popover.className='smule-singer-popover';
     popover.setAttribute('role','dialog');
-    popover.setAttribute('aria-label','All singers for '+song.title);
+    popover.setAttribute('aria-label','All singers for '+esc(song.title));
     popover.innerHTML='<div class="smule-singer-popover-head"><strong>ALL SINGERS · '+song.singers.length+'</strong><button type="button" class="smule-singer-popover-close" aria-label="Close singer list">×</button></div>'+
       '<ol class="smule-singer-popover-list">'+song.singers.map(function(name){return '<li>'+esc(name)+'</li>';}).join('')+'</ol>';
     document.body.appendChild(popover);
@@ -2414,7 +2414,7 @@ button {
       S.query=e.target.value.trim();S.page=0;archive();return;
     }
     var card=e.target&&e.target.closest?e.target.closest('[data-smule-video]'):null;
-    if(card&&S.view==='smule'&&(e.key==='Enter'||e.key===' ')){
+    if(card&&S.view==='smule'&&!e.target.closest('button')&&(e.key==='Enter'||e.key===' ')){
       e.preventDefault();
       playItems(S.smule,Number(card.dataset.smuleVideo));
     }
