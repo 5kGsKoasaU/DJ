@@ -1,0 +1,121 @@
+{
+  "_description": "JP SONG UNAVAILABLE — RESOLVED VIDEOS",
+  "_how_to_use": "Add one object per resolved video under videos. Use its 11-character YouTube video ID, then fill in title, uploader, note, and alternative_link. Optional start_seconds and end_seconds play only that section of the alternative video. The title and uploader are displayed in the RESOLVED tab.",
+  "_notes": "Each video's title, uploader, note, and alternative_link belong only to that video. Leave text fields as empty strings when unknown. Optional start_seconds/end_seconds are seconds into the alternative_link video; set both to play a snippet. The thumbnail uses the alternative_link video. The build script uses video_id to remove resolved entries from the active unavailable list. These repository fields are public, separate from the music player's private browser-local notes.",
+  "videos": [
+    {
+      "video_id": "6SNgo1fgUB0",
+      "note": "'You Look So Good' by Moe Shop from 'Pure Pure EP'. Takedown by SONY Copyright Claim.",
+      "alternative_link": "TgFrqsenw5E",
+      "title": "You Look So Good",
+      "uploader": "Moe Shop",
+      "start_seconds": 16,
+      "end_seconds": 197
+    },
+    {
+      "video_id": "Mvn24LOLyms",
+      "title": "らくらく安楽死 (Easy-peasy Euthanasia) – namigroove remix",
+      "uploader": "♪x0o0x_/なるみや/sekai",
+      "note": "Violation. Sensitive topic.",
+      "alternative_link": "kjIBNFh_GyE"
+    },
+    {
+      "video_id": "JRp4EIx8oio",
+      "title": "らくらく安楽死 (Easy-peasy Euthanasia)",
+      "uploader": "ぺぽよ⋆PEPOYO",
+      "note": "Violation. Sensitive topic.",
+      "alternative_link": "4DisTmKb-b0"
+    },
+    {
+      "video_id": "LzZSsjRD0iM",
+      "title": "Panopticon (r-906 cover)",
+      "uploader": "Meica05 [twitter@Zombervic]",
+      "note": "Private.",
+      "alternative_link": "TnzeP1YnQhM"
+    },
+    {
+      "video_id": "CT5rbIXc8A4",
+      "title": "妄想疾患■ガール New ver. (rerulili cover)",
+      "uploader": "吉乃",
+      "note": "Private.",
+      "alternative_link": "kEdbfb0MKL0"
+    },
+    {
+      "video_id": "7pAO3TsuTjo",
+      "title": "ツバサ",
+      "uploader": "アンダーグラフ",
+      "note": "Reupload",
+      "alternative_link": "VbAwWn8kMl0"
+    },
+    {
+      "video_id": "MXGIP0Ay3Sw",
+      "title": "【COVER】にっこり^^調査隊のテーマ - Niccori^^ Survey Team",
+      "uploader": "NIJISANJI EN",
+      "note": "",
+      "alternative_link": "_2smIc66OwY"
+    },
+    {
+      "video_id": "sy8N7Rnnx-s",
+      "title": "Chronos (Cepheid cover)",
+      "uploader": "Ike Eveland",
+      "note": "",
+      "alternative_link": "kSorSN_JCqI"
+    },
+    {
+      "video_id": "gfbS5v5enSY",
+      "title": "夜の自販機 (Nihoshika cover)",
+      "uploader": "EMA x Sekai",
+      "note": "",
+      "alternative_link": "qoKrEQh6XTc"
+    },
+    {
+      "video_id": "oIoaIlPpIcA",
+      "title": "雪の華",
+      "uploader": "中島美嘉",
+      "note": "Reupload",
+      "alternative_link": "7wmC_xX_JJU"
+    },
+    {
+      "video_id": "QiVkKYw8Iao",
+      "title": "Sayonara Memories",
+      "uploader": "ryo (supercell)",
+      "note": "Reupload",
+      "alternative_link": "WXHjXLOtF4I"
+    },
+    {
+      "video_id": "eU9y5b_Hh-8",
+      "title": "if～ひとり思う～",
+      "uploader": "蓮花",
+      "note": "Terminated. Another unofficial reupload.",
+      "alternative_link": "X9wHNx8qIko"
+    },
+    {
+      "video_id": "td0CWirDsX4",
+      "title": "Tadahitori",
+      "uploader": "Bakudan Johnny",
+      "note": "",
+      "alternative_link": "kboaffQRIic"
+    },
+    {
+      "video_id": "JXao5QpsYYg",
+      "title": "無能",
+      "uploader": "österreich",
+      "note": "Unavailable.",
+      "alternative_link": "YIrTfz7Id2Q"
+    },
+    {
+      "video_id": "gEgL-3gfexo",
+      "title": "Weight of the World/壊レタ世界ノ歌",
+      "uploader": "Keiichi Okabe · YOKO TARO",
+      "note": "",
+      "alternative_link": "Dsk3DTdTY3Y"
+    },
+    {
+      "video_id": "KnakQRoQRzk",
+      "title": "LOST IN PARADISE",
+      "uploader": "ALI",
+      "note": "",
+      "alternative_link": "ICwo91B82xA"
+    }
+  ]
+}

@@ -1,0 +1,5373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>DanJoshi's Room · UFO Catcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+  <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fbf0f5}
+  /* In scrapbook-only mode, show the game's own album without starting the arcade. */
+  body.scrapbook-only > :not(#albumOverlay):not(#ufoPrizeImageViewer):not(script):not(style) { display: none !important; }
+  body.scrapbook-only { background: #fbf0f5 !important; }
+</style>
+</head>
+<body>
+
+<!--
+  PIXEL UFO CATCHER & RESPONSIVE POLAROID ALBUM
+  FILE MAP
+  HEAD   1. External resources   2. Styles
+  BODY   3. Prize catalogue injected from gft.json   4. Arcade stage (+ BGM audio)   5. Pull-up drawer
+         6. Win pile overlay   7. Nothing-won popup   8. Album modal   9. Start tutorial overlay
+         10. Page fade overlay & bottom footer   11. Scripts
+  SCRIPT (inside 11)  1. DOM refs  2. Constants  3. Sound engine  4. State  5. Layout  6. Session
+         7. Dialogue  8. Chute + popups  9. Album  10. Assist + tilt  11. Physics  12. Rendering
+         13. Joystick  14. Loop  15. Listeners  16. Boot
+  PRIZES: maintained separately in the public gft.json file; room injects the same catalogue into the game and bookshelf.
+-->
+
+<!-- ===== 1. External resources ===== -->
+<!-- GLightbox stylesheet -->
+
+<!-- ===== 2. Styles ===== -->
+<style>
+  :root {
+    --bg-cream: #fbf0f5;
+    --pastel-pink: #ffb6c1;
+    --pink-dark: #ff69b4;
+    --pastel-blue: #b0e0e6;
+    --blue-dark: #4682b4;
+    --ink-slate: #2d3f4f;
+    --pixel-shadow: 6px 6px 0px #2d3f4f;
+    --cabinet-scale: 1;
+    --assist-blend: 0;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+    font-family: 'Press Start 2P', monospace !important;
+  }
+  img, svg, canvas, video {
+    image-rendering: pixelated !important;
+  }
+  svg {
+    shape-rendering: crispEdges !important;
+  }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-cream);
+  }
+  .arcade-fullscreen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-cream);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: var(--ink-slate);
+    user-select: none;
+    -webkit-user-select: none;
+    background-image: linear-gradient(rgba(0,0,0,0.03) 50%, transparent 50%);
+    background-size: 100% 4px;
+    z-index: 1000;
+  }
+  /* Slow cross-fade overlay for dark-neon assist backdrop */
+  .arcade-fullscreen::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 105, 180, 0.16), rgba(255, 230, 109, 0.08), rgba(24, 16, 38, 0.92)), var(--bg-cream);
+    opacity: var(--assist-blend);
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* Strict Fixed-Ratio Cabinet Scale Container (420px x 700px Virtual Resolution) */
+  .ufo-arcade-cabinet {
+    background: var(--pastel-pink);
+    border: 6px solid var(--ink-slate);
+    box-shadow: var(--pixel-shadow);
+    width: 420px !important;
+    height: 700px !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 15px 18px;
+    gap: 8px;
+    position: absolute;
+    transform: scale(var(--cabinet-scale)) !important;
+    transform-origin: center center;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  /* Smooth cross-fade layer for cabinet body during assist mode */
+  .ufo-arcade-cabinet::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    background: linear-gradient(155deg, #ff5c8d 0%, #ffb347 52%, #6ec6ff 100%);
+    border: 6px solid #ffe66d;
+    box-shadow: 0 0 18px rgba(255, 230, 109, 0.42), 6px 6px 0px #1a102b;
+    opacity: var(--assist-blend);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ufo-arcade-cabinet > * {
+    position: relative;
+    z-index: 1;
+  }
+  .ufo-arcade-cabinet.god-mode {
+    animation: godCabinetSubtleSway 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes godCabinetSubtleSway {
+    0% {
+      transform: scale(var(--cabinet-scale)) translate(-0.7px, 0.5px) rotate(-0.15deg) !important;
+    }
+    100% {
+      transform: scale(var(--cabinet-scale)) translate(0.7px, -0.5px) rotate(0.15deg) !important;
+    }
+  }
+  .ufo-arcade-cabinet.god-mode .arcade-marquee-container {
+    background: #191029;
+    border-color: #ffe66d;
+    box-shadow: 0 0 10px rgba(255, 92, 141, 0.45), inset 0 0 8px rgba(255, 230, 109, 0.25);
+  }
+  .ufo-arcade-cabinet.god-mode .arcade-marquee-wrapper {
+    animation-duration: 7.5s;
+  }
+  .ufo-arcade-cabinet.god-mode .arcade-marquee-track {
+    color: #ffe66d;
+    text-shadow: 2px 2px 0px #d6336c;
+  }
+  .ufo-arcade-cabinet.god-mode .ufo-canvas-frame {
+    border-color: #ffe66d !important;
+    box-shadow: 0 0 14px rgba(255, 230, 109, 0.45), inset 0 0 14px rgba(110, 198, 255, 0.22);
+    animation: verticalStripeShift 24s linear infinite !important;
+  }
+  .ufo-arcade-cabinet.god-mode .window-led {
+    animation: godLedSmoothWave 1.6s ease-in-out infinite alternate !important;
+    border-color: var(--ink-slate);
+  }
+  @keyframes godLedSmoothWave {
+    0% {
+      background: #ff7597;
+      box-shadow: 0 0 6px rgba(255, 117, 151, 0.7);
+      transform: scale(1.06);
+    }
+    100% {
+      background: #ffe66d;
+      box-shadow: 0 0 8px rgba(255, 230, 109, 0.75);
+      transform: scale(1);
+    }
+  }
+  .ufo-arcade-cabinet.god-mode .ufo-status-text {
+    background: #191029 !important;
+    color: #ffe66d !important;
+    border-color: #ffe66d;
+    box-shadow: inset 0 0 8px rgba(110, 198, 255, 0.2);
+  }
+  .ufo-arcade-cabinet.god-mode .ufo-coins-display,
+  .ufo-arcade-cabinet.god-mode .ufo-timer-display {
+    color: #8be9fd;
+  }
+  .ufo-arcade-cabinet.god-mode .custom-hourglass::before {
+    border-top-color: #ffe66d;
+  }
+  .ufo-arcade-cabinet.god-mode .custom-hourglass::after {
+    border-bottom-color: #ffe66d;
+  }
+  .ufo-arcade-cabinet.god-mode .ufo-glass-chute {
+    border-color: #ffe66d;
+    box-shadow: 0 0 10px rgba(255, 230, 109, 0.35), inset 2px 2px 0px rgba(255, 255, 255, 0.65);
+  }
+  .ufo-arcade-cabinet.god-mode .coin-socket-box {
+    border-color: #ffe66d;
+  }
+  /* Slow cross-fading rainbow gradient overlay for joystick ball & drop button in assist mode */
+  .rainbow-assist-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #ff5c8d, #ffb347, #ffe66d, #6ee7b7, #6ec6ff, #c084fc, #ff5c8d);
+    background-size: 320% 320%;
+    opacity: var(--assist-blend);
+    pointer-events: none;
+    animation: slowRainbowShift 9s ease-in-out infinite;
+  }
+  .joystick-pixel-ball .rainbow-assist-overlay {
+    z-index: 2;
+  }
+  .drop-btn-cap .rainbow-assist-overlay {
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .drop-btn-text {
+    position: relative;
+    z-index: 2;
+  }
+  @keyframes slowRainbowShift {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+  /* RETRO PIXEL SPEECH BUBBLE + LEFT TRIANGLE TAIL (DAN PASTEL RAINBOW) */
+  .ufo-dialogue-box {
+    position: absolute !important;
+    background: linear-gradient(
+      135deg,
+      #ffe5ec 0%,
+      #fff3d1 35%,
+      #e2f8e9 68%,
+      #e3eaff 100%
+    );
+    border: 3px solid #2c3e50;
+    box-shadow: 0 -3px 0 0 #fffdf9,
+      0 3px 0 0 #fffdf9,
+      -3px 0 0 0 #fffdf9,
+      3px 0 0 0 #fffdf9,
+      0 -6px 0 0 #2c3e50,
+      0 6px 0 0 #2c3e50,
+      -6px 0 0 0 #2c3e50,
+      6px 0 0 0 #2c3e50,
+      -3px -3px 0 0 #2c3e50,
+      3px -3px 0 0 #2c3e50,
+      -3px 3px 0 0 #2c3e50,
+      3px 3px 0 0 #2c3e50,
+      9px 9px 0 0 #ffc6ff;
+    padding: 5px 12px;
+    font-size: 10px;
+    line-height: 1.45;
+    color: #2c3e50;
+    z-index: 1000;
+    display: none;
+    text-align: center;
+    white-space: pre-line;
+    max-width: 260px;
+    pointer-events: auto;
+  }
+  .ufo-dialogue-box::before,
+  .ufo-dialogue-box::after {
+    content: none !important;
+  }
+  .ufo-bubble-tail {
+    position: absolute !important;
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+    pointer-events: none;
+    transform-origin: center center;
+    z-index: 999;
+    /* One layer behind .ufo-dialogue-box (z-index: 1000) */
+    display: none;
+  }
+  .dialogue-buttons-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 7px;
+  }
+  .dialogue-buttons-row:empty {
+    display: none;
+    margin-top: 0;
+  }
+  .dialogue-choice-btn {
+    background: #fffdf9;
+    color: #2c3e50;
+    border: 2px solid #2c3e50;
+    padding: 6px 10px;
+    font-size: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #ffc6ff;
+    transition: transform 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
+  }
+  .dialogue-choice-btn:nth-child(even) {
+    box-shadow: 2px 2px 0px #bde0fe;
+  }
+  .dialogue-choice-btn:hover {
+    background: #ffd6e7;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px #2c3e50;
+  }
+  .dialogue-choice-btn:nth-child(even):hover {
+    background: #caffbf;
+  }
+  .dialogue-choice-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #2c3e50;
+  }
+  /* DRAMATIC VIDEO-GAME STYLE ASSIST MODE BANNER (GENTLE PULSE) */
+  .assist-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 12, 28, 0.65);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    cursor: pointer;
+  }
+  .assist-banner-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .assist-banner-box {
+    background: #191029;
+    border: 4px solid #ffe66d;
+    box-shadow: 0 0 18px rgba(255, 230, 109, 0.45), 6px 6px 0px var(--ink-slate);
+    padding: 20px 24px;
+    text-align: center;
+    transform: scale(0.85);
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 90%;
+  }
+  .assist-banner-overlay.active .assist-banner-box {
+    transform: scale(1);
+    animation: bannerGentleBreath 1.8s ease-in-out infinite alternate;
+  }
+  .assist-banner-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffe66d;
+    text-shadow: 2px 2px 0px #d6336c;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .assist-banner-sub {
+    font-size: 8px;
+    color: #ffffff;
+    letter-spacing: 1px;
+    line-height: 1.6;
+  }
+  .assist-banner-instruction {
+    font-size: 8px;
+    color: #ffb6c1;
+    margin-top: 14px;
+    letter-spacing: 1px;
+    animation: blinkInstruction 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes bannerGentleBreath {
+    from {
+      transform: scale(0.99);
+      box-shadow: 0 0 14px rgba(255, 230, 109, 0.35), 6px 6px 0px var(--ink-slate);
+    }
+    to {
+      transform: scale(1.02);
+      box-shadow: 0 0 22px rgba(255, 105, 180, 0.5), 6px 6px 0px var(--ink-slate);
+    }
+  }
+  .arcade-marquee-container {
+    background: var(--pastel-blue);
+    border: 3px solid var(--ink-slate);
+    box-shadow: inset 0 -4px 0 rgba(45, 63, 79, 0.2);
+    height: 38px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 111% !important;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: -2px;
+  }
+  .arcade-marquee-wrapper {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: scrollMarquee 12s linear infinite;
+  }
+  .arcade-marquee-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  @keyframes scrollMarquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  /* GAME WINDOW WRAPPER */
+  .game-window-outer-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: visible !important;
+    margin: 11px 0;
+  }
+  /* SYMMETRICAL PERIMETER PASTEL RAINBOW LED LIGHTS */
+  .window-led {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--ink-slate);
+    z-index: 50;
+    animation: pastelLedCycle 2.4s infinite;
+  }
+  @keyframes pastelLedCycle {
+    0% {
+      background: #ffb6c1;
+      box-shadow: 0 0 8px #ffb6c1;
+    }
+    20% {
+      background: #ffdab9;
+      box-shadow: 0 0 8px #ffdab9;
+    }
+    40% {
+      background: #fffacd;
+      box-shadow: 0 0 8px #fffacd;
+    }
+    60% {
+      background: #c5ebd6;
+      box-shadow: 0 0 8px #c5ebd6;
+    }
+    80% {
+      background: #b0e0e6;
+      box-shadow: 0 0 8px #b0e0e6;
+    }
+    100% {
+      background: #dda0dd;
+      box-shadow: 0 0 8px #dda0dd;
+    }
+  }
+  .window-led:nth-child(odd) {
+    animation-direction: reverse;
+    animation-duration: 1.8s;
+  }
+  .ufo-canvas-frame {
+    background: repeating-linear-gradient(
+      90deg,
+      #ffe8ed 0px, #ffe8ed 60px,
+      #fff4ea 60px, #fff4ea 120px,
+      #fffceb 120px, #fffceb 180px,
+      #e3f4f7 180px, #e3f4f7 240px,
+      #f2e3f2 240px, #f2e3f2 300px,
+      #eaf6f0 300px, #eaf6f0 360px
+    ) !important;
+    background-size: 360px 100% !important;
+    animation: verticalStripeShift 24s linear infinite !important;
+    border: 4px solid var(--ink-slate);
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  @keyframes verticalStripeShift {
+    0% {
+      background-position: 0% 0;
+    }
+    100% {
+      background-position: 360px 0;
+    }
+  }
+  #ufoCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: transparent !important;
+  }
+  .arcade-control-panel {
+    background: transparent !important;
+    border: none !important;
+    padding: 2px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-top: auto;
+    position: relative;
+    z-index: 100;
+  }
+  .control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  /* JOYSTICK CONTAINER (80px x 80px) */
+  .joystick-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    flex: unset !important;
+  }
+  .joystick-container:active {
+    cursor: grabbing;
+  }
+  .joystick-square-base {
+    width: 66px;
+    height: 66px;
+    background: #dcdde1;
+    border: 4px solid var(--ink-slate);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 3px 3px 0px #ffffff, inset -3px -3px 0px rgba(0,0,0,0.25);
+  }
+  .joystick-bolt {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--ink-slate);
+  }
+  .bolt-tl {
+    top: 4px;
+    left: 4px;
+  }
+  .bolt-tr {
+    top: 4px;
+    right: 4px;
+  }
+  .bolt-bl {
+    bottom: 4px;
+    left: 4px;
+  }
+  .bolt-br {
+    bottom: 4px;
+    right: 4px;
+  }
+  .joystick-shaft {
+    width: 10px;
+    height: 34px;
+    background: #718093;
+    position: absolute;
+    bottom: 50%;
+    left: calc(50% - 5px);
+    transform-origin: bottom center;
+    transition: transform 0.05s ease-out;
+  }
+  .joystick-shaft::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: #a4b0be;
+  }
+  .joystick-pixel-ball {
+    width: 36px;
+    height: 36px;
+    background: var(--pink-dark);
+    border: 4px solid var(--ink-slate);
+    position: absolute;
+    top: -32px;
+    left: -13px;
+    box-shadow: inset -4px -4px 0px #b03070;
+    overflow: visible;
+  }
+  .joystick-pixel-ball::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 9px;
+    height: 9px;
+    background: #ff99cc;
+    z-index: 3;
+  }
+  .joystick-pixel-ball::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 13px;
+    width: 3px;
+    height: 3px;
+    background: #ffffff;
+    z-index: 3;
+  }
+  .assist-joystick-hand {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    top: -16px;
+    left: -6px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.92);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    filter: drop-shadow(2px 3px 0px rgba(45, 63, 79, 0.45));
+  }
+  .ufo-arcade-cabinet.god-mode .assist-joystick-hand {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  /* PRETTY STATUS BOX & BALANCED VERTICAL/HORIZONTAL CENTERING */
+  .ufo-status-text {
+    font-size: 8px;
+    font-weight: bold;
+    text-align: center;
+    background: #ffffff;
+    border: 3px solid var(--ink-slate);
+    padding: 6px 4px;
+    flex: 1;
+    height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.03);
+    overflow: hidden;
+  }
+  .ufo-header-metrics {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0 2px;
+    font-size: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .ufo-coins-display {
+    color: var(--blue-dark);
+    display: inline-block;
+    transform-origin: left center;
+  }
+  .ufo-timer-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-slate);
+    transform-origin: right center;
+  }
+  /* CUSTOM SYMMETRICAL DUAL-TRIANGLE HOURGLASS WITH CONDITIONAL ANIMATION */
+  .custom-hourglass {
+    width: 10px;
+    height: 12px;
+    position: relative;
+    display: inline-block;
+    animation: smoothHourglass 2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    animation-play-state: paused;
+  }
+  .custom-hourglass.running {
+    animation-play-state: running;
+  }
+  .custom-hourglass::before,
+  .custom-hourglass::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+  }
+  .custom-hourglass::before {
+    top: 0;
+    border-top: 6px solid var(--ink-slate);
+  }
+  .custom-hourglass::after {
+    bottom: 0;
+    border-bottom: 6px solid var(--ink-slate);
+  }
+  @keyframes smoothHourglass {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+    35% {
+      transform: rotate(180deg) scale(1.15);
+    }
+    50% {
+      transform: rotate(180deg) scale(1);
+    }
+    85% {
+      transform: rotate(360deg) scale(1.15);
+    }
+    100% {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+  /* 2X THICKER PROGRESS BAR WITH SQUARE BLOCKS & BORDER-MATCHED DIVIDERS */
+  .ufo-progress-bar-container {
+    width: 100%;
+    height: 20px;
+    background: #e4e7eb;
+    border: 2px solid var(--ink-slate);
+    position: relative;
+    overflow: hidden;
+    margin: auto 0;
+    flex-shrink: 0;
+    background-image: linear-gradient(90deg, transparent 0px, transparent 20px, var(--ink-slate) 20px, var(--ink-slate) 22px);
+    background-size: 22px 100%;
+  }
+  .ufo-progress-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--pink-dark);
+    transition: width 1s linear;
+    background-image: linear-gradient(90deg, transparent 0px, transparent 20px, var(--ink-slate) 20px, var(--ink-slate) 22px);
+    background-size: 22px 100%;
+  }
+  /* SINGLE-LINE AUTO-FITTING MESSAGE AREA */
+  .ufo-main-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .ufo-main-message span {
+    display: inline-block;
+    white-space: nowrap !important;
+    transform-origin: center center;
+  }
+  /* PUSHABLE ARCADE DROP BUTTON (86px x 80px) */
+  .arcade-btn.drop-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 86px !important;
+    height: 80px !important;
+    min-width: 86px;
+    flex: unset !important;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .drop-btn-bezel {
+    position: absolute;
+    inset: 0;
+    background: #dcdde1;
+    border: 4px solid var(--ink-slate);
+    border-radius: 50%;
+    box-shadow: inset 3px 3px 0px #ffffff, inset -3px -3px 0px rgba(0,0,0,0.3);
+  }
+  .drop-btn-cap {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    bottom: 12px;
+    background: var(--pink-dark);
+    border: 4px solid var(--ink-slate);
+    border-radius: 50%;
+    box-shadow: 0px 6px 0px #b03070, inset 3px 3px 0px #ff99cc, inset -3px -3px 0px #8b1c57;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+  }
+  .drop-btn-text {
+    font-size: 12px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 2px 2px 0px var(--ink-slate);
+    pointer-events: none;
+    line-height: 1;
+  }
+  .arcade-btn.drop-btn:active,
+  .arcade-btn.drop-btn.pressed {
+    transform: translateY(5px);
+  }
+  .arcade-btn.drop-btn:active .drop-btn-cap,
+  .arcade-btn.drop-btn.pressed .drop-btn-cap {
+    transform: translateY(5px);
+    box-shadow: 0px 1px 0px #b03070, inset 3px 3px 0px #ff99cc, inset -3px -3px 0px #8b1c57;
+    background: #ff52a0;
+  }
+  /* LOWER CABINET CONTROLS ROW (COIN DOOR & HORIZONTAL GLASS CHUTE BESIDE IT) */
+  .lower-cabinet-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+  }
+  /* TRANSPARENT PRIZE CHUTE AREA BEHIND THE LIFT-UP FLAP */
+  .ufo-glass-chute {
+    flex: 1;
+    height: 60px;
+    background: transparent !important;
+    border: 3px solid var(--ink-slate);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    perspective: 600px;
+    touch-action: pan-y;
+    transition: background 0.1s ease;
+  }
+  .ufo-glass-chute.has-prize {
+    animation: chutePulse 1.2s infinite alternate;
+  }
+  .ufo-glass-chute.has-prize:hover {
+    background: rgba(255, 255, 255, 0.45);
+  }
+  .ufo-glass-chute::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    width: 28px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  @keyframes chutePulse {
+    from {
+      box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.6), 0 0 4px rgba(255, 105, 180, 0.4);
+    }
+    to {
+      box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.8), 0 0 12px rgba(255, 105, 180, 0.9);
+    }
+  }
+  /* TOP-HINGED UPWARD SWINGING DOOR WITH NO GLASS BACKGROUND BEHIND IT */
+  .chute-top-hinged-door {
+    position: absolute;
+    inset: 0;
+    background: transparent !important;
+    border: 2px solid var(--ink-slate);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: bold;
+    color: var(--ink-slate);
+    letter-spacing: 1px;
+    cursor: grab;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+  }
+  .chute-top-hinged-door.open {
+    transform: rotateX(-115deg);
+    pointer-events: none;
+  }
+  .chute-top-hinged-door::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 12px;
+    width: 6px;
+    height: 4px;
+    background: var(--ink-slate);
+    border-radius: 1px;
+  }
+  .chute-top-hinged-door::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 12px;
+    width: 6px;
+    height: 4px;
+    background: var(--ink-slate);
+    border-radius: 1px;
+  }
+  /* CLEAN STANDALONE COIN SLOT WITHOUT DROP SHADOW */
+  .arcade-coin-door {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent !important;
+    border: none !important;
+    padding: 0px;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    overflow: visible;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .coin-socket-box {
+    display: flex;
+    align-items: center;
+    background: #1a252f;
+    border: 3px solid var(--ink-slate);
+    box-shadow: none !important;
+    padding: 6px 10px;
+    border-radius: 4px;
+    position: relative;
+    height: 60px;
+  }
+  .coin-slot-opening {
+    width: 8px;
+    height: 20px;
+    background: #000000;
+    border: 2px solid #f1c40f;
+    box-shadow: inset 0 0 4px #000;
+    margin-right: 8px;
+  }
+  .coin-slot-light {
+    width: 10px;
+    height: 10px;
+    background: #2ecc71;
+    border: 2px solid var(--ink-slate);
+    border-radius: 50%;
+    animation: slotGlow 0.8s infinite alternate;
+  }
+  @keyframes slotGlow {
+    from {
+      opacity: 0.3;
+      box-shadow: 0 0 2px #2ecc71;
+    }
+    to {
+      opacity: 1;
+      box-shadow: 0 0 10px #2ecc71;
+    }
+  }
+  .fullscreen-coin-flyer {
+    position: fixed;
+    width: 50px;
+    height: 50px;
+    background: #f1c40f;
+    border: 4px solid #2d3f4f;
+    border-radius: 50%;
+    box-shadow: 4px 6px 0px rgba(0,0,0,0.6);
+    z-index: 999999;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.8) rotate(0deg);
+    transition: all 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+    opacity: 1 !important;
+  }
+  .polaroid-pile-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(45, 63, 79, 0.88) !important;
+    z-index: 999998 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.3s ease !important;
+  }
+  .polaroid-pile-overlay.active {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .pile-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .pile-polaroid {
+    position: absolute;
+    background: #ffffff;
+    border: 3px solid var(--ink-slate);
+    box-shadow: 8px 10px 0px rgba(0,0,0,0.5);
+    width: min(78vw, 250px);
+    aspect-ratio: 3 / 4;
+    padding: 10px 10px 38px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transform: scale(0.2) translate(0, 0) rotate(0deg);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), z-index 0.2s;
+  }
+  .polaroid-pile-overlay.active .pile-polaroid {
+    transform: scale(1) translate(var(--pos-x), var(--pos-y)) rotate(var(--rot));
+  }
+  .pile-polaroid:hover {
+    transform: scale(1.08) translate(var(--pos-x), var(--pos-y)) rotate(0deg) !important;
+    z-index: 999999 !important;
+  }
+  @media (min-width: 768px) {
+    .pile-polaroid {
+      width: 290px;
+      padding: 12px 12px 46px 12px;
+    }
+  }
+  .pile-polaroid-title {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--ink-slate);
+    text-align: center;
+    width: 100%;
+    margin-bottom: 7px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pile-polaroid-img-frame {
+    width: 100%;
+    aspect-ratio: 1 / 1 !important;
+    background: var(--bg-cream);
+    border: 2px solid var(--ink-slate);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .pile-polaroid-label {
+    font-size: 10px;
+    color: var(--ink-slate);
+    text-align: center;
+    width: 100%;
+    margin-top: 6px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pile-instruction {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #ffffff;
+    text-align: center;
+    width: 100%;
+    letter-spacing: 1px;
+    animation: blinkInstruction 1s infinite alternate;
+    pointer-events: none;
+    z-index: 999999;
+  }
+  @keyframes blinkInstruction {
+    from {
+      opacity: 0.4;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .nothing-won-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(45, 63, 79, 0.88) !important;
+    z-index: 9999999 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.3s ease !important;
+  }
+  .nothing-won-overlay.active {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .nothing-popup-card {
+    background: #ffffff;
+    border: 6px solid var(--ink-slate);
+    box-shadow: 10px 10px 0px rgba(0,0,0,0.6);
+    padding: 30px 24px;
+    max-width: min(90vw, 420px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: popUpScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popUpScale {
+    0% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  .nothing-popup-text {
+    font-size: 14px;
+    color: var(--pink-dark);
+    line-height: 1.8;
+  }
+  .nothing-popup-btn {
+    background: var(--pastel-blue);
+    color: var(--ink-slate);
+    border: 4px solid var(--ink-slate);
+    box-shadow: 4px 4px 0px var(--ink-slate);
+    padding: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .nothing-popup-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--ink-slate);
+  }
+  .photo-album-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(45, 63, 79, 0.85) !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.3s ease !important;
+  }
+  .photo-album-overlay.active {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .album-book {
+    background: #fdfaf6;
+    border: none;
+    border-radius: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 12px 20px;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .album-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--ink-slate);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .album-title {
+    font-size: 14px;
+    color: var(--ink-slate);
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .album-close-btn {
+    background: var(--pink-dark);
+    color: #ffffff;
+    border: 3px solid var(--ink-slate);
+    padding: 8px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0px var(--ink-slate);
+  }
+  .album-close-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px var(--ink-slate);
+  }
+  .album-grid-page {
+    flex: 1;
+    display: grid;
+    gap: 12px;
+    align-content: stretch;
+    justify-content: stretch;
+    justify-items: stretch;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .album-slot {
+    background: rgba(176, 224, 230, 0.12);
+    border: 2px dashed var(--blue-dark) !important;
+    box-sizing: border-box;
+    aspect-ratio: 1 / 1 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 0;
+    /* The pocket owns the dimensions; don't clip the Polaroid inside it. */
+    overflow: visible;
+  }
+  .album-grid-page.album-landscape .album-slot {
+    width: auto !important;
+    height: 100% !important;
+    justify-self: center;
+  }
+  .album-grid-page.album-portrait .album-slot {
+    width: 100% !important;
+    height: auto !important;
+    justify-self: center;
+  }
+  .album-empty-text {
+    font-size: 10px;
+    color: var(--blue-dark);
+    text-align: center;
+    opacity: 0.65;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    pointer-events: none;
+  }
+  .album-polaroid {
+    background: #ffffff;
+    border: 3px solid var(--ink-slate);
+    box-sizing: border-box;
+    aspect-ratio: 1 / 1 !important;
+    /* Give the photo, title, and caption more breathing room inside the frame. */
+    padding: clamp(22px, 3vw, 32px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.22);
+    max-width: 100% !important;
+    max-height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    transform: none !important;
+    transition: transform 0.2s;
+  }
+  .album-grid-page.album-landscape .album-polaroid {
+    width: auto !important;
+    height: 100% !important;
+  }
+  .album-grid-page.album-portrait .album-polaroid {
+    width: 100% !important;
+    height: auto !important;
+  }
+  /* The empty pocket is the sizing authority; its Polaroid fills it exactly. */
+  .album-slot > .album-polaroid {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    margin: 0;
+  }
+  .album-polaroid:hover {
+    transform: scale(1.02) !important;
+    z-index: 10;
+  }
+  .album-polaroid-title {
+    font-size: clamp(7px, 0.8vw, 10px);
+    font-weight: bold;
+    color: var(--ink-slate);
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 2.6em;
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    pointer-events: none;
+  }
+  .album-polaroid-frame {
+    width: 100%;
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto !important;
+    background: var(--bg-cream);
+    border: 2px solid var(--ink-slate);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .album-polaroid-label {
+    font-size: clamp(7px, 0.75vw, 9px);
+    color: var(--ink-slate);
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 2.6em;
+    text-align: center;
+    line-height: 1.3;
+    margin-top: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    pointer-events: none;
+  }
+  .album-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-top: 3px solid var(--ink-slate);
+    padding-top: 6px;
+    margin-top: 6px;
+    flex-shrink: 0;
+    overflow: hidden;
+    width: 100%;
+  }
+  .pagination-pages-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    width: 100%;
+  }
+  .page-num-btn {
+    background: #ffffff;
+    color: var(--ink-slate);
+    border: 2px solid var(--ink-slate);
+    min-width: 36px;
+    height: 36px;
+    padding: 0 4px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--ink-slate);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 1;
+  }
+  .page-num-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--ink-slate);
+  }
+  .page-num-btn.active-page {
+    background: var(--pink-dark);
+    color: #ffffff;
+  }
+  .page-ellipsis {
+    font-size: 11px;
+    color: var(--ink-slate);
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+  /* PULL-UP DRAWER ALIGNED TO THE LEFTMOST EDGE OF THE CABINET */
+  .bottom-drawer {
+    position: fixed;
+    bottom: 0;
+    left: calc(var(--drawer-left, 0px) + 20px);
+    transform: translateY(calc(100% - 32px));
+    width: 450px;
+    max-width: calc(100vw - 40px);
+    background: #fdfaf6;
+    border: 4px solid var(--ink-slate);
+    border-bottom: none;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    box-shadow: 0 -6px 0px rgba(45, 63, 79, 0.3);
+    z-index: 99999;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    flex-direction: column;
+  }
+  .bottom-drawer.open {
+    transform: translateY(0);
+  }
+  .drawer-handle-bar {
+    height: 32px;
+    background: var(--pastel-blue);
+    border-bottom: 3px solid var(--ink-slate);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--ink-slate);
+    letter-spacing: 1px;
+    gap: 8px;
+  }
+  .drawer-handle-bar:hover {
+    background: #9bcbd2;
+  }
+  .drawer-content-area {
+    padding: 20px 20px 22px;
+    min-height: 224px;
+    max-height: 48vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 44px;
+    font-size: 10px;
+    color: var(--ink-slate);
+    text-align: center;
+  }
+  .drawer-icon-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--ink-slate);
+    transition: transform 0.08s ease;
+  }
+  .drawer-icon-btn:hover {
+    transform: translateY(-2px);
+  }
+  .drawer-icon-btn:active {
+    transform: translateY(1px) scale(0.97);
+  }
+  .drawer-icon-svg {
+    width: 168px;
+    height: 168px;
+    display: block;
+    overflow: visible;
+  }
+  .drawer-icon-label {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+  /* SEMITRANSPARENT START OVERLAY WITH CONTROL POINTERS & BGM TRIGGER */
+  .start-tutorial-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(25, 16, 41, 0.72) !important;
+    z-index: 9999999 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+  .start-tutorial-overlay.dismissed {
+    opacity: 0;
+    pointer-events: none !important;
+  }
+  .tutorial-cabinet-stage {
+    position: relative;
+    width: 420px;
+    height: 700px;
+    transform: scale(var(--cabinet-scale));
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+  .tutorial-center-prompt {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 88%;
+    background: #ffffff;
+    border: 4px solid var(--ink-slate);
+    box-shadow: 6px 6px 0px var(--ink-slate);
+    padding: 18px 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tutorial-heading {
+    font-size: 12px;
+    color: var(--ink-slate);
+    line-height: 1.4;
+  }
+  .tutorial-subnote {
+    font-size: 8px;
+    color: var(--ink-slate);
+    line-height: 1.6;
+  }
+  .start-fade-cta {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--pink-dark);
+    letter-spacing: 1px;
+    animation: slowFadeInOut 2.6s ease-in-out infinite;
+  }
+  @keyframes slowFadeInOut {
+    0%, 100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .tutorial-pointer-card {
+    position: absolute;
+    background: #fffceb;
+    border: 3px solid var(--ink-slate);
+    box-shadow: 4px 4px 0px var(--ink-slate);
+    padding: 7px 9px;
+    font-size: 7px;
+    line-height: 1.5;
+    color: var(--ink-slate);
+    max-width: 170px;
+  }
+  .tutorial-pointer-card strong {
+    display: block;
+    font-size: 8px;
+    color: var(--pink-dark);
+    margin-bottom: 3px;
+  }
+  .tutorial-pointer-card::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+  }
+  .pointer-joystick {
+    bottom: 162px;
+    left: 10px;
+  }
+  .pointer-joystick::after {
+    top: 100%;
+    left: 28px;
+    border-top-color: var(--ink-slate);
+  }
+  .pointer-drop {
+    bottom: 162px;
+    right: 10px;
+    text-align: right;
+  }
+  .pointer-drop::after {
+    top: 100%;
+    right: 28px;
+    border-top-color: var(--ink-slate);
+  }
+  .pointer-chute {
+    bottom: 84px;
+    left: 14px;
+  }
+  .pointer-chute::after {
+    top: 100%;
+    left: 55px;
+    border-top-color: var(--ink-slate);
+  }
+  .pointer-coin {
+    bottom: 84px;
+    right: 10px;
+    text-align: right;
+  }
+  .pointer-coin::after {
+    top: 100%;
+    right: 18px;
+    border-top-color: var(--ink-slate);
+  }
+  /* COMPACT BOTTOM-CENTER FOOTER CONTAINER (MATCHING "DAN") */
+  .gb-nav-bar {
+    position: fixed;
+    bottom: calc(6px * var(--cabinet-scale));
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 950;
+    pointer-events: auto;
+  }
+  .gb-home-btn {
+    --hover-pastel: #bde0fe;
+    background: transparent !important;
+    border: none;
+    padding: calc(6px * var(--cabinet-scale));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: calc(6px * var(--cabinet-scale));
+    transition: transform 0.15s ease;
+  }
+  .gb-home-btn svg {
+    width: calc(40px * var(--cabinet-scale));
+    height: calc(40px * var(--cabinet-scale));
+    fill: #2c3e50;
+    filter: drop-shadow(calc(2px * var(--cabinet-scale)) calc(2px * var(--cabinet-scale)) 0px rgba(44, 62, 80, 0.2));
+    transition: transform 0.15s ease, fill 0.15s ease, filter 0.15s ease;
+  }
+  .gb-home-btn:hover {
+    background: transparent !important;
+    transform: translateY(calc(-2px * var(--cabinet-scale))) scale(1.06);
+  }
+  .gb-home-btn:hover svg {
+    fill: var(--hover-pastel);
+    filter: drop-shadow(0 0 calc(6px * var(--cabinet-scale)) var(--hover-pastel)) drop-shadow(calc(2px * var(--cabinet-scale)) calc(2px * var(--cabinet-scale)) 0px #2c3e50);
+  }
+  /* PAGE START FADE-IN & EXTERNAL LINK FADE-TO-BLACK */
+  .page-fade-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #000000 !important;
+    z-index: 2147483647 !important;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.65s ease;
+  }
+  .page-fade-overlay.faded-out {
+    opacity: 0;
+    pointer-events: none !important;
+  }
+  .page-fade-overlay.fading-in-black {
+    opacity: 1;
+    pointer-events: auto !important;
+  }
+  /* Prize catalogue is loaded from the external gft.json file. */
+</style>
+
+<!-- ===== 3. Prize catalogue is loaded from gft.json ===== -->
+
+<!-- ===== 4. Arcade stage ===== -->
+<div class="arcade-fullscreen" id="arcadeStage">
+  <audio id="bgmAudio" loop preload="auto">
+    <source src="https://raw.githubusercontent.com/Rm3SAogb04/DJ/refs/heads/main/assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a" type="audio/mp4">
+  </audio>
+
+  <div class="ufo-arcade-cabinet" id="arcadeCabinet">
+    <!-- INDEPENDENT HTML DIALOGUE BOX WITH INTERACTIVE BUTTONS -->
+    <div class="ufo-dialogue-box" id="dialogueBox">
+      <div class="bubble-text" id="dialogueText"></div>
+      <div class="dialogue-buttons-row" id="dialogueButtons"></div>
+    </div>
+
+    <!-- DRAMATIC VIDEO GAME ASSIST MODE BANNER -->
+    <div class="assist-banner-overlay" id="assistBannerOverlay">
+      <div class="assist-banner-box">
+        <div class="assist-banner-title">★ GOD MODE: ON! ★</div>
+        <div class="assist-banner-sub">CABINET OVERDRIVE ENGAGED.<br>ACTIVE UNTIL THE LAST GASHAPON!</div>
+        <div class="assist-banner-instruction">[ CLICK ANYWHERE TO CONTINUE ]</div>
+      </div>
+    </div>
+
+    <div class="arcade-marquee-container">
+      <div class="arcade-marquee-wrapper">
+        <div class="arcade-marquee-track">UFO CATCHER ARCADE &nbsp;&bull;&nbsp; BOOK ALBUM &nbsp;&bull;&nbsp; GRAB THE EGGS &nbsp;&bull;&nbsp;&nbsp;</div>
+        <div class="arcade-marquee-track" aria-hidden="true">UFO CATCHER ARCADE &nbsp;&bull;&nbsp; BOOK ALBUM &nbsp;&bull;&nbsp; GRAB THE EGGS &nbsp;&bull;&nbsp;&nbsp;</div>
+      </div>
+    </div>
+
+    <!-- GAME WINDOW WRAPPER & PERIMETER LED LIGHTS -->
+    <div class="game-window-outer-wrap" id="gameWindowWrap">
+      <div class="ufo-canvas-frame" id="ufoCanvasFrame">
+        <canvas id="ufoCanvas" width="260" height="300"></canvas>
+      </div>
+    </div>
+
+    <div class="arcade-control-panel">
+      <!-- CONTROL ROW WITH JOYSTICK, STATUS/COUNTDOWN & DROP BUTTON -->
+      <div class="control-row">
+        <div class="joystick-container" id="joystickContainer">
+          <div class="joystick-square-base">
+            <div class="joystick-bolt bolt-tl"></div>
+            <div class="joystick-bolt bolt-tr"></div>
+            <div class="joystick-bolt bolt-bl"></div>
+            <div class="joystick-bolt bolt-br"></div>
+            <div class="joystick-shaft" id="joystickShaft">
+              <div class="joystick-pixel-ball">
+                <span class="rainbow-assist-overlay"></span>
+                <svg class="assist-joystick-hand" fill="#d1968e" viewBox="-83.2 -51.2 614.4 614.4" xmlns="http://www.w3.org/2000/svg" transform="matrix(-1, 0, 0, 1, 0, 0)" stroke="#d1968e" color="rgb(209, 150, 142)"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#2e404e" stroke-width="55.29600000000001"><path d="M408.781 128.007C386.356 127.578 368 146.36 368 168.79V256h-8V79.79c0-22.43-18.356-41.212-40.781-40.783C297.488 39.423 280 57.169 280 79v177h-8V40.79C272 18.36 253.644-.422 231.219.007 209.488.423 192 18.169 192 40v216h-8V80.79c0-22.43-18.356-41.212-40.781-40.783C121.488 40.423 104 58.169 104 80v235.992l-31.648-43.519c-12.993-17.866-38.009-21.817-55.877-8.823-17.865 12.994-21.815 38.01-8.822 55.877l125.601 172.705A48 48 0 0 0 172.073 512h197.59c22.274 0 41.622-15.324 46.724-37.006l26.508-112.66a192.011 192.011 0 0 0 5.104-43.975V168c.001-21.831-17.487-39.577-39.218-39.993z"></path></g><g id="SVGRepo_iconCarrier"><path d="M408.781 128.007C386.356 127.578 368 146.36 368 168.79V256h-8V79.79c0-22.43-18.356-41.212-40.781-40.783C297.488 39.423 280 57.169 280 79v177h-8V40.79C272 18.36 253.644-.422 231.219.007 209.488.423 192 18.169 192 40v216h-8V80.79c0-22.43-18.356-41.212-40.781-40.783C121.488 40.423 104 58.169 104 80v235.992l-31.648-43.519c-12.993-17.866-38.009-21.817-55.877-8.823-17.865 12.994-21.815 38.01-8.822 55.877l125.601 172.705A48 48 0 0 0 172.073 512h197.59c22.274 0 41.622-15.324 46.724-37.006l26.508-112.66a192.011 192.011 0 0 0 5.104-43.975V168c.001-21.831-17.487-39.577-39.218-39.993z"></path></g></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ufo-status-text" id="ufoStatusBox">
+          <div class="ufo-header-metrics" id="ufoHeaderMetrics">
+            <span class="ufo-coins-display" id="ufoCoinsDisplay">COINS:0</span>
+            <span class="ufo-timer-display" id="ufoTimerDisplay" style="visibility: hidden;">
+              <span class="custom-hourglass" id="customHourglassEl"></span> <span id="ufoTimerSeconds">20 SEC</span>
+            </span>
+          </div>
+          <div class="ufo-progress-bar-container" id="ufoProgressBarContainer" style="display: none;">
+            <div class="ufo-progress-fill" id="ufoProgressFill"></div>
+          </div>
+          <div class="ufo-main-message" id="ufoMainMessage">
+            <span id="ufoMainMessageInner">INSERT COIN TO PLAY</span>
+          </div>
+        </div>
+
+        <!-- PUSHABLE ARCADE DROP BUTTON -->
+        <button class="arcade-btn drop-btn" id="btnDrop" title="Drop Claw">
+          <span class="drop-btn-bezel"></span>
+          <span class="drop-btn-cap">
+            <span class="rainbow-assist-overlay"></span>
+            <span class="drop-btn-text">DROP</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- LOWER CABINET ACTIONS: HORIZONTAL GLASS PRIZE CHUTE & COIN SLOT -->
+      <div class="lower-cabinet-actions">
+        <!-- ALWAYS-VISIBLE HORIZONTAL GLASS PRIZE POCKET WITH TOP-HINGED DOOR -->
+        <div class="ufo-glass-chute" id="glassChuteBtn" title="Chute">
+          <canvas id="chuteCanvas" width="320" height="60" style="width:100%; height:100%; display:block;"></canvas>
+          <div class="chute-top-hinged-door" id="chuteDoor">LIFT UP</div>
+        </div>
+
+        <!-- CLEAN COIN SLOT -->
+        <div class="arcade-coin-door" id="coinDoorBtn" title="Click to Insert Coin!">
+          <div class="coin-socket-box">
+            <div class="coin-slot-opening" id="coinSlotTarget"></div>
+            <div class="coin-slot-light"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. Pull-up drawer (aligned to the cabinet's left edge) ===== -->
+<div class="bottom-drawer" id="bottomDrawer">
+  <div class="drawer-handle-bar" id="drawerToggleBtn">
+    <span>OPEN</span>
+  </div>
+  <div class="drawer-content-area">
+    <!-- ICON 1 (LEFT): PRIZE BOOK -->
+    <button type="button" class="drawer-icon-btn" id="openAlbumBtn" title="Open Prize Album">
+      <svg class="drawer-icon-svg" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="7" y="5" width="16" height="19" fill="#fdfaf6" stroke="#2d3f4f" stroke-width="2" />
+        <rect x="5" y="4" width="16" height="19" fill="#ffb6c1" stroke="#2d3f4f" stroke-width="2" />
+        <rect x="5" y="4" width="4" height="19" fill="#ff69b4" stroke="#2d3f4f" stroke-width="1.5" />
+        <text x="15.2" y="12.8" text-anchor="middle" fill="#ffffff" stroke="#2d3f4f" stroke-width="0.9" paint-order="stroke" font-size="2.5" font-weight="bold" letter-spacing="0.2">PRIZE</text>
+        <rect x="11" y="17" width="8" height="2" fill="#ff69b4" />
+      </svg>
+      <span class="drawer-icon-label">PRIZE</span>
+    </button>
+
+    <!-- ICON 2 (RIGHT): QUESTION MARK HELP ICON -->
+    <button type="button" class="drawer-icon-btn" id="drawerHelpBtn" title="How to Play">
+      <svg class="drawer-icon-svg" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="4" width="20" height="20" fill="#b0e0e6" stroke="#2d3f4f" stroke-width="2" />
+        <rect x="6" y="6" width="16" height="16" fill="#ffffff" stroke="#2d3f4f" stroke-width="1.5" />
+        <rect x="10" y="8" width="8" height="2.5" fill="#2d3f4f" />
+        <rect x="15.5" y="10.5" width="2.5" height="3.5" fill="#2d3f4f" />
+        <rect x="12.5" y="13.5" width="5.5" height="2.5" fill="#2d3f4f" />
+        <rect x="12.5" y="16" width="2.5" height="2" fill="#2d3f4f" />
+        <rect x="12.5" y="19.5" width="2.5" height="2.5" fill="#ff69b4" />
+      </svg>
+      <span class="drawer-icon-label">HELP</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== 6. Win pile overlay (5 sprawled polaroids) ===== -->
+<div class="polaroid-pile-overlay" id="polaroidPileOverlay">
+  <div class="pile-container" id="pileContainer">
+    <div class="pile-instruction">[ TAP A POLAROID TO ZOOM • TAP BACKGROUND TO CLOSE ]</div>
+  </div>
+</div>
+
+<!-- ===== 7. Nothing-won popup ===== -->
+<div class="nothing-won-overlay" id="nothingWonOverlay">
+  <div class="pile-container">
+    <div class="nothing-popup-card">
+      <div class="nothing-popup-text">★ CONGRATULATIONS ★<br><br>YOU WON NOTHING</div>
+      <button class="nothing-popup-btn" id="closeNothingBtn">OKAY :'(</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 8. Album modal (full screen) ===== -->
+<div class="photo-album-overlay" id="albumOverlay">
+  <div class="album-book" id="albumBookEl">
+    <div class="album-header">
+      <span class="album-title">★ SCRAPBOOK PRIZE ALBUM ★</span>
+      <button class="album-close-btn" id="closeAlbumBtn">X CLOSE</button>
+    </div>
+
+    <div class="album-grid-page" id="albumGridContainer"></div>
+
+    <div class="album-footer">
+      <div class="pagination-pages-group" id="paginationPagesGroup"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 9. Start tutorial overlay (pointers + BGM start trigger) ===== -->
+<div class="start-tutorial-overlay" id="startTutorialOverlay" role="button" tabindex="0" aria-label="Controls guide. Click anywhere to start and play background music.">
+  <div class="tutorial-cabinet-stage">
+    <div class="tutorial-pointer-card pointer-joystick">
+      <strong>JOYSTICK / A-D</strong>
+      Steer the claw left &amp; right
+    </div>
+
+    <div class="tutorial-pointer-card pointer-drop">
+      <strong>DROP / SPACE</strong>
+      Lower claw to grab an egg
+    </div>
+
+    <div class="tutorial-pointer-card pointer-chute">
+      <strong>PRIZE CHUTE</strong>
+      Lift flap &amp; tap/swipe to claim
+    </div>
+
+    <div class="tutorial-pointer-card pointer-coin">
+      <strong>COIN SLOT</strong>
+      Insert coin to play
+    </div>
+
+    <div class="tutorial-center-prompt">
+      <div class="tutorial-heading">★ CABINET CONTROLS ★</div>
+      <div class="tutorial-subnote">
+        20 SEC PER CREDIT • SECRET DRAWER BELOW FOR PRIZE ALBUM &amp; HELP
+      </div>
+      <span class="start-fade-cta">[CLICK ANYWHERE TO START]</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 10. Bottom footer & page fade overlay ===== -->
+<div class="gb-nav-bar" id="gbNavBar">
+  <a class="gb-home-btn" id="gbHomeBtn" href="#" title="Back to the room">
+    <svg fill="#000000" viewBox="0 0 24 24" version="1.2" baseProfile="tiny" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3s-6.186 5.34-9.643 8.232c-.203.184-.357.452-.357.768 0 .553.447 1 1 1h2v7c0 .553.447 1 1 1h3c.553 0 1-.448 1-1v-4h4v4c0 .552.447 1 1 1h3c.553 0 1-.447 1-1v-7h2c.553 0 1-.447 1-1 0-.316-.154-.584-.383-.768-3.433-2.892-9.617-8.232-9.617-8.232z"/>
+    </svg>
+  </a>
+</div>
+<div class="page-fade-overlay" id="pageFadeOverlay" aria-hidden="true"></div>
+
+<!-- ===== 11. Scripts ===== -->
+<!-- GLightbox library -->
+
+<script>
+//<![CDATA[
+document.addEventListener("DOMContentLoaded", async function () {
+  // The prize catalogue lives separately in the public DJ repository.
+  // Keep this URL in sync with the room's catalogue setting.
+  const UFO_PRIZE_JSON_URL = 'https://raw.githubusercontent.com/Rm3SAogb04/DJ/refs/heads/main/data/images/gft.json';
+  let loadedPrizeRows = [];
+  let prizeCatalogLoadError = null;
+  try {
+    const response = await fetch(UFO_PRIZE_JSON_URL, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`gft.json request failed (${response.status})`);
+    const data = await response.json();
+    const rows = Array.isArray(data) ? data : data && data.prizes;
+    if (!Array.isArray(rows)) throw new Error('gft.json must contain a prizes array');
+    const seenUrls = new Set();
+    loadedPrizeRows = rows.map((prize, index) => ({
+      id: String(prize && prize.id || `gft-${String(index + 1).padStart(3, '0')}`),
+      url: String(prize && prize.url || ''),
+      title: String(prize && prize.title || 'UNTITLED PRIZE'),
+      caption: String(prize && prize.caption || '')
+    })).filter((prize) => {
+      if (!/^https:\/\//i.test(prize.url) || seenUrls.has(prize.url)) return false;
+      seenUrls.add(prize.url);
+      return true;
+    });
+    if (!loadedPrizeRows.length) throw new Error('gft.json contains no usable prize entries');
+  } catch (error) {
+    prizeCatalogLoadError = error;
+    console.error('UFO catcher could not load gft.json:', error);
+  }
+  // ===== 1. DOM REFERENCES =====
+
+  const bgmAudio = document.getElementById("bgmAudio");
+  const gbHomeBtn = document.getElementById("gbHomeBtn");
+  const pageFadeOverlay = document.getElementById("pageFadeOverlay");
+  const startTutorialOverlay = document.getElementById("startTutorialOverlay");
+  const bottomDrawer = document.getElementById("bottomDrawer");
+  const drawerToggleBtn = document.getElementById("drawerToggleBtn");
+  const drawerHelpBtn = document.getElementById("drawerHelpBtn");
+  const albumOverlay = document.getElementById("albumOverlay");
+  const polaroidPileOverlay = document.getElementById("polaroidPileOverlay");
+  const nothingWonOverlay = document.getElementById("nothingWonOverlay");
+  const assistBanner = document.getElementById("assistBannerOverlay");
+  const chuteDoor = document.getElementById("chuteDoor");
+  const canvas = document.getElementById("ufoCanvas");
+  const ctx = canvas.getContext("2d");
+  const chuteCanvas = document.getElementById("chuteCanvas");
+  const chuteCtx = chuteCanvas.getContext("2d");
+  const coinDoor = document.getElementById("coinDoorBtn");
+  const glassChuteBtn = document.getElementById("glassChuteBtn");
+  const openAlbumBtn = document.getElementById("openAlbumBtn");
+  const closeAlbumBtn = document.getElementById("closeAlbumBtn");
+  const albumGridContainer = document.getElementById("albumGridContainer");
+  const paginationPagesGroup = document.getElementById("paginationPagesGroup");
+  const albumBookEl = document.getElementById("albumBookEl");
+  const joystickContainer = document.getElementById("joystickContainer");
+  const joystickShaft = document.getElementById("joystickShaft");
+  const arcadeCabinet = document.getElementById("arcadeCabinet");
+  const ufoCanvasFrame = document.getElementById("ufoCanvasFrame");
+  const gameWindowWrap = document.getElementById("gameWindowWrap");
+  const dialogueBox = document.getElementById("dialogueBox");
+  const dialogueText = document.getElementById("dialogueText");
+  const dialogueButtons = document.getElementById("dialogueButtons");
+  const ufoStatusBox = document.getElementById("ufoStatusBox");
+  const ufoHeaderMetrics = document.getElementById("ufoHeaderMetrics");
+  const ufoCoinsDisplay = document.getElementById("ufoCoinsDisplay");
+  const ufoTimerDisplay = document.getElementById("ufoTimerDisplay");
+  const ufoTimerSeconds = document.getElementById("ufoTimerSeconds");
+  const ufoMainMessage = document.getElementById("ufoMainMessage");
+  const ufoMainMessageInner = document.getElementById("ufoMainMessageInner");
+  const ufoProgressBar = document.getElementById("ufoProgressBarContainer");
+  const ufoProgressFill = document.getElementById("ufoProgressFill");
+  const customHourglass = document.getElementById("customHourglassEl");
+
+  // ===== 2. CONSTANTS =====
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const DROP_WALL_X = 41;
+  const CHUTE_Y = Math.round(H * 0.70);
+  const GRAVITY = 0.30;
+  const BOUNCE = 0.02;
+  const FRICTION = 0.78;
+  const PHYSICS_SUB_STEPS = 4;
+  const FRICTION_SUBSTEP = Math.pow(FRICTION, 1 / PHYSICS_SUB_STEPS);
+  const SLATE = "#2d3f4f";
+  const BGM_VOLUME = 0.45;
+  const SFX_VOLUME = 0.5;            // Master volume of the sound effects
+  const EXIT_FADE_MS = 650;
+  const PASTEL_RAINBOW_COLORS = [
+    "#ffb6c1",
+    "#ffdab9",
+    "#fffacd",
+    "#b0e0e6",
+    "#dda0dd",
+    "#c5ebd6"
+  ];
+  const DAN_PASTEL_HOVER_COLORS = [
+    "#ffd6e7",
+    "#ffe5b4",
+    "#fff9b0",
+    "#caffbf",
+    "#bde0fe",
+    "#e2c6ff"
+  ];
+  const SOFT_VIBRANT_COLORS = [
+    "#ff4f81",
+    "#3399ff",
+    "#2ecc71",
+    "#ffab40",
+    "#ab47bc",
+    "#ff5252"
+  ];
+  const CAPSULE_RADIUS = 19;
+  const CHUTE_W = 320;               // Width of the prize-chute canvas
+  const CHUTE_CAPACITY = 5;          // Prizes the chute holds before play is blocked
+  const CLAW_CENTER_X = W / 2;       // Claw home position
+  const MAX_SAFE_DROP_Y = 172;       // Lowest point the claw may reach
+  const PRIZES_PER_EGG = 5;          // Random polaroids unlocked per egg
+  const ASSIST_FADE_MS = 1400;       // Cross-fade time for the god-mode look
+  const ROPE_TOP_Y = 19;             // Where the rope hangs from the carriage
+  const TIME_LIMIT_SECONDS = 20;     // Countdown per credit
+  const LOSSES_PER_PITY_TIER = 3;    // Losses before the machine offers help
+  const INITIAL_CAPSULE_COUNT = 12;  // Eggs at start (plus one dragon ball)
+  const PHYSICS_STEP_MS = 1000 / 60; // Physics is tuned for 60 updates per second
+  const MAX_FRAME_DELTA_MS = 100;    // Longest frame gap that is simulated
+  const RESULT_MESSAGES = ["YOU WIN", "TIME'S UP. YOU LOST", "SLIPPED. YOU LOST.", "MISSED. YOU LOST."];
+
+  // Polaroid pile layout used when exactly five prizes are shown (x, y in px, rot in deg)
+  const FIVE_PRIZE_LAYOUT = [
+    { x: -110, y: -70, rot: -14 },
+    { x: 100, y: -65, rot: 16 },
+    { x: -120, y: 80, rot: 8 },
+    { x: 115, y: 75, rot: -11 },
+    { x: 0, y: 0, rot: 3 }
+  ];
+
+  // Dialogue scripts
+  const DECLINED_LINE = "Alright. You can do this!";
+  const PITY_LINES = {
+    1: { prompt: "Wow, do you need help?", accepted: "Alright, just this once." },
+    2: { prompt: "You keep on missing. lol Need a hand?", accepted: "I guess I can give you another chance." }
+  };
+  const THIRD_TIER_INTRO = [
+    "Are you missing on purpose just so that I hold your hand?",
+    "I don't mind either way."
+  ];
+
+  // ===== 3. SOUND ENGINE =====
+
+  /**
+   * Sound effects, synthesised with the Web Audio API (no audio files to load).
+   * Browsers block audio until the first user gesture, so everything stays silent until unlock().
+   * Press M to mute or unmute the effects and the background music together.
+   */
+  const sfx = (() => {
+    const MIN_GAP_MS = { bump: 45, blip: 60, blip2: 60, click: 30, tick: 100, pageFlip: 80 };
+    const MOTOR_MODES = {
+      off: { freq: 60, vol: 0 },
+      move: { freq: 75, vol: 0.05 },
+      descend: { freq: 95, vol: 0.06 },
+      ascend: { freq: 125, vol: 0.06 }
+    };
+
+    let audioCtx = null;
+    let master = null;
+    let noiseBuffer = null;
+    let motor = null;
+    let muted = false;
+    const lastPlayed = {};
+
+    /** Creates (once) and resumes the audio context. Must run inside a user gesture. */
+    function unlock() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        master = audioCtx.createGain();
+        master.gain.value = muted ? 0 : SFX_VOLUME;
+        master.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    /** One oscillator note with a fast attack and exponential decay; freq glides to endFreq. */
+    function tone({ freq, endFreq = freq, type = "square", dur = 0.1, vol = 0.2, delay = 0 }) {
+      const start = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    /** A filtered noise burst (clicks, swishes, thumps); the filter frequency can sweep to endFreq. */
+    function noise({ dur = 0.1, vol = 0.2, delay = 0, filter = "lowpass", freq = 1000, endFreq = freq }) {
+      if (!noiseBuffer) {
+        noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      const start = audioCtx.currentTime + delay;
+      const src = audioCtx.createBufferSource();
+      const biquad = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      src.buffer = noiseBuffer;
+      src.loop = true;
+      biquad.type = filter;
+      biquad.frequency.setValueAtTime(freq, start);
+      if (endFreq !== freq) biquad.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      src.connect(biquad);
+      biquad.connect(gain);
+      gain.connect(master);
+      src.start(start);
+      src.stop(start + dur + 0.02);
+    }
+
+    const SOUNDS = {
+      // --- interface ---
+      click: () => tone({ freq: 880, endFreq: 660, dur: 0.05, vol: 0.15 }),
+      close: () => tone({ freq: 600, endFreq: 400, dur: 0.06, vol: 0.1 }),
+      blip: () => tone({ freq: 640, endFreq: 720, dur: 0.05, vol: 0.1 }),
+      blip2: () => tone({ freq: 800, dur: 0.05, vol: 0.1 }),
+      tick: () => tone({ freq: 1100, dur: 0.03, vol: 0.1 }),
+      slide: () => noise({ dur: 0.25, vol: 0.12, freq: 400, endFreq: 1800 }),
+      start: () => {
+        [523, 659, 784].forEach((f, i) => tone({ freq: f, dur: 0.09, vol: 0.14, delay: i * 0.09 }));
+        tone({ freq: 1047, type: "triangle", dur: 0.3, vol: 0.12, delay: 0.27 });
+      },
+
+      // --- coin and claw ---
+      coin: () => {
+        tone({ freq: 1319, dur: 0.07, vol: 0.18 });
+        tone({ freq: 1760, dur: 0.22, vol: 0.18, delay: 0.07 });
+        noise({ dur: 0.06, vol: 0.12, filter: "highpass", freq: 5000, delay: 0.07 });
+        for (let i = 0; i < 4; i++) {
+          noise({ dur: 0.03, vol: 0.1, filter: "bandpass", freq: 2500 + i * 300, delay: 0.3 + i * 0.06 });
+        }
+      },
+      drop: () => {
+        tone({ freq: 420, endFreq: 160, type: "sawtooth", dur: 0.3, vol: 0.12 });
+        noise({ dur: 0.25, vol: 0.08, freq: 900, endFreq: 300 });
+      },
+      grab: () => {
+        noise({ dur: 0.08, vol: 0.25, filter: "highpass", freq: 1800 });
+        tone({ freq: 200, endFreq: 90, dur: 0.14, vol: 0.25 });
+      },
+      release: () => {
+        tone({ freq: 500, endFreq: 240, type: "triangle", dur: 0.12, vol: 0.15 });
+        noise({ dur: 0.05, vol: 0.15, filter: "bandpass", freq: 2000 });
+      },
+      lock: () => {
+        tone({ freq: 1500, dur: 0.05, vol: 0.12 });
+        tone({ freq: 1500, dur: 0.05, vol: 0.12, delay: 0.08 });
+      },
+      bump: (intensity) => {
+        if (intensity < 1.2) return;
+        const v = Math.min(1, intensity / 8);
+        noise({ dur: 0.05, vol: 0.25 * v, freq: 900 });
+        tone({ freq: 260, endFreq: 140, type: "sine", dur: 0.06, vol: 0.2 * v });
+      },
+
+      // --- prize chute ---
+      chuteRumble: () => {
+        noise({ dur: 0.5, vol: 0.18, freq: 500, endFreq: 200 });
+        tone({ freq: 110, endFreq: 70, type: "sine", dur: 0.4, vol: 0.2 });
+      },
+      prizeLand: () => {
+        tone({ freq: 240, endFreq: 90, type: "sine", dur: 0.14, vol: 0.3 });
+        noise({ dur: 0.06, vol: 0.15, freq: 700 });
+        tone({ freq: 988, type: "triangle", dur: 0.12, vol: 0.12, delay: 0.1 });
+        tone({ freq: 1319, type: "triangle", dur: 0.18, vol: 0.12, delay: 0.17 });
+      },
+      flapOpen: () => {
+        tone({ freq: 180, endFreq: 300, dur: 0.09, vol: 0.12 });
+        noise({ dur: 0.04, vol: 0.15, filter: "highpass", freq: 2500, delay: 0.08 });
+      },
+      flapClose: () => {
+        tone({ freq: 300, endFreq: 160, dur: 0.09, vol: 0.12 });
+        noise({ dur: 0.05, vol: 0.18, filter: "highpass", freq: 2000, delay: 0.08 });
+      },
+      claim: () => [1047, 1319, 1568, 2093].forEach((f, i) =>
+        tone({ freq: f, type: "triangle", dur: 0.09, vol: 0.12, delay: i * 0.05 })),
+
+      // --- results ---
+      win: () => {
+        [523, 659, 784, 1047].forEach((f, i) =>
+          tone({ freq: f, dur: i === 3 ? 0.4 : 0.11, vol: 0.16, delay: i * 0.11 }));
+        tone({ freq: 1319, type: "triangle", dur: 0.5, vol: 0.1, delay: 0.44 });
+        noise({ dur: 0.3, vol: 0.08, filter: "highpass", freq: 6000, delay: 0.44 });
+      },
+      loss: () => {
+        tone({ freq: 392, type: "triangle", dur: 0.18, vol: 0.18 });
+        tone({ freq: 330, type: "triangle", dur: 0.18, vol: 0.18, delay: 0.18 });
+        tone({ freq: 262, type: "triangle", dur: 0.4, vol: 0.18, delay: 0.36 });
+      },
+      miss: () => tone({ freq: 330, endFreq: 220, type: "triangle", dur: 0.35, vol: 0.18 }),
+      slip: () => tone({ freq: 1200, endFreq: 250, type: "sine", dur: 0.45, vol: 0.15 }),
+      buzzer: () => {
+        tone({ freq: 120, type: "sawtooth", dur: 0.25, vol: 0.2 });
+        tone({ freq: 120, type: "sawtooth", dur: 0.25, vol: 0.2, delay: 0.3 });
+      },
+      fail: () => {
+        tone({ freq: 392, endFreq: 330, type: "sawtooth", dur: 0.25, vol: 0.15 });
+        tone({ freq: 330, endFreq: 262, type: "sawtooth", dur: 0.25, vol: 0.15, delay: 0.25 });
+        tone({ freq: 262, endFreq: 130, type: "sawtooth", dur: 0.5, vol: 0.15, delay: 0.5 });
+      },
+      shutter: () => {
+        noise({ dur: 0.03, vol: 0.3, filter: "highpass", freq: 3000 });
+        noise({ dur: 0.05, vol: 0.25, filter: "bandpass", freq: 2500, delay: 0.07 });
+        tone({ freq: 1175, type: "triangle", dur: 0.25, vol: 0.12, delay: 0.12 });
+        tone({ freq: 1568, type: "triangle", dur: 0.3, vol: 0.12, delay: 0.2 });
+      },
+
+      // --- album and viewer ---
+      pageOpen: () => noise({ dur: 0.35, vol: 0.15, filter: "bandpass", freq: 600, endFreq: 2400 }),
+      pageClose: () => noise({ dur: 0.3, vol: 0.15, filter: "bandpass", freq: 2400, endFreq: 600 }),
+      pageFlip: () => noise({ dur: 0.14, vol: 0.13, filter: "bandpass", freq: 900, endFreq: 2600 }),
+      zoom: () => tone({ freq: 360, endFreq: 820, type: "sine", dur: 0.16, vol: 0.15 }),
+
+      // --- assist (god) mode ---
+      powerUp: () => {
+        tone({ freq: 180, endFreq: 1400, type: "sawtooth", dur: 0.6, vol: 0.12 });
+        [880, 1109, 1319, 1760].forEach((f, i) =>
+          tone({ freq: f, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.35 + i * 0.07 }));
+      },
+      powerDown: () => tone({ freq: 1000, endFreq: 120, type: "sawtooth", dur: 0.5, vol: 0.12 })
+    };
+
+    /** Plays a named effect. `intensity` only matters for sounds that scale (bump). */
+    function play(name, intensity = 1) {
+      if (!audioCtx || muted || !SOUNDS[name]) return;
+
+      const minGap = MIN_GAP_MS[name] || 0;
+      const now = performance.now();
+      if (minGap && now - (lastPlayed[name] || 0) < minGap) return;
+      lastPlayed[name] = now;
+
+      SOUNDS[name](intensity);
+    }
+
+    /** Sets the claw-motor hum: "off", "move" (sideways), "descend" or "ascend". */
+    function setMotor(mode) {
+      if (!audioCtx) return;
+      if (!motor) {
+        const low = audioCtx.createOscillator();
+        const high = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        low.type = "sawtooth";
+        high.type = "square";
+        filter.type = "lowpass";
+        filter.frequency.value = 420;
+        gain.gain.value = 0;
+        low.connect(filter);
+        high.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        low.start();
+        high.start();
+        motor = { low, high, gain, mode: "off" };
+      }
+      if (motor.mode === mode) return;
+      motor.mode = mode;
+
+      const { freq, vol } = MOTOR_MODES[mode];
+      const now = audioCtx.currentTime;
+      motor.low.frequency.setTargetAtTime(freq, now, 0.08);
+      motor.high.frequency.setTargetAtTime(freq * 2, now, 0.08);
+      motor.gain.gain.setTargetAtTime(vol, now, 0.06);
+    }
+
+    /** Mutes or unmutes effects and music together. Returns the new muted state. */
+    function toggleMute() {
+      muted = !muted;
+      if (master) master.gain.setTargetAtTime(muted ? 0 : SFX_VOLUME, audioCtx.currentTime, 0.03);
+      if (bgmAudio) bgmAudio.muted = muted;
+      return muted;
+    }
+
+    /** Fades all effects out (used before leaving the page). */
+    function fadeOut(ms) {
+      if (master) master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + ms / 1000);
+    }
+
+    return { unlock, play, setMotor, toggleMute, fadeOut };
+  })();
+
+  // ----- Sound triggers: game events that are detected from state rather than hooked at every call site -----
+
+  let lastSfxState = null;
+  let lastCarriageX = 0;
+  let lastLockedTarget = null;
+  let lastChuteCount = 0;
+  let lastDisplayMessage = "";
+  let lastTickSecond = -1;
+
+  /** Sounds tied to claw state changes. */
+  function onClawStateChange(previous, current) {
+    if (current === "DROPPING" && previous === "IDLE") sfx.play("drop");
+    else if (current === "GRABBING") sfx.play("grab");
+    else if (current === "DROPPING_INTO_CHUTE") sfx.play("chuteRumble");
+    else if (current === "RELEASING") sfx.play("release");
+  }
+
+  /** Per-frame: claw state sounds, motor hum, assist lock-on beep and prize landing thud. */
+  function updateClawSounds() {
+    if (claw.state !== lastSfxState) {
+      onClawStateChange(lastSfxState, claw.state);
+      lastSfxState = claw.state;
+    }
+
+    const carriageMoved = Math.abs(claw.carriageX - lastCarriageX) > 0.05;
+    lastCarriageX = claw.carriageX;
+
+    let motorMode = "off";
+    if (claw.state === "DROPPING") motorMode = "descend";
+    else if (claw.state === "LIFTING") motorMode = "ascend";
+    else if (carriageMoved) motorMode = "move";
+    sfx.setMotor(motorMode);
+
+    if (lockedTargetCapsule && lockedTargetCapsule !== lastLockedTarget) sfx.play("lock");
+    lastLockedTarget = lockedTargetCapsule;
+
+    if (chuteQueue.length > lastChuteCount) sfx.play("prizeLand");
+    lastChuteCount = chuteQueue.length;
+  }
+
+  /** Result jingles (when the status message changes) and the last-five-seconds countdown ticks. */
+  function playDisplaySounds(mainMsg, showTimer) {
+    if (mainMsg !== lastDisplayMessage) {
+      lastDisplayMessage = mainMsg;
+      if (mainMsg === "YOU WIN") sfx.play("win");
+      else if (mainMsg === "TIME'S UP. YOU LOST") sfx.play("buzzer");
+      else if (mainMsg === "SLIPPED. YOU LOST.") sfx.play("slip");
+      else if (mainMsg === "MISSED. YOU LOST.") sfx.play("miss");
+    }
+
+    if (showTimer && timeLeft > 0 && timeLeft <= 5) {
+      if (timeLeft !== lastTickSecond) sfx.play("tick");
+      lastTickSecond = timeLeft;
+    } else {
+      lastTickSecond = -1;
+    }
+  }
+
+  /** Fires `onAdd` / `onRemove` when `className` is added to or removed from `el`. */
+  function watchClass(el, className, onAdd, onRemove) {
+    let had = el.classList.contains(className);
+    new MutationObserver(() => {
+      const has = el.classList.contains(className);
+      if (has === had) return;
+      had = has;
+      const handler = has ? onAdd : onRemove;
+      if (handler) handler();
+    }).observe(el, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  /** Registers the sounds that follow DOM changes (overlays, flap, drawer, dialogue) plus UI clicks and the mute key. */
+  function bindSoundTriggers() {
+    // Audio may only start after a gesture, so unlock on the first interaction of any kind.
+    window.addEventListener("pointerdown", sfx.unlock, { passive: true });
+    window.addEventListener("keydown", sfx.unlock);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "m" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) sfx.toggleMute();
+    });
+
+    // Every button gets a click, except those with their own sound.
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("button, [role='button']");
+      if (!el || el.id === "btnDrop" || el.id === "coinDoorBtn" || el === glassChuteBtn || el.closest("#startTutorialOverlay")) return;
+      sfx.play("click");
+    }, true);
+
+    watchClass(chuteDoor, "open", () => sfx.play("flapOpen"), () => sfx.play("flapClose"));
+    watchClass(bottomDrawer, "open", () => sfx.play("slide"), () => sfx.play("slide"));
+    watchClass(albumOverlay, "active", () => sfx.play("pageOpen"), () => sfx.play("pageClose"));
+    watchClass(polaroidPileOverlay, "active", () => sfx.play("shutter"), () => sfx.play("close"));
+    watchClass(nothingWonOverlay, "active", () => sfx.play("fail"), () => sfx.play("close"));
+    watchClass(arcadeCabinet, "god-mode", () => sfx.play("powerUp"), () => sfx.play("powerDown"));
+
+    // Dialogue: a blip whenever the main bubble's text changes or an extra bubble appears.
+    new MutationObserver(() => {
+      if (dialogueText.textContent.trim()) sfx.play("blip");
+    }).observe(dialogueText, { childList: true, characterData: true, subtree: true });
+
+    new MutationObserver((records) => {
+      const added = records.some((r) => Array.from(r.addedNodes).some((n) => n.classList && n.classList.contains("ufo-dialogue-box")));
+      if (added) sfx.play("blip2");
+    }).observe(arcadeCabinet, { childList: true });
+  }
+
+  // ===== 4. GAME STATE =====
+
+  let isNavigatingAway = false;
+  let hasStartedFromOverlay = false;
+  let isDoorOpen = false;
+  let doorCloseTimer = null;
+  let lossBannerTimer = null;
+  let isResultBannerLocked = false;
+  let capsules = [];
+  let chutingPrize = null;
+  let chuteQueue = [];
+  let pendingWinPopups = [];       // Result popups waiting to be shown one at a time
+  let chuteSwipeStartX = null;
+  let chuteSwipeStartY = null;
+  let didSwipeChute = false;
+  let puncherPlatform = { x: -10, extending: false, retracting: false, timer: 0 };
+  let introDialogueStep = 1; // 1 = bubble 1, 2 = bubble 1 + bubble 2, 0 = dismissed
+  let showEmptyDialogue = false;
+  let lossStreakCount = 0;
+  let lossMilestoneTier = 0;
+  let assistActiveForNextBall = false;
+  let assistPermanent = false;
+  let assistBlend = 0;
+  let lockedTargetCapsule = null;
+  let lockedAssistTilt = 0;
+  let isAssistTiltLocked = false;
+  let isAngledDropActive = false;
+  let activeDialogueStep = 1;
+  let isDialogueWaitingForChoice = false;
+  let isShowingDialogueReply = false;
+  let currentLossReason = "";
+  const extraDialogueBubbles = new Map(); // id -> { el, textEl, speakerX, speakerY }
+  const bubbleTails = new WeakMap();      // bubble element -> its SVG tail
+  let dialogueAnchor = null;              // Cached dialogue position (see getDialogueAnchor)
+  let lastDialogueKey = "";               // Last dialogue state rendered (see updateHTMLDialogue)
+  const claw = {
+    x: CLAW_CENTER_X,
+    carriageX: CLAW_CENTER_X,
+    y: 36,
+    restY: 36,
+    vx: 0,
+    minX: 18,
+    maxX: W - 18,
+    speed: 0.3,
+    maxSpeed: 2,
+    dropSpeed: 4.2,
+    returnSpeed: 2.6,
+    state: "WAITING_COIN",
+    grabbed: null,
+    swingAngle: 0,
+    swingVel: 0,
+    timer: 0,
+    isOffCenterSlip: false,
+    willSlip: false,
+    targetDropY: 180,
+    prevGrabbedSwingAngle: null
+  };
+  let credits = 0;
+  let timeLeft = TIME_LIMIT_SECONDS;
+  let timerInterval = null;
+  let timerStarted = false;
+  let hasTriggeredWin = false;
+  const keys = { left: false, right: false };
+
+  // Game-loop timing (see gameLoop)
+  let lastFrameTime = null;
+  let lastRenderTime = 0;
+  let gameLoopRaf = 0;
+  let physicsAccumulator = 0;
+  let currentAlbumPage = 0;
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let isDragging = false;
+  let isJoystickActive = false;
+  let joystickPointerId = null;
+  // The game and room bookshelf fetch the same external gft.json catalogue.
+  const allMasterPrizes = loadedPrizeRows;
+  // The game runs in its own iframe document. The room and game exchange the
+  // prize album explicitly so the bookshelf remains independent of the game UI.
+  const UFO_PRIZE_ALBUM_KEY = "danjoshiRoom.ufoPrizeAlbum.v1";
+  function loadSavedUnlockedPrizes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(UFO_PRIZE_ALBUM_KEY) || "[]");
+      if (!Array.isArray(saved)) return [];
+      const valid = new Map(allMasterPrizes.map((prize) => [prize.url, prize]));
+      return saved.filter((prize) => prize && valid.has(prize.url)).map((prize) => ({ ...valid.get(prize.url) }));
+    } catch (_) { return []; }
+  }
+  let unlockedPrizes = loadSavedUnlockedPrizes();
+  function saveUnlockedPrizes() {
+    try { localStorage.setItem(UFO_PRIZE_ALBUM_KEY, JSON.stringify(unlockedPrizes)); } catch (_) { }
+    // Send collected prizes to the room so its bookshelf can display them independently.
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ djRoom: "prizeAlbumUpdated", prizes: unlockedPrizes }, "*"); } catch (_) { }
+    }
+  }
+
+  // The parent room sends its saved album after this game reports that it is ready.
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent || !event.data) return;
+    if (event.data.djRoom === "roomOpenScrapbook") {
+      document.body.classList.add("scrapbook-only");
+      openAlbumAtLatestPrize();
+      return;
+    }
+    if (event.data.djRoom !== "roomPrizeAlbumSync" || !Array.isArray(event.data.prizes)) return;
+    const valid = new Map(allMasterPrizes.map((prize) => [prize.url, prize]));
+    const merged = new Map(unlockedPrizes.map((prize) => [prize.url, prize]));
+    event.data.prizes.forEach((prize) => {
+      if (prize && valid.has(prize.url)) merged.set(prize.url, valid.get(prize.url));
+    });
+    unlockedPrizes = Array.from(merged.values());
+    try { localStorage.setItem(UFO_PRIZE_ALBUM_KEY, JSON.stringify(unlockedPrizes)); } catch (_) { }
+    if (typeof renderAlbumPage === "function" && albumOverlay && albumOverlay.classList.contains("active")) {
+      renderAlbumPage(0);
+    }
+  });
+
+  // ===== 5. LAYOUT & DISPLAY =====
+
+  /** Fades the black start screen out smoothly once the page has painted. */
+  function triggerPageFadeIn() {
+    if (!pageFadeOverlay) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (!isNavigatingAway) {
+            pageFadeOverlay.classList.add("faded-out");
+          }
+        }, 60);
+      });
+    });
+  }
+
+  /** When embedded, ask the room to close the arcade window. When standalone, go back. */
+  function navigateTop() {
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ djRoom: "closeUfo" }, "*"); } catch { }
+      return;
+    }
+    if (window.history.length > 1) window.history.back();
+  }
+
+  /** Fades BGM and the screen out, then leaves for `url`. */
+  function fadeOutAndNavigate(url) {
+    if (!url || isNavigatingAway) return;
+    isNavigatingAway = true;
+    sfx.fadeOut(EXIT_FADE_MS);
+
+    pageFadeOverlay.classList.remove("faded-out");
+    pageFadeOverlay.classList.add("fading-in-black");
+
+    let left = false;
+    const leave = () => { if (!left) { left = true; navigateTop(url); } };
+
+    const startVol = bgmAudio ? bgmAudio.volume : 0;
+    const shouldFadeAudio = Boolean(bgmAudio && !bgmAudio.paused && startVol > 0.001);
+    const fadeStart = performance.now();
+
+    function stepFade(now) {
+      const progress = Math.min(1, (now - fadeStart) / EXIT_FADE_MS);
+      if (shouldFadeAudio) {
+        bgmAudio.volume = Math.max(0, startVol * (1 - progress));
+        if (progress >= 1) bgmAudio.pause();
+      }
+      if (progress < 1) requestAnimationFrame(stepFade);
+      else leave();
+    }
+    requestAnimationFrame(stepFade);
+
+    // Safety net in case requestAnimationFrame is throttled
+    setTimeout(leave, EXIT_FADE_MS + 250);
+  }
+
+  /** Starts looping BGM and dismisses the initial controls overlay on the first click/tap. */
+  function startExperienceAndBgm() {
+    sfx.unlock();
+    if (bgmAudio) {
+      bgmAudio.volume = BGM_VOLUME;
+      if (bgmAudio.paused) {
+        bgmAudio.play().catch(() => { });
+      }
+    }
+    if (!hasStartedFromOverlay) {
+      hasStartedFromOverlay = true;
+      sfx.play("start");
+      startTutorialOverlay.classList.add("dismissed");
+      invalidateDialogueLayout();
+    }
+  }
+
+  /** Rebuilds the LED border around the game window (positions use layout size, so they ignore the cabinet scale). */
+  function createWindowLedLights() {
+    gameWindowWrap.querySelectorAll('.window-led').forEach(el => el.remove());
+
+    const w = ufoCanvasFrame.offsetWidth;
+    const h = ufoCanvasFrame.offsetHeight;
+    const baseOffset = -15;
+
+    const topOffset = -3;
+    const bottomOffset = -14;
+    const leftOffset = -2;
+    const rightOffset = -13.7;
+
+    const x0 = ufoCanvasFrame.offsetLeft + baseOffset + leftOffset;
+    const y0 = ufoCanvasFrame.offsetTop + baseOffset + topOffset;
+    const x1 = ufoCanvasFrame.offsetLeft + w - baseOffset + rightOffset;
+    const y1 = ufoCanvasFrame.offsetTop + h - baseOffset + bottomOffset;
+
+    const rectW = x1 - x0;
+    const rectH = y1 - y0;
+    const targetSpacing = 38;
+
+    function addLed(x, y) {
+      const led = document.createElement('div');
+      led.className = 'window-led';
+      led.style.left = x + 'px';
+      led.style.top = y + 'px';
+      gameWindowWrap.appendChild(led);
+    }
+
+    const cols = Math.max(4, Math.round(rectW / targetSpacing));
+    const dx = rectW / cols;
+    for (let i = 0; i <= cols; i++) {
+      const x = x0 + (i * dx);
+      addLed(x, y0);
+      addLed(x, y1);
+    }
+
+    const rows = Math.max(4, Math.round(rectH / targetSpacing));
+    const dy = rectH / rows;
+    for (let i = 1; i < rows; i++) {
+      const y = y0 + (i * dy);
+      addLed(x0, y);
+      addLed(x1, y);
+    }
+  }
+
+  /** Scales the fixed-size cabinet uniformly to fit the viewport and aligns the drawer to the cabinet's left edge. */
+  function updateCabinetScale() {
+    const targetW = 420;
+    const targetH = 700;
+    const scaleX = (window.innerWidth - 24) / targetW;
+    const scaleY = (window.innerHeight - 24) / targetH;
+    const scale = Math.min(scaleX, scaleY);
+    document.documentElement.style.setProperty('--cabinet-scale', scale);
+
+    const cabinetLeft = (window.innerWidth - targetW * scale) / 2;
+    document.documentElement.style.setProperty('--drawer-left', Math.max(0, cabinetLeft) + 'px');
+    invalidateDialogueLayout();
+
+    setTimeout(createWindowLedLights, 50);
+  }
+
+  /** Shrinks the status texts so they always fit their boxes. */
+  function autoFitText() {
+    ufoCoinsDisplay.style.transform = "scale(1)";
+    ufoTimerDisplay.style.transform = "scale(1)";
+    const headerW = ufoHeaderMetrics.clientWidth;
+    const headerContentW = ufoCoinsDisplay.offsetWidth + ufoTimerDisplay.offsetWidth + 6;
+    if (headerContentW > headerW && headerW > 0) {
+      const ratio = headerW / headerContentW;
+      ufoCoinsDisplay.style.transform = `scale(${ratio})`;
+      ufoTimerDisplay.style.transform = `scale(${ratio})`;
+    }
+
+    ufoMainMessageInner.style.transform = "scale(1)";
+    const maxW = ufoMainMessage.clientWidth;
+    const maxH = ufoMainMessage.clientHeight;
+    const contentW = ufoMainMessageInner.scrollWidth;
+    const contentH = ufoMainMessageInner.scrollHeight;
+    if ((contentW > maxW || contentH > maxH) && maxW > 0 && maxH > 0) {
+      const bestScale = Math.min(maxW / contentW, maxH / contentH, 1);
+      ufoMainMessageInner.style.transform = `scale(${bestScale})`;
+    }
+  }
+
+  /** Single place that updates the coin/timer/message display. */
+  function updateDisplayState(mainMsg, showTimer = false) {
+    playDisplaySounds(mainMsg, showTimer);
+    const assistNow = isAnyAssistActive();
+    ufoCoinsDisplay.textContent = "COINS:" + (assistNow ? "INF" : credits);
+    ufoMainMessageInner.textContent = mainMsg;
+
+    const isResult = RESULT_MESSAGES.includes(mainMsg);
+    if (assistNow && !isResult) {
+      ufoStatusBox.style.background = "#191029";
+      ufoStatusBox.style.color = "#ffe66d";
+    } else {
+      ufoStatusBox.style.background = mainMsg === "YOU WIN" ? "#2ecc71" : (isResult ? "#e74c3c" : "#ffffff");
+      ufoStatusBox.style.color = isResult ? "#ffffff" : "var(--ink-slate)";
+    }
+    ufoHeaderMetrics.style.display = isResult ? "none" : "flex";
+
+    const timerVisible = showTimer && !isResult;
+    ufoTimerDisplay.style.visibility = timerVisible ? "visible" : "hidden";
+    ufoProgressBar.style.display = timerVisible ? "block" : "none";
+    customHourglass.classList.toggle("running", timerVisible && !assistNow);
+    if (timerVisible) {
+      if (assistNow) {
+        ufoTimerSeconds.textContent = "INF";
+        ufoProgressFill.style.width = "100%";
+      } else {
+        ufoTimerSeconds.textContent = timeLeft + " SEC";
+        ufoProgressFill.style.width = Math.max(0, (timeLeft / TIME_LIMIT_SECONDS) * 100) + "%";
+      }
+    }
+
+    requestAnimationFrame(autoFitText);
+  }
+
+  // ===== 6. GAME SESSION (coins, timer, win/loss) =====
+
+  function getEffectiveCredits() {
+    return isAnyAssistActive() ? Infinity : credits;
+  }
+
+  /** Re-opens play once the chute has room again (and a credit is available). */
+  function resumePlayIfReady() {
+    if (chuteQueue.length < CHUTE_CAPACITY && getEffectiveCredits() > 0 && claw.state === "WAITING_COIN" && !isResultBannerLocked) {
+      claw.state = "IDLE";
+      updateDisplayState("PRESS CONTROLS TO START", false);
+    }
+  }
+
+  /** Adds a credit and plays the flying-coin animation. */
+  function insertCoin() {
+    if (chuteQueue.length >= CHUTE_CAPACITY) return;
+
+    sfx.play("coin");
+    const stageEl = document.getElementById("arcadeStage");
+    const slotTarget = document.getElementById("coinSlotTarget");
+    const slotRect = slotTarget.getBoundingClientRect();
+
+    const coinEl = document.createElement("div");
+    coinEl.className = "fullscreen-coin-flyer";
+
+    const startX = window.innerWidth / 2;
+    const startY = window.innerHeight + 60;
+
+    coinEl.style.left = startX + "px";
+    coinEl.style.top = startY + "px";
+    stageEl.appendChild(coinEl);
+
+    const targetX = slotRect.left + (slotRect.width / 2) - 14;
+    const targetY = slotRect.top + (slotRect.height / 2);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        coinEl.style.left = targetX + "px";
+        coinEl.style.top = targetY + "px";
+        coinEl.style.transform = "translate(-50%, -50%) scale(0.25) rotate(540deg)";
+      });
+    });
+
+    setTimeout(() => coinEl.remove(), 750);
+
+    credits++;
+    timeLeft = TIME_LIMIT_SECONDS;
+    timerStarted = false;
+    stopTimer();
+
+    if (!isResultBannerLocked) {
+      updateDisplayState("PRESS CONTROLS TO START", false);
+      if (claw.state === "WAITING_COIN") {
+        claw.state = "IDLE";
+      }
+    }
+  }
+
+  /** Starts the per-credit countdown on the first control input. */
+  function startTimerIfNeeded() {
+    if (!timerStarted && getEffectiveCredits() > 0 && chuteQueue.length < CHUTE_CAPACITY && !isResultBannerLocked) {
+      timerStarted = true;
+      timeLeft = TIME_LIMIT_SECONDS;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isAnyAssistActive()) {
+          timeLeft = TIME_LIMIT_SECONDS;
+          updateDisplayState("", true);
+          return;
+        }
+        if (getEffectiveCredits() > 0) {
+          timeLeft--;
+          if (timeLeft <= 0) {
+            timerStarted = false;
+            startLossSequence("TIME'S UP. YOU LOST");
+          } else {
+            let msg = "";
+            if (timeLeft <= 5) {
+              msg = "TIME IS RUNNING OUT";
+            }
+            updateDisplayState(msg, true);
+          }
+        }
+      }, 1000);
+    }
+  }
+
+  /** Locks joystick & drop controls until the result banner finishes displaying. */
+  function lockControlsDuringBanner(durationMs, onComplete) {
+    if (lossBannerTimer) {
+      clearTimeout(lossBannerTimer);
+      lossBannerTimer = null;
+    }
+    isResultBannerLocked = true;
+    keys.left = false;
+    keys.right = false;
+    claw.vx = 0;
+    if (!isJoystickActive) {
+      updateJoystickTilt(0);
+    }
+    lossBannerTimer = setTimeout(() => {
+      lossBannerTimer = null;
+      isResultBannerLocked = false;
+      if (onComplete) onComplete();
+    }, durationMs);
+  }
+
+  /** Resets the round after a loss and returns to ready/waiting state. */
+  function resetGameSession() {
+    stopTimer();
+    timeLeft = TIME_LIMIT_SECONDS;
+    timerStarted = false;
+    hasTriggeredWin = false;
+    chutingPrize = null;
+    clearAssistLock();
+
+    enterReadyState();
+  }
+
+  function handleLoss() {
+    lossStreakCount++;
+    if (lossStreakCount < LOSSES_PER_PITY_TIER) return;
+
+    lossStreakCount = 0;
+    lossMilestoneTier++;
+    triggerPityDialogue(Math.min(lossMilestoneTier, 3));
+  }
+
+  /** Starts the claw descent when idle, unlocked, and a credit is available. */
+  function triggerDrop() {
+    if (isResultBannerLocked) return;
+    if (claw.state !== "IDLE") return;
+    if (chuteQueue.length >= CHUTE_CAPACITY) return;
+
+    if (!timerStarted) {
+      startTimerIfNeeded();
+      updateDisplayState("", true);
+    }
+
+    claw.carriageX = claw.x;
+    claw.vx = 0;
+    const target = getIntendedGrabCapsule();
+    lockedTargetCapsule = target;
+
+    if (isAnyAssistActive() && target) {
+      const lockedAngle = computeTargetTiltAngle(target.x, claw.carriageX);
+      lockAssistTilt(lockedAngle);
+    } else {
+      lockedAssistTilt = 0;
+      isAssistTiltLocked = false;
+      isAngledDropActive = false;
+    }
+
+    claw.state = "DROPPING";
+  }
+
+  // ===== 7. DIALOGUE =====
+
+  const SPEAKER_DROP_Y = 64; // Lowered invisible speaker vertical offset (in unscaled cabinet px)
+  const TAIL_W = 68;         // Longer tail reach
+  const TAIL_H = 48;         // Bigger/wider triangle base
+  const TAIL_OVERLAP_X = 20; // Shifted further right into the bubble border so the cut doesn't show
+
+  /** Returns (creating once) the SVG tail that belongs to a bubble. */
+  function getBubbleTail(bubbleEl) {
+    let svg = bubbleTails.get(bubbleEl);
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${TAIL_W} ${TAIL_H}`);
+      svg.classList.add("ufo-bubble-tail");
+      svg.style.width = TAIL_W + "px";
+      svg.style.height = TAIL_H + "px";
+      svg.style.transformOrigin = `${TAIL_W}px ${TAIL_H / 2}px`;
+      const halfH = TAIL_H / 2;
+      const outerTop = 3;
+      const outerBot = TAIL_H - 3;
+      const innerTop = 7;
+      const innerBot = TAIL_H - 7;
+      const tipOuterX = 2;
+      const tipInnerX = 9;
+      svg.innerHTML =
+        `<polygon points="${TAIL_W},${outerTop} ${TAIL_W},${outerBot} ${tipOuterX},${halfH}" fill="#2c3e50" />` +
+        `<polygon points="${TAIL_W},${innerTop} ${TAIL_W},${innerBot} ${tipInnerX},${halfH}" fill="#fff3d1" />`;
+      bubbleEl.parentElement.insertBefore(svg, bubbleEl);
+      bubbleTails.set(bubbleEl, svg);
+    }
+    return svg;
+  }
+
+  /** Attaches a left-edge triangle tail to a bubble and aims it at (speakerX, speakerY) in unscaled cabinet space. */
+  function attachLeftSpeakerTail(bubbleEl, speakerX, speakerY) {
+    if (!bubbleEl.parentElement) return;
+
+    const svg = getBubbleTail(bubbleEl);
+    if (bubbleEl.style.display !== "block") {
+      svg.style.display = "none";
+      return;
+    }
+
+    const left = parseFloat(bubbleEl.style.left) || 0;
+    const top = parseFloat(bubbleEl.style.top) || 0;
+    const height = bubbleEl.offsetHeight || 30;
+    const halfH = TAIL_H / 2;
+
+    const anchorY = Math.max(halfH, Math.min(top + height - halfH, top + height * 0.5));
+    const tailLeft = left - TAIL_W + TAIL_OVERLAP_X;
+    const hingeX = tailLeft + TAIL_W;
+    const targetX = typeof speakerX === "number" ? speakerX : hingeX - 72;
+    const targetY = typeof speakerY === "number" ? speakerY : anchorY + SPEAKER_DROP_Y;
+
+    const angleDeg = (Math.atan2(targetY - anchorY, targetX - hingeX) * 180) / Math.PI - 180;
+    const normalizedDeg = ((angleDeg + 540) % 360) - 180;
+    const clampedDeg = Math.max(-65, Math.min(65, normalizedDeg));
+
+    svg.style.display = "block";
+    svg.style.left = tailLeft + "px";
+    svg.style.top = (anchorY - halfH) + "px";
+    svg.style.transform = `rotate(${clampedDeg.toFixed(1)}deg)`;
+  }
+
+  /** Shows or updates an extra speech bubble (one per unique `id`) next to the main dialogue box. */
+  function showDialogueBubble({ id, text, x, y, speakerX, speakerY }) {
+    let entry = extraDialogueBubbles.get(id);
+    if (!entry) {
+      const el = document.createElement("div");
+      el.id = id;
+      el.className = "ufo-dialogue-box";
+      el.innerHTML = '<div class="bubble-text"></div>';
+      arcadeCabinet.appendChild(el);
+      entry = { el, textEl: el.firstChild };
+      extraDialogueBubbles.set(id, entry);
+    }
+
+    entry.speakerX = speakerX;
+    entry.speakerY = speakerY;
+    entry.textEl.textContent = String(text).trim();
+    entry.el.style.display = "block";
+    entry.el.style.left = x + "px";
+    entry.el.style.top = y + "px";
+    attachLeftSpeakerTail(entry.el, speakerX, speakerY);
+  }
+
+  /** Removes an extra bubble together with its tail. */
+  function hideDialogueBubble(id) {
+    const entry = extraDialogueBubbles.get(id);
+    if (!entry) return;
+
+    const tail = bubbleTails.get(entry.el);
+    if (tail) tail.remove();
+    bubbleTails.delete(entry.el);
+    entry.el.remove();
+    extraDialogueBubbles.delete(id);
+  }
+
+  function refreshAllDialogueTails() {
+    if (dialogueBox.style.display === "block") {
+      const left = parseFloat(dialogueBox.style.left) || 20;
+      const top = parseFloat(dialogueBox.style.top) || 45;
+      const midY = top + (dialogueBox.offsetHeight || 30) * 0.5;
+      attachLeftSpeakerTail(dialogueBox, left - 28, midY + SPEAKER_DROP_Y);
+    }
+    extraDialogueBubbles.forEach(({ el, speakerX, speakerY }) => {
+      if (el.style.display === "block") {
+        attachLeftSpeakerTail(el, speakerX, speakerY);
+      }
+    });
+  }
+
+  function triggerPityDialogue(tier) {
+    isShowingDialogueReply = false;
+    dialogueBox.style.display = "block";
+    isDialogueWaitingForChoice = true;
+    dialogueButtons.innerHTML = "";
+    positionDialogueBox();
+
+    if (tier >= 3) {
+      activeDialogueStep = 1;
+      runThirdTierDialogue();
+      return;
+    }
+
+    const lines = PITY_LINES[tier];
+    dialogueText.textContent = lines.prompt.trim();
+    createChoiceButtons(
+      dialogueButtons,
+      () => {
+        assistActiveForNextBall = true;
+        refreshAssistVisuals();
+        endDialogueWith(lines.accepted);
+      },
+      () => endDialogueWith(DECLINED_LINE)
+    );
+    refreshAllDialogueTails();
+  }
+
+  function runThirdTierDialogue() {
+    if (activeDialogueStep <= THIRD_TIER_INTRO.length) {
+      dialogueText.textContent = THIRD_TIER_INTRO[activeDialogueStep - 1].trim();
+      dialogueButtons.innerHTML = "";
+      dialogueButtons.appendChild(createDialogueButton("Next >", () => {
+        activeDialogueStep++;
+        runThirdTierDialogue();
+      }));
+      refreshAllDialogueTails();
+      return;
+    }
+
+    dialogueText.textContent = "Do you need a hand?";
+    createChoiceButtons(
+      dialogueButtons,
+      () => {
+        assistPermanent = true;
+        refreshAssistVisuals();
+        closeDialogue();
+        assistBanner.classList.add("active");
+      },
+      () => endDialogueWith(DECLINED_LINE)
+    );
+    refreshAllDialogueTails();
+  }
+
+  function createChoiceButtons(container, onYes, onNo) {
+    container.innerHTML = "";
+    container.appendChild(createDialogueButton("Yes", onYes));
+    container.appendChild(createDialogueButton("No", onNo));
+  }
+
+  function createDialogueButton(label, onClick) {
+    const btn = document.createElement("button");
+    btn.className = "dialogue-choice-btn";
+    btn.textContent = label;
+    btn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onClick();
+    });
+    return btn;
+  }
+
+  /** Shows a final line in the dialogue box until dismissed by the user. */
+  function endDialogueWith(line) {
+    isDialogueWaitingForChoice = false;
+    isShowingDialogueReply = true;
+    dialogueButtons.innerHTML = "";
+    dialogueText.textContent = String(line || "").trim();
+    dialogueBox.style.display = "block";
+    positionDialogueBox();
+  }
+
+  /** Top-left spot of the dialogue box in unscaled cabinet pixels (cached until the layout changes). */
+  function getDialogueAnchor() {
+    if (!dialogueAnchor) {
+      const frameRect = ufoCanvasFrame.getBoundingClientRect();
+      const cabinetRect = arcadeCabinet.getBoundingClientRect();
+      const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cabinet-scale")) || 1;
+      dialogueAnchor = {
+        x: (frameRect.left - cabinetRect.left) / scale + 36,
+        y: (frameRect.top - cabinetRect.top) / scale + 45
+      };
+    }
+    return dialogueAnchor;
+  }
+
+  /** Forces the dialogue to be re-laid out on the next frame (call after resize / font load). */
+  function invalidateDialogueLayout() {
+    dialogueAnchor = null;
+    lastDialogueKey = "";
+  }
+
+  /** Places the dialogue box over the game window. */
+  function positionDialogueBox() {
+    const { x, y } = getDialogueAnchor();
+    dialogueBox.style.left = x + "px";
+    dialogueBox.style.top = y + "px";
+    const midY = y + (dialogueBox.offsetHeight || 30) * 0.5;
+    attachLeftSpeakerTail(dialogueBox, x - 28, midY + SPEAKER_DROP_Y);
+  }
+
+  function closeDialogue() {
+    isShowingDialogueReply = false;
+    isDialogueWaitingForChoice = false;
+    dialogueBox.style.display = "none";
+    const mainTail = bubbleTails.get(dialogueBox);
+    if (mainTail) mainTail.style.display = "none";
+  }
+
+  function advanceIntroDialogue() {
+    if (introDialogueStep === 1) {
+      introDialogueStep = 2;
+      updateHTMLDialogue();
+      return true;
+    }
+    if (introDialogueStep === 2) {
+      introDialogueStep = 0;
+      hideDialogueBubble("introBubble2");
+      closeDialogue();
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Keeps the DOM dialogue in sync with the game flags. Runs every frame but only does work
+   * when one of the flags changes (or after invalidateDialogueLayout), which avoids per-frame layout reads.
+   */
+  function updateHTMLDialogue() {
+    if (!hasStartedFromOverlay) return;
+    const key = `${introDialogueStep}|${showEmptyDialogue}|${isShowingDialogueReply}|${isDialogueWaitingForChoice}`;
+    if (key === lastDialogueKey) return;
+    lastDialogueKey = key;
+
+    if (introDialogueStep > 0) {
+      const { x: baseX, y: baseY } = getDialogueAnchor();
+      const speakerX = baseX - 28;
+      const speakerY = baseY + 26 + SPEAKER_DROP_Y;
+
+      dialogueBox.style.display = "block";
+      dialogueText.textContent = "Look, it's a UFO catcher.";
+      dialogueButtons.innerHTML = "";
+      dialogueBox.style.left = baseX + "px";
+      dialogueBox.style.top = baseY + "px";
+      attachLeftSpeakerTail(dialogueBox, speakerX, speakerY);
+
+      if (introDialogueStep >= 2) {
+        const secondY = baseY + (dialogueBox.offsetHeight || 28) + 22;
+        showDialogueBubble({
+          id: "introBubble2",
+          text: "It's toooootally not rigged.",
+          x: baseX + 10,
+          y: secondY,
+          speakerX: speakerX,
+          speakerY: secondY + 20 + SPEAKER_DROP_Y
+        });
+      } else {
+        hideDialogueBubble("introBubble2");
+      }
+    } else {
+      hideDialogueBubble("introBubble2");
+      if (showEmptyDialogue) {
+        dialogueBox.style.display = "block";
+        dialogueText.textContent = "Oh, it's all gone.";
+        dialogueButtons.innerHTML = "";
+        positionDialogueBox();
+      } else if (isShowingDialogueReply) {
+        dialogueBox.style.display = "block";
+        positionDialogueBox();
+      } else if (!isDialogueWaitingForChoice && dialogueBox.style.display === "block") {
+        dialogueBox.style.display = "none";
+      }
+    }
+    refreshAllDialogueTails();
+  }
+
+  // ===== 8. PRIZE CHUTE & WIN POPUP =====
+
+  /** Re-arms the 5 s auto-close timer of the prize chute door. */
+  function resetDoorCloseTimer() {
+    if (doorCloseTimer) clearTimeout(doorCloseTimer);
+    if (isDoorOpen) {
+      doorCloseTimer = setTimeout(() => {
+        isDoorOpen = false;
+        chuteDoor.classList.remove("open");
+      }, 5000);
+    }
+  }
+
+  /** Highlights the chute while prizes are waiting. */
+  function updateGlassChutePulse() {
+    if (chuteQueue.length > 0) {
+      glassChuteBtn.classList.add("has-prize");
+    } else {
+      glassChuteBtn.classList.remove("has-prize");
+    }
+  }
+
+  /** Picks `count` distinct random prizes (partial Fisher-Yates; the old sort(random) was biased). */
+  function pickRandomPrizes(count) {
+    const pool = [...allMasterPrizes];
+    const picks = Math.min(count, pool.length);
+    for (let i = 0; i < picks; i++) {
+      const j = i + Math.floor(Math.random() * (pool.length - i));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, picks);
+  }
+
+  function showPolaroidPile(prizesList) {
+    const pileContainer = document.getElementById("pileContainer");
+    const instructionEl = pileContainer.querySelector(".pile-instruction");
+    pileContainer.innerHTML = "";
+    if (instructionEl) pileContainer.appendChild(instructionEl);
+
+    const total = prizesList.length;
+    const cols = total <= 5 ? 3 : Math.ceil(Math.sqrt(total * 1.4));
+    const rows = Math.ceil(total / cols);
+    const spreadX = Math.min(420, Math.max(120, (window.innerWidth - 260) * 0.42));
+    const spreadY = Math.min(280, Math.max(90, (window.innerHeight - 320) * 0.36));
+
+    prizesList.forEach((prize, index) => {
+      if (!unlockedPrizes.some(p => p.url === prize.url)) {
+        unlockedPrizes.push(prize);
+      }
+
+      const pol = document.createElement("div");
+      pol.className = "pile-polaroid";
+
+      let offsetX = 0;
+      let offsetY = 0;
+      let rotDeg = ((index * 17) % 29) - 14;
+
+      if (total === FIVE_PRIZE_LAYOUT.length) {
+        offsetX = FIVE_PRIZE_LAYOUT[index].x;
+        offsetY = FIVE_PRIZE_LAYOUT[index].y;
+        rotDeg = FIVE_PRIZE_LAYOUT[index].rot;
+      } else if (total > 1) {
+        const col = index % cols;
+        const row = Math.floor(index / cols);
+        const normX = cols > 1 ? (col / (cols - 1)) * 2 - 1 : 0;
+        const normY = rows > 1 ? (row / (rows - 1)) * 2 - 1 : 0;
+        const jitterX = (((index * 37) % 21) - 10) * 1.6;
+        const jitterY = (((index * 53) % 21) - 10) * 1.6;
+        offsetX = Math.round(normX * spreadX + jitterX);
+        offsetY = Math.round(normY * spreadY + jitterY);
+      }
+
+      pol.style.setProperty("--pos-x", `${offsetX}px`);
+      pol.style.setProperty("--pos-y", `${offsetY}px`);
+      pol.style.setProperty("--rot", `${rotDeg}deg`);
+      pol.style.zIndex = 10 + index;
+
+      const videoId = getYouTubeVideoId(prize.url);
+      const previewMarkup = videoId
+        ? `<img src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg" alt="" data-youtube-thumb="${videoId}" style="width:100%;height:100%;object-fit:cover;" />
+           <span aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.12);">
+             <span style="width:48px;height:34px;border-radius:10px;background:#e62117;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35);">
+               <span style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid white;margin-left:3px;"></span>
+             </span>
+           </span>`
+        : `<img src="${escapeHtml(prize.url)}" alt="Won Prize" style="width:100%; height:100%; object-fit:cover;" />`;
+
+      pol.innerHTML = `
+        <div class="pile-polaroid-title">${escapeHtml(prize.title)}</div>
+        <div class="pile-polaroid-img-frame" style="position:relative;">
+          ${previewMarkup}
+        </div>
+        <div class="pile-polaroid-label">${escapeHtml(prize.caption)}</div>
+      `;
+      if (videoId) setYouTubeThumbnailFallback(pol.querySelector("[data-youtube-thumb]"), videoId);
+
+      pol.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLightbox(prize);
+      });
+
+      pileContainer.insertBefore(pol, instructionEl);
+    });
+
+    saveUnlockedPrizes();
+    polaroidPileOverlay.classList.add("active");
+  }
+
+  function showNextWinPopup() {
+    if (pendingWinPopups.length === 0) return;
+    const next = pendingWinPopups.shift();
+    if (next.type === "dragon") {
+      nothingWonOverlay.classList.add("active");
+    } else if (next.type === "polaroids") {
+      showPolaroidPile(next.prizes);
+    }
+  }
+
+  /** Queues one popup per dragon ball plus a single pile for all collected eggs, then shows the first. */
+  function queueClaimedPrizes(claimedBalls) {
+    sfx.play("claim");
+    const dragonCount = claimedBalls.filter((ball) => ball.data.isDragonBall).length;
+    const eggCount = claimedBalls.length - dragonCount;
+
+    pendingWinPopups = Array.from({ length: dragonCount }, () => ({ type: "dragon" }));
+    if (eggCount > 0) {
+      const prizes = Array.from({ length: eggCount }, () => pickRandomPrizes(PRIZES_PER_EGG)).flat();
+      pendingWinPopups.push({ type: "polaroids", prizes });
+    }
+    showNextWinPopup();
+  }
+
+  function claimAllChutePrizes() {
+    if (chuteQueue.length === 0) return;
+
+    const claimedBalls = chuteQueue.splice(0, chuteQueue.length);
+    updateGlassChutePulse();
+    queueClaimedPrizes(claimedBalls);
+
+    resumePlayIfReady();
+  }
+
+  function clearChuteSwipe() {
+    chuteSwipeStartX = null;
+    chuteSwipeStartY = null;
+    setTimeout(() => { didSwipeChute = false; }, 0);
+  }
+
+  // ===== 9. PRIZE ALBUM =====
+
+  /** Album slots per page for the current screen size. */
+  function getAlbumGridLayout() {
+    const isLandscape = window.innerWidth > window.innerHeight;
+    const gap = 12;
+    // Measure the actual page area after the album is visible, so the count
+    // follows the space left by the header and pagination footer.
+    const gridWidth = albumGridContainer.clientWidth || Math.max(1, window.innerWidth - 40);
+    const gridHeight = albumGridContainer.clientHeight || Math.max(1, window.innerHeight - 100);
+
+    if (isLandscape) {
+      const rowHeight = Math.max(1, (gridHeight - gap) / 2);
+      const columns = Math.max(1, Math.floor((gridWidth + gap) / (rowHeight + gap)));
+      return { columns, rows: 2, isLandscape };
+    }
+
+    const columnWidth = Math.max(1, (gridWidth - gap) / 2);
+    const rows = Math.max(1, Math.floor((gridHeight + gap) / (columnWidth + gap)));
+    return { columns: 2, rows, isLandscape };
+  }
+
+  /** Number of square Polaroids that fit in the current orientation. */
+  function getItemsPerPage() {
+    const layout = getAlbumGridLayout();
+    return layout.columns * layout.rows;
+  }
+
+  function openAlbumAtLatestPrize() {
+    albumOverlay.classList.add("active");
+    requestAnimationFrame(() => {
+      const itemsPerPage = getItemsPerPage();
+      currentAlbumPage = unlockedPrizes.length
+        ? Math.floor((unlockedPrizes.length - 1) / itemsPerPage)
+        : 0;
+      renderAlbumPage(0);
+    });
+  }
+
+  /** Builds the album page buttons with first/last shortcuts and ellipses. */
+  function renderPaginationButtons(totalPages) {
+    paginationPagesGroup.innerHTML = "";
+    if (totalPages <= 1) return;
+
+    const screenWidth = window.innerWidth;
+    let maxVisibleButtons = 5;
+    if (screenWidth >= 900) maxVisibleButtons = 11;
+    else if (screenWidth >= 550) maxVisibleButtons = 7;
+
+    const halfWindow = Math.floor(maxVisibleButtons / 2);
+    let startPage = currentAlbumPage - halfWindow;
+    let endPage = currentAlbumPage + halfWindow;
+
+    if (startPage < 0) {
+      endPage += Math.abs(startPage);
+      startPage = 0;
+    }
+    if (endPage >= totalPages) {
+      startPage -= (endPage - (totalPages - 1));
+      endPage = totalPages - 1;
+      if (startPage < 0) startPage = 0;
+    }
+
+    if (startPage > 0) {
+      const firstBtn = document.createElement("button");
+      firstBtn.className = "page-num-btn";
+      firstBtn.textContent = "1";
+      firstBtn.addEventListener("click", () => {
+        currentAlbumPage = 0;
+        renderAlbumPage(0);
+      });
+      paginationPagesGroup.appendChild(firstBtn);
+
+      if (startPage > 1) {
+        const dots = document.createElement("span");
+        dots.className = "page-ellipsis";
+        dots.textContent = "..";
+        paginationPagesGroup.appendChild(dots);
+      }
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      const pageBtn = document.createElement("button");
+      pageBtn.className = "page-num-btn" + (p === currentAlbumPage ? " active-page" : "");
+      pageBtn.textContent = (p + 1);
+      pageBtn.addEventListener("click", () => {
+        const dir = p > currentAlbumPage ? 1 : (p < currentAlbumPage ? -1 : 0);
+        currentAlbumPage = p;
+        renderAlbumPage(dir);
+      });
+      paginationPagesGroup.appendChild(pageBtn);
+    }
+
+    if (endPage < totalPages - 1) {
+      if (endPage < totalPages - 2) {
+        const dots = document.createElement("span");
+        dots.className = "page-ellipsis";
+        dots.textContent = "..";
+        paginationPagesGroup.appendChild(dots);
+      }
+
+      const lastBtn = document.createElement("button");
+      lastBtn.className = "page-num-btn";
+      lastBtn.textContent = totalPages;
+      lastBtn.addEventListener("click", () => {
+        currentAlbumPage = totalPages - 1;
+        renderAlbumPage(0);
+      });
+      paginationPagesGroup.appendChild(lastBtn);
+    }
+  }
+
+  /** Renders the current album page with a slide/fade transition (direction: 1 next, -1 previous, 0 none). */
+  function renderAlbumPage(direction = 0) {
+    if (direction !== 0) sfx.play("pageFlip");
+    const itemsPerPage = getItemsPerPage();
+    const totalPages = Math.max(1, Math.ceil(allMasterPrizes.length / itemsPerPage));
+    if (currentAlbumPage >= totalPages) currentAlbumPage = totalPages - 1;
+    if (currentAlbumPage < 0) currentAlbumPage = 0;
+
+    renderPaginationButtons(totalPages);
+
+    const layout = getAlbumGridLayout();
+    const isLandscape = layout.isLandscape;
+    albumGridContainer.classList.toggle("album-landscape", isLandscape);
+    albumGridContainer.classList.toggle("album-portrait", !isLandscape);
+    albumGridContainer.style.gridTemplateColumns = `repeat(${layout.columns}, minmax(0, 1fr))`;
+    albumGridContainer.style.gridTemplateRows = `repeat(${layout.rows}, minmax(0, 1fr))`;
+
+    let outTransform = isLandscape ? "translateX(-40px)" : "translateY(-40px)";
+    let inTransform = isLandscape ? "translateX(40px)" : "translateY(40px)";
+
+    if (direction !== 0) {
+      outTransform = isLandscape ? `translateX(${direction * -40}px)` : `translateY(${direction * -40}px)`;
+      inTransform = isLandscape ? `translateX(${direction * 40}px)` : `translateY(${direction * 40}px)`;
+    }
+
+    albumGridContainer.style.transform = outTransform;
+    albumGridContainer.style.opacity = "0";
+
+    setTimeout(() => {
+      albumGridContainer.innerHTML = "";
+      const startIdx = currentAlbumPage * itemsPerPage;
+
+      for (let i = 0; i < itemsPerPage; i++) {
+        const slotIdx = startIdx + i;
+        const slot = document.createElement("div");
+        slot.className = "album-slot";
+
+        if (slotIdx < allMasterPrizes.length) {
+          if (slotIdx < unlockedPrizes.length) {
+            const prize = unlockedPrizes[slotIdx];
+            const polaroid = document.createElement("div");
+            polaroid.className = "album-polaroid";
+
+            const videoId = getYouTubeVideoId(prize.url);
+            const previewMarkup = videoId
+              ? `<img src="https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg" alt="Video preview" data-youtube-thumb="${videoId}" style="width:100%; height:100%; object-fit:cover;" /><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:5px 11px;border:2px solid #fff;background:rgba(220,35,35,.94);color:#fff;font:bold 15px Arial,sans-serif;border-radius:8px;">▶</span>`
+              : `<img src="${escapeHtml(prize.url)}" alt="Prize" style="width:100%; height:100%; object-fit:cover;" />`;
+            polaroid.innerHTML = `
+              <div class="album-polaroid-title">${escapeHtml(prize.title)}</div>
+              <div class="album-polaroid-frame" style="position:relative;">
+                ${previewMarkup}
+              </div>
+              <div class="album-polaroid-label">${escapeHtml(prize.caption)}</div>
+            `;
+            if (videoId) setYouTubeThumbnailFallback(polaroid.querySelector("[data-youtube-thumb]"), videoId);
+
+            polaroid.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openLightbox(prize);
+            });
+
+            slot.appendChild(polaroid);
+          } else {
+            const emptyText = document.createElement("div");
+            emptyText.className = "album-empty-text";
+            emptyText.innerHTML = "EMPTY<br>POCKET";
+            slot.appendChild(emptyText);
+          }
+        }
+        albumGridContainer.appendChild(slot);
+      }
+
+      albumGridContainer.style.transform = inTransform;
+      requestAnimationFrame(() => {
+        albumGridContainer.style.transform = "translate(0, 0)";
+        albumGridContainer.style.opacity = "1";
+      });
+    }, 150);
+  }
+
+  // ===== 10. ASSIST MODE & CLAW TILT =====
+
+  function isAnyAssistActive() {
+    return Boolean(assistPermanent || assistActiveForNextBall);
+  }
+
+  function syncGodModeVisuals() {
+    arcadeCabinet.classList.toggle("god-mode", isAnyAssistActive());
+  }
+
+  /** Smoothly cross-fades --assist-blend (0..1) so transitions never snap. Writes CSS only while animating. */
+  function updateAssistCrossFade(dtMs) {
+    const target = isAnyAssistActive() ? 1 : 0;
+    if (assistBlend === target) return;
+
+    const step = dtMs / ASSIST_FADE_MS;
+    assistBlend = assistBlend < target
+      ? Math.min(target, assistBlend + step)
+      : Math.max(target, assistBlend - step);
+    document.documentElement.style.setProperty("--assist-blend", assistBlend.toFixed(4));
+  }
+
+  function clearAssistLock() {
+    lockedTargetCapsule = null;
+    lockedAssistTilt = 0;
+    isAssistTiltLocked = false;
+    isAngledDropActive = false;
+    claw.carriageX = claw.x;
+  }
+
+  function deactivateAssistModes() {
+    assistPermanent = false;
+    assistActiveForNextBall = false;
+    clearAssistLock();
+    syncGodModeVisuals();
+  }
+
+  /** Freezes the claw at a fixed tilt so it points straight at its target. */
+  function lockAssistTilt(angle) {
+    lockedAssistTilt = angle;
+    isAssistTiltLocked = true;
+    isAngledDropActive = true;
+    claw.swingAngle = angle;
+    claw.swingVel = 0;
+  }
+
+  /** Re-syncs the god-mode visuals and status display after assist is switched on. */
+  function refreshAssistVisuals() {
+    isAssistTiltLocked = false;
+    syncGodModeVisuals();
+    if (claw.state === "WAITING_COIN" && chuteQueue.length < CHUTE_CAPACITY && !isResultBannerLocked) {
+      claw.state = "IDLE";
+    }
+    updateDisplayState(claw.state === "IDLE" ? "PRESS CONTROLS TO START" : "", timerStarted);
+  }
+
+  /** Steers toward upright when assist is on, otherwise lets the claw swing naturally. */
+  function settleClawTilt() {
+    if (isAnyAssistActive()) steerAssistTilt(0, 0.015);
+    else applyNormalModeWobble(0);
+  }
+
+  /**
+   * Computes tilt angle keeping your existing convention:
+   * positive dx (right) -> negative angle -> -Math.sin(angle) > 0 (moves right).
+   */
+  function computeTargetTiltAngle(targetX, fromX = claw.carriageX, targetY = null) {
+    const dx = targetX - fromX;
+    if (Math.abs(dx) < 2) return 0;
+
+    const dy = targetY !== null ? Math.max(20, targetY - ROPE_TOP_Y) : 140;
+    const rawAngle = -Math.atan2(dx, dy);
+    return Math.max(-0.75, Math.min(0.75, rawAngle));
+  }
+
+  /** Computes the current cord length and tilted claw pivot position from the stationary carriage. */
+  function getCordLengthFromClawY(yPos) {
+    return Math.max(5, (yPos - 12) - ROPE_TOP_Y);
+  }
+
+  function getClawPivotPosition() {
+    if (isAngledDropActive) {
+      const cordLen = getCordLengthFromClawY(claw.y);
+      return {
+        x: claw.carriageX - Math.sin(claw.swingAngle) * cordLen,
+        y: ROPE_TOP_Y + Math.cos(claw.swingAngle) * cordLen
+      };
+    }
+    return {
+      x: claw.x,
+      y: claw.y - 12
+    };
+  }
+
+  /**
+   * Matches the exact capsule selection rule used during claw drop:
+   * among capsules within horizontal reach (|c.x - xPos| <= c.r + 8),
+   * pick the highest capsule (smallest y).
+   */
+  function findGrabCandidateAtX(xPos) {
+    if (claw.grabbed) return claw.grabbed;
+    if (capsules.length === 0) return null;
+
+    let hitCapsule = null;
+    let highestY = Infinity;
+
+    for (const c of capsules) {
+      const dx = Math.abs(c.x - xPos);
+      if (dx <= c.r + 4 && c.y < highestY) {
+        highestY = c.y;
+        hitCapsule = c;
+      }
+    }
+
+    return hitCapsule;
+  }
+
+  /**
+   * Returns capsules on the topmost layer (no other capsule overlapping directly above them).
+   * Falls back to all capsules if none qualify.
+   */
+  function getTopLayerCapsules() {
+    if (capsules.length <= 1) return capsules;
+
+    const topLayer = capsules.filter((candidate) => {
+      return !capsules.some((other) => {
+        if (other === candidate) return false;
+        const dx = Math.abs(other.x - candidate.x);
+        return other.y < candidate.y - 4 && dx < (other.r + candidate.r) * 0.85;
+      });
+    });
+
+    return topLayer.length > 0 ? topLayer : capsules;
+  }
+
+  /**
+   * Determines which capsule the claw is going to grab.
+   * When assist is active, locks onto the nearest capsule on the topmost layer.
+   */
+  function getIntendedGrabCapsule() {
+    if (claw.grabbed) return claw.grabbed;
+    if (capsules.length === 0) return null;
+
+    if (lockedTargetCapsule && capsules.includes(lockedTargetCapsule)) {
+      return lockedTargetCapsule;
+    }
+
+    if (isAnyAssistActive()) {
+      const candidates = getTopLayerCapsules();
+      let best = null;
+      let bestScore = Infinity;
+      const originX = isAngledDropActive ? claw.carriageX : claw.x;
+
+      for (const c of candidates) {
+        const horizDist = Math.abs(c.x - originX);
+        const score = horizDist + c.y * 0.65;
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      return best;
+    }
+
+    return findGrabCandidateAtX(claw.x);
+  }
+
+  /** Applies gentle, correctly oriented pendulum wobble in normal mode. */
+  function applyNormalModeWobble(targetAngle = 0) {
+    const springK = 0.065;
+    const damping = 0.88;
+    const motionImpulse = claw.vx * 0.006;
+    const accel = -springK * (claw.swingAngle - targetAngle) + motionImpulse;
+    claw.swingVel = (claw.swingVel + accel) * damping;
+    claw.swingAngle += claw.swingVel;
+  }
+
+  /** Smoothly steers claw.swingAngle toward desiredAngle and locks once settled. */
+  function steerAssistTilt(desiredAngle, lockThreshold = 0.012) {
+    if (isAssistTiltLocked) {
+      claw.swingAngle = lockedAssistTilt;
+      claw.swingVel = 0;
+      return;
+    }
+    const diff = desiredAngle - claw.swingAngle;
+    claw.swingVel = (claw.swingVel + diff * 0.14) * 0.76;
+    claw.swingAngle += claw.swingVel;
+
+    if (Math.abs(diff) < lockThreshold && Math.abs(claw.swingVel) < 0.008) {
+      claw.swingAngle = desiredAngle;
+      claw.swingVel = 0;
+      isAssistTiltLocked = true;
+      lockedAssistTilt = desiredAngle;
+    }
+  }
+
+  // ===== 11. PHYSICS & CLAW STATE MACHINE =====
+
+  function spawnCapsules(count) {
+    capsules = [];
+    const minSpawnX = 15;
+    const maxSpawnX = W - 15;
+
+    for (let i = 0; i < count; i++) {
+      const pos = findSpawnPosition(minSpawnX, maxSpawnX);
+      capsules.push({
+        isDragonBall: false,
+        x: pos.x,
+        y: pos.y,
+        vx: 0,
+        vy: 0,
+        r: CAPSULE_RADIUS,
+        botColor: pickRandom(PASTEL_RAINBOW_COLORS),
+        shapeColor: pickRandom(SOFT_VIBRANT_COLORS),
+        shapeType: Math.floor(Math.random() * 4),
+        angle: Math.random() * Math.PI * 2,
+        omega: 0,
+        isSleeping: false
+      });
+    }
+
+    const dragonPos = findSpawnPosition(minSpawnX, maxSpawnX);
+    capsules.push({
+      isDragonBall: true,
+      x: dragonPos.x,
+      y: dragonPos.y,
+      vx: 0,
+      vy: 0,
+      r: CAPSULE_RADIUS,
+      angle: Math.random() * Math.PI * 2,
+      omega: 0,
+      isSleeping: false
+    });
+  }
+
+  /** Random spot in the prize pit that avoids existing items (last try is used after 50 misses). */
+  function findSpawnPosition(minX, maxX) {
+    let x = 0, y = 0;
+    for (let attempt = 0; attempt < 50; attempt++) {
+      x = Math.random() * (maxX - minX) + minX;
+      y = Math.random() * 70 + 170;
+      if (!capsules.some((c) => Math.hypot(c.x - x, c.y - y) < 42)) break;
+    }
+    return { x, y };
+  }
+
+  /** Escapes text so titles/captions/URLs cannot inject markup via innerHTML. */
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function getYouTubeVideoId(url) {
+    const match = String(url || "").match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|shorts\/|watch\?(?:.*&)?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+    return match ? match[1] : "";
+  }
+
+  function setYouTubeThumbnailFallback(image, videoId) {
+    // Ask YouTube for its largest available thumbnail first, then step down gracefully.
+    const qualities = ["maxresdefault", "sddefault", "hqdefault", "mqdefault", "default"];
+    let qualityIndex = 0;
+    image.onerror = () => {
+      qualityIndex++;
+      if (qualityIndex < qualities.length) {
+        image.src = `https://i.ytimg.com/vi/${videoId}/${qualities[qualityIndex]}.jpg`;
+      } else {
+        // Avoid showing a broken-image icon if YouTube has no usable thumbnail.
+        image.style.display = "none";
+      }
+    };
+    image.src = `https://i.ytimg.com/vi/${videoId}/${qualities[qualityIndex]}.jpg`;
+  }
+
+  function openLightbox(prize) {
+    sfx.play("zoom");
+
+    // Replace any previous viewer without loading an external lightbox library.
+    const previous = document.getElementById("ufoPrizeImageViewer");
+    if (previous) previous.remove();
+
+    const videoId = getYouTubeVideoId(prize.url);
+    if (videoId) {
+      const videoOverlay = document.createElement("div");
+      videoOverlay.id = "ufoPrizeImageViewer";
+      videoOverlay.setAttribute("role", "dialog");
+      videoOverlay.setAttribute("aria-modal", "true");
+      videoOverlay.setAttribute("aria-label", prize.title || "Prize video");
+      videoOverlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(25,16,41,.94);";
+      const videoPanel = document.createElement("div");
+      videoPanel.style.cssText = "width:min(900px,96vw);display:flex;flex-direction:column;gap:10px;padding:12px;background:#fff7ed;border:4px solid #2d3f4f;box-shadow:7px 7px 0 #2d3f4f;color:#2d3f4f;";
+      const videoFrame = document.createElement("iframe");
+      videoFrame.src = "https://www.youtube-nocookie.com/embed/" + videoId + "?autoplay=1&controls=1&playsinline=1&rel=0";
+      videoFrame.title = String(prize.title || "Prize video");
+      videoFrame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      videoFrame.allowFullscreen = true;
+      videoFrame.style.cssText = "display:block;width:100%;aspect-ratio:16/9;border:2px solid #2d3f4f;background:#000;";
+      const videoCaption = document.createElement("div");
+      videoCaption.textContent = [prize.title, prize.caption].filter(Boolean).join(" — ");
+      videoCaption.style.cssText = "font:8px/1.6 monospace;text-align:center;overflow-wrap:anywhere;";
+      const closeVideo = document.createElement("button");
+      closeVideo.type = "button";
+      closeVideo.textContent = "✕ CLOSE";
+      closeVideo.style.cssText = "align-self:center;min-width:90px;padding:8px 10px;border:3px solid #2d3f4f;background:#ffd6e7;color:#2d3f4f;font:bold 9px monospace;cursor:pointer;box-shadow:3px 3px 0 #2d3f4f;";
+      const dismissVideo = () => {
+        videoFrame.src = "about:blank";
+        videoOverlay.remove();
+        document.removeEventListener("keydown", onVideoKey, true);
+      };
+      const onVideoKey = (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          dismissVideo();
+        }
+      };
+      closeVideo.addEventListener("click", dismissVideo);
+      videoOverlay.addEventListener("click", (event) => {
+        if (event.target === videoOverlay) dismissVideo();
+      });
+      document.addEventListener("keydown", onVideoKey, true);
+      videoPanel.append(videoFrame, videoCaption, closeVideo);
+      videoOverlay.appendChild(videoPanel);
+      document.body.appendChild(videoOverlay);
+      closeVideo.focus({ preventScroll: true });
+      return;
+    }
+
+    const overlay = document.createElement("div");
+    overlay.id = "ufoPrizeImageViewer";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", prize.title || "Prize image");
+    overlay.style.cssText = [
+      "position:fixed", "inset:0", "z-index:2147483647",
+      "display:flex", "align-items:center", "justify-content:center",
+      "padding:18px", "background:rgba(25,16,41,.92)",
+      "backdrop-filter:blur(3px)", "touch-action:none"
+    ].join(";");
+
+    const panel = document.createElement("div");
+    panel.style.cssText = [
+      "width:min(900px,96vw)", "height:min(92vh,900px)",
+      "display:flex", "flex-direction:column", "align-items:center",
+      "gap:10px", "padding:12px", "background:#fff7ed",
+      "border:4px solid #2d3f4f", "box-shadow:7px 7px 0 #2d3f4f",
+      "color:#2d3f4f", "min-height:0"
+    ].join(";");
+
+    const viewport = document.createElement("div");
+    viewport.setAttribute("aria-label", "Image viewing area. Use the wheel or pinch to zoom; drag to move.");
+    viewport.style.cssText = [
+      "position:relative", "width:100%", "flex:1", "min-height:0",
+      "overflow:hidden", "display:flex", "align-items:center",
+      "justify-content:center", "background:#fff",
+      "border:2px solid #2d3f4f", "touch-action:none",
+      "cursor:grab", "user-select:none", "-webkit-user-select:none"
+    ].join(";");
+
+    const image = document.createElement("img");
+    const standardImageUrl = String(prize.url || "");
+    // Blogger's /s0/ variant requests the original, uncapped image.
+    // Keep gft.json on its reliable /s1600/ URLs and upgrade only the lightbox.
+    const originalImageUrl = standardImageUrl.replace(/\/s\d+(?=\/)/i, "/s0");
+    if (originalImageUrl !== standardImageUrl) {
+      image.onerror = () => {
+        // If Blogger cannot serve the original-size request, fall back once.
+        image.onerror = null;
+        image.src = standardImageUrl;
+      };
+    }
+    image.src = originalImageUrl;
+    image.alt = String(prize.title || "Prize");
+    image.draggable = false;
+    image.loading = "eager";
+    image.style.cssText = [
+      "display:block", "max-width:100%", "max-height:100%",
+      "width:auto", "height:auto", "object-fit:contain",
+      "transform-origin:center center", "will-change:transform",
+      "pointer-events:none", "user-select:none"
+    ].join(";");
+
+    const caption = document.createElement("div");
+    caption.textContent = [prize.title, prize.caption].filter(Boolean).join(" — ");
+    caption.style.cssText = "max-width:100%;font:8px/1.6 monospace;text-align:center;overflow-wrap:anywhere;";
+
+    const controls = document.createElement("div");
+    controls.style.cssText = "display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:100%;";
+
+    const makeButton = (label, accessibleLabel, action) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.setAttribute("aria-label", accessibleLabel);
+      button.style.cssText = "min-width:64px;padding:8px 10px;border:3px solid #2d3f4f;background:#ffd6e7;color:#2d3f4f;font:bold 9px monospace;cursor:pointer;box-shadow:3px 3px 0 #2d3f4f;";
+      button.addEventListener("click", action);
+      controls.appendChild(button);
+      return button;
+    };
+
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    const pointers = new Map();
+    let dragStart = null;
+    let pinchStart = null;
+    let lastTapTime = 0;
+
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+    function constrainPan() {
+      const bounds = viewport.getBoundingClientRect();
+      const maxX = Math.max(0, (image.offsetWidth * scale - bounds.width) / 2);
+      const maxY = Math.max(0, (image.offsetHeight * scale - bounds.height) / 2);
+      offsetX = clamp(offsetX, -maxX, maxX);
+      offsetY = clamp(offsetY, -maxY, maxY);
+    }
+
+    function renderZoom() {
+      constrainPan();
+      image.style.transform = `translate3d(${offsetX}px,${offsetY}px,0) scale(${scale})`;
+      viewport.style.cursor = scale > 1 ? (dragStart ? "grabbing" : "grab") : "default";
+      zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function setZoom(nextScale, anchorX, anchorY) {
+      const oldScale = scale;
+      const next = clamp(nextScale, 1, 5);
+      if (anchorX !== undefined && anchorY !== undefined && oldScale !== next) {
+        const rect = viewport.getBoundingClientRect();
+        const localX = anchorX - (rect.left + rect.width / 2);
+        const localY = anchorY - (rect.top + rect.height / 2);
+        const ratio = next / oldScale;
+        offsetX = localX - (localX - offsetX) * ratio;
+        offsetY = localY - (localY - offsetY) * ratio;
+      } else if (next === 1) {
+        offsetX = 0;
+        offsetY = 0;
+      }
+      scale = next;
+      renderZoom();
+    }
+
+    const zoomReadout = document.createElement("span");
+    zoomReadout.textContent = "100%";
+    zoomReadout.style.cssText = "min-width:48px;text-align:center;font:8px monospace;color:#2d3f4f;";
+
+    makeButton("−", "Zoom out", () => setZoom(scale / 1.25));
+    makeButton("+", "Zoom in", () => setZoom(scale * 1.25));
+    controls.appendChild(zoomReadout);
+    makeButton("FIT", "Fit image to viewing area", () => setZoom(1));
+    const close = makeButton("✕ CLOSE", "Close image viewer", dismiss);
+
+    function dismiss() {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey, true);
+    }
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        dismiss();
+      } else if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        setZoom(scale * 1.25);
+      } else if (event.key === "-") {
+        event.preventDefault();
+        setZoom(scale / 1.25);
+      } else if (event.key === "0") {
+        event.preventDefault();
+        setZoom(1);
+      }
+    }
+
+    viewport.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setZoom(scale * (event.deltaY < 0 ? 1.15 : 1 / 1.15), event.clientX, event.clientY);
+    }, { passive: false });
+
+    viewport.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      viewport.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (pointers.size === 1) {
+        const now = performance.now();
+        if (now - lastTapTime < 320) {
+          setZoom(scale > 1 ? 1 : 2.25, event.clientX, event.clientY);
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+        dragStart = { x: event.clientX, y: event.clientY, offsetX, offsetY };
+      } else if (pointers.size === 2) {
+        const pair = Array.from(pointers.values());
+        pinchStart = {
+          distance: Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y),
+          scale,
+          centerX: (pair[0].x + pair[1].x) / 2,
+          centerY: (pair[0].y + pair[1].y) / 2
+        };
+        dragStart = null;
+      }
+    });
+
+    viewport.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (pointers.size >= 2 && pinchStart) {
+        const pair = Array.from(pointers.values());
+        const distance = Math.hypot(pair[1].x - pair[0].x, pair[1].y - pair[0].y);
+        const centerX = (pair[0].x + pair[1].x) / 2;
+        const centerY = (pair[0].y + pair[1].y) / 2;
+        setZoom(pinchStart.scale * (distance / Math.max(1, pinchStart.distance)), centerX, centerY);
+      } else if (dragStart && scale > 1) {
+        offsetX = dragStart.offsetX + event.clientX - dragStart.x;
+        offsetY = dragStart.offsetY + event.clientY - dragStart.y;
+        renderZoom();
+      }
+    });
+
+    function releasePointer(event) {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinchStart = null;
+      if (pointers.size === 0) dragStart = null;
+    }
+    viewport.addEventListener("pointerup", releasePointer);
+    viewport.addEventListener("pointercancel", releasePointer);
+    viewport.addEventListener("lostpointercapture", releasePointer);
+
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) dismiss();
+    });
+    document.addEventListener("keydown", onKey, true);
+
+    viewport.appendChild(image);
+    panel.append(viewport, caption, controls);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    image.addEventListener("load", renderZoom, { once: true });
+    if (image.complete) renderZoom();
+    close.focus({ preventScroll: true });
+  }
+
+  function isLeftKey(e) { return e.key === "ArrowLeft" || e.key.toLowerCase() === "a"; }
+  function isRightKey(e) { return e.key === "ArrowRight" || e.key.toLowerCase() === "d"; }
+  function isActionKey(e) { return e.key === " " || e.key === "ArrowDown" || e.key === "Enter"; }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  /** Costs one credit (unless assist is active), records the loss and sends the claw home with the given message. */
+  function startLossSequence(reason) {
+    stopTimer();
+    if (!isAnyAssistActive()) {
+      credits = Math.max(0, credits - 1);
+    }
+    handleLoss();
+    currentLossReason = reason;
+    claw.grabbed = null;
+    clearAssistLock();
+    claw.state = "RETURNING_TO_CENTER_LOSS";
+  }
+
+  /** Back to IDLE if credits (or effective credits) remain, otherwise wait for a coin. */
+  function enterReadyState() {
+    if (isResultBannerLocked) return;
+    if (getEffectiveCredits() > 0) {
+      claw.state = "IDLE";
+      updateDisplayState("PRESS CONTROLS TO START", false);
+    } else {
+      claw.state = "WAITING_COIN";
+      updateDisplayState("INSERT COIN TO PLAY", false);
+    }
+  }
+
+  /** Advances the simulation one frame: items, chute, and the claw state machine. */
+  function updatePhysics() {
+    const subGravity = GRAVITY / PHYSICS_SUB_STEPS;
+
+    for (let step = 0; step < PHYSICS_SUB_STEPS; step++) {
+      for (let i = 0; i < capsules.length; i++) {
+        const c = capsules[i];
+        if (claw.grabbed === c) continue;
+        if (c.isSleeping) continue;
+
+        c.vx *= FRICTION_SUBSTEP;
+        c.vy += subGravity;
+        c.x += c.vx / PHYSICS_SUB_STEPS;
+        c.y += c.vy / PHYSICS_SUB_STEPS;
+        c.omega *= 0.80;
+        c.angle += c.omega / PHYSICS_SUB_STEPS;
+
+        if (c.y + c.r > H - 2) {
+          c.y = H - 2 - c.r;
+          sfx.play("bump", Math.abs(c.vy));
+          c.vy *= -BOUNCE;
+          if (Math.abs(c.vy) < 0.25) { c.vy = 0; c.vx *= 0.5; }
+        }
+
+        if (c.x + c.r > W - 2) {
+          c.x = W - 2 - c.r;
+          c.vx *= -BOUNCE;
+        }
+
+        if (c.x - c.r < 2) {
+          c.x = 2 + c.r;
+          c.vx *= -BOUNCE;
+        }
+      }
+
+      for (let i = 0; i < capsules.length; i++) {
+        for (let j = i + 1; j < capsules.length; j++) {
+          const a = capsules[i];
+          const b = capsules[j];
+          if (claw.grabbed === a || claw.grabbed === b) continue;
+          if (a.isSleeping && b.isSleeping) continue;
+
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const distSq = dx * dx + dy * dy;
+          const minDist = a.r + b.r;
+
+          if (distSq < minDist * minDist && distSq > 0.000001) {
+            const dist = Math.sqrt(distSq);
+            a.isSleeping = false;
+            b.isSleeping = false;
+
+            const overlap = minDist - dist;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            a.x -= nx * overlap * 0.5;
+            a.y -= ny * overlap * 0.5;
+            b.x += nx * overlap * 0.5;
+            b.y += ny * overlap * 0.5;
+
+            const relVx = b.vx - a.vx;
+            const relVy = b.vy - a.vy;
+            const sepVel = relVx * nx + relVy * ny;
+            if (sepVel < 0) {
+              sfx.play("bump", -sepVel);
+              const imp = -(1 + BOUNCE) * sepVel * 0.2;
+              a.vx -= imp * nx;
+              a.vy -= imp * ny;
+              b.vx += imp * nx;
+              b.vy += imp * ny;
+            }
+          }
+        }
+      }
+    }
+
+    for (let c of capsules) {
+      if (claw.grabbed === c) continue;
+
+      const speedSq = c.vx * c.vx + c.vy * c.vy;
+      const isRestingFloor = (Math.abs((H - 2) - (c.y + c.r)) < 2.0);
+
+      if (speedSq < 0.15 && Math.abs(c.omega) < 0.015) {
+        if (isRestingFloor || c.isSleeping) {
+          c.vx = 0;
+          c.vy = 0;
+          c.omega = 0;
+          c.isSleeping = true;
+        }
+      }
+    }
+
+    if (chutingPrize) {
+      chutingPrize.vy += GRAVITY;
+      chutingPrize.y += chutingPrize.vy;
+      chutingPrize.angle += chutingPrize.omega || 0.05;
+
+      if (chutingPrize.y > H + 10 && !hasTriggeredWin) {
+        hasTriggeredWin = true;
+
+        chuteQueue.push({
+          data: chutingPrize,
+          x: 28,
+          vx: 0.5,
+          r: 26,
+          angle: 0,
+          omega: 0.05
+        });
+
+        puncherPlatform.x = -10;
+        puncherPlatform.extending = true;
+        puncherPlatform.retracting = false;
+        puncherPlatform.timer = 12;
+
+        chutingPrize = null;
+        updateGlassChutePulse();
+
+        if (chuteQueue.length >= CHUTE_CAPACITY) {
+          updateDisplayState("PRIZE DOOR FULL, CLAIM PRIZE TO CONTINUE", false);
+        }
+      }
+    }
+
+    if (puncherPlatform.extending) {
+      puncherPlatform.x += 4.5;
+      if (puncherPlatform.x >= 15) {
+        puncherPlatform.extending = false;
+        puncherPlatform.retracting = true;
+        if (chuteQueue.length > 0) {
+          chuteQueue[0].vx += 7.5;
+        }
+      }
+    } else if (puncherPlatform.retracting) {
+      puncherPlatform.x -= 3.0;
+      if (puncherPlatform.x <= -10) {
+        puncherPlatform.x = -10;
+        puncherPlatform.retracting = false;
+      }
+    }
+
+    const chuteSubSteps = 4;
+    for (let s = 0; s < chuteSubSteps; s++) {
+      for (let i = 0; i < chuteQueue.length; i++) {
+        const ball = chuteQueue[i];
+
+        ball.vx *= Math.pow(0.94, 1 / chuteSubSteps);
+        ball.x += ball.vx / chuteSubSteps;
+        ball.omega = ball.vx * 0.06;
+        ball.angle += ball.omega / chuteSubSteps;
+
+        if (ball.x - ball.r < 12) {
+          ball.x = 12 + ball.r;
+          ball.vx *= -0.55;
+        }
+        if (ball.x + ball.r > CHUTE_W - 12) {
+          ball.x = CHUTE_W - 12 - ball.r;
+          ball.vx *= -0.55;
+        }
+      }
+
+      for (let i = 0; i < chuteQueue.length; i++) {
+        for (let j = i + 1; j < chuteQueue.length; j++) {
+          const a = chuteQueue[i];
+          const b = chuteQueue[j];
+          const dist = b.x - a.x;
+          const minDist = a.r + b.r;
+
+          if (Math.abs(dist) < minDist) {
+            const overlap = minDist - Math.abs(dist);
+            const pushDir = dist > 0 ? 1 : -1;
+            a.x -= pushDir * overlap * 0.5;
+            b.x += pushDir * overlap * 0.5;
+
+            const tempVx = a.vx;
+            a.vx = b.vx * -0.45;
+            b.vx = tempVx * -0.45;
+          }
+        }
+      }
+    }
+
+    if (capsules.length === 0 && chutingPrize === null && chuteQueue.length === 0 && introDialogueStep === 0 && !showEmptyDialogue) {
+      showEmptyDialogue = true;
+    }
+
+    if (claw.state === "IDLE" || claw.state === "DROPPING") {
+      const pivot = getClawPivotPosition();
+      const clawHeadX = pivot.x - Math.sin(claw.swingAngle) * 28;
+      const clawHeadY = pivot.y + Math.cos(claw.swingAngle) * 28;
+      const clawRadius = 18;
+
+      for (let c of capsules) {
+        if (claw.grabbed === c) continue;
+
+        const dx = c.x - clawHeadX;
+        const dy = c.y - clawHeadY;
+        const dist = Math.hypot(dx, dy);
+        const minDist = (c.r + clawRadius) * 0.85;
+
+        if (dist < minDist && dist > 0.001) {
+          c.isSleeping = false;
+          const overlap = minDist - dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          c.x += nx * overlap * 0.4;
+          c.y += ny * overlap * 0.7;
+          c.vx += nx * 0.12 + (claw.vx || 0) * 0.03;
+          c.vy += ny * 0.30 + (claw.state === "DROPPING" ? 0.40 : 0);
+        }
+      }
+    }
+
+    const assistNow = isAnyAssistActive();
+
+    if (claw.state === "IDLE") {
+      isAngledDropActive = false;
+      claw.carriageX = claw.x;
+
+      if (isResultBannerLocked) {
+        claw.vx = 0;
+        applyNormalModeWobble(0);
+        return;
+      }
+
+      if (chuteQueue.length >= CHUTE_CAPACITY) {
+        updateDisplayState("PRIZE DOOR FULL, CLAIM PRIZE TO CONTINUE", false);
+        return;
+      }
+
+      if (keys.left || keys.right) {
+        if (!timerStarted) {
+          startTimerIfNeeded();
+          updateDisplayState("", true);
+        }
+      }
+
+      if (keys.left) claw.vx = Math.max(-claw.maxSpeed, claw.vx - claw.speed);
+      else if (keys.right) claw.vx = Math.min(claw.maxSpeed, claw.vx + claw.speed);
+      else claw.vx *= 0.75;
+
+      claw.x += claw.vx;
+      claw.x = Math.max(claw.minX, Math.min(claw.maxX, claw.x));
+      claw.carriageX = claw.x;
+
+      if (assistNow) {
+        const aimCapsule = getIntendedGrabCapsule();
+        const desiredAngle = aimCapsule ? computeTargetTiltAngle(aimCapsule.x, claw.carriageX) : 0;
+        isAssistTiltLocked = false;
+        steerAssistTilt(desiredAngle, 0.015);
+      } else {
+        applyNormalModeWobble(0);
+      }
+    } else if (claw.state === "DROPPING") {
+      hasTriggeredWin = false;
+      claw.vx = 0;
+      claw.y += claw.dropSpeed;
+
+      let hitCapsule = (assistNow && lockedTargetCapsule && capsules.includes(lockedTargetCapsule))
+        ? lockedTargetCapsule
+        : (assistNow ? getIntendedGrabCapsule() : findGrabCandidateAtX(claw.carriageX));
+
+      if (assistNow && hitCapsule) {
+        lockedTargetCapsule = hitCapsule;
+        const targetAngle = computeTargetTiltAngle(hitCapsule.x, claw.carriageX, hitCapsule.y);
+        lockAssistTilt(targetAngle);
+
+        const cosA = Math.max(0.5, Math.cos(targetAngle));
+        const reachDist = Math.hypot(hitCapsule.x - claw.carriageX, hitCapsule.y - ROPE_TOP_Y);
+        const desiredClawY = ROPE_TOP_Y + Math.max(24, (reachDist - 26) / cosA);
+        claw.targetDropY = Math.max(claw.restY + 12, Math.min(H - 55, desiredClawY));
+      } else {
+        isAngledDropActive = false;
+        claw.carriageX = claw.x;
+        applyNormalModeWobble(0);
+        if (hitCapsule) {
+          claw.targetDropY = Math.max(
+            claw.restY + 12,
+            Math.min(H - 35, hitCapsule.y - 42)
+          );
+        } else {
+          claw.targetDropY = Math.min(MAX_SAFE_DROP_Y, H - 35);
+        }
+      }
+
+      if (claw.y >= claw.targetDropY) {
+        claw.y = claw.targetDropY;
+
+        if (hitCapsule) {
+          hitCapsule.isSleeping = false;
+          const clawLeftProngX = claw.carriageX - 18;
+          const clawRightProngX = claw.carriageX + 18;
+          const ballLeftEdge = hitCapsule.x - hitCapsule.r;
+          const ballRightEdge = hitCapsule.x + hitCapsule.r;
+          const leftAligned = Math.abs(ballLeftEdge - clawLeftProngX) <= 10;
+          const rightAligned = Math.abs(ballRightEdge - clawRightProngX) <= 10;
+          const horizontallyCentered = Math.abs(hitCapsule.x - claw.carriageX) <= 10;
+
+          if (assistNow || (!assistNow && (horizontallyCentered || (leftAligned && rightAligned)))) {
+            claw.grabbed = hitCapsule;
+            claw.isOffCenterSlip = false;
+
+            if (assistNow) {
+              claw.willSlip = false;
+              claw.swingAngle = lockedAssistTilt;
+              claw.swingVel = 0;
+
+              const pivot = getClawPivotPosition();
+              const armLength = 38;
+              hitCapsule.x = pivot.x - Math.sin(claw.swingAngle) * armLength;
+              hitCapsule.y = pivot.y + Math.cos(claw.swingAngle) * armLength;
+              hitCapsule.vx = 0;
+              hitCapsule.vy = 0;
+              hitCapsule.omega = 0;
+
+              if (assistActiveForNextBall) {
+                assistActiveForNextBall = false;
+                syncGodModeVisuals();
+              }
+            } else {
+              claw.willSlip = (Math.random() < 0.15);
+            }
+          } else if (!assistNow) {
+            claw.grabbed = null;
+            claw.isOffCenterSlip = true;
+            claw.willSlip = false;
+
+            for (let c of capsules) {
+              const distanceToClaw = Math.hypot(c.x - claw.carriageX, c.y - (claw.y + 16));
+              if (distanceToClaw <= c.r + 32) {
+                c.isSleeping = false;
+                const bumpDir = (c.x < claw.carriageX) ? -1 : 1;
+                c.vx += bumpDir * 6.5;
+                c.vy -= 3.8;
+                c.omega += bumpDir * 0.45;
+              }
+            }
+          }
+        } else {
+          claw.grabbed = null;
+          claw.isOffCenterSlip = false;
+          claw.willSlip = false;
+        }
+
+        lockedTargetCapsule = null;
+        claw.state = "GRABBING";
+        claw.timer = 12;
+      }
+    } else if (claw.state === "GRABBING") {
+      claw.timer--;
+      if (isAngledDropActive && isAssistTiltLocked) {
+        claw.swingAngle = lockedAssistTilt;
+        claw.swingVel = 0;
+      } else {
+        applyNormalModeWobble(0);
+      }
+      if (claw.timer <= 0) claw.state = "LIFTING";
+    } else if (claw.state === "LIFTING") {
+      claw.y -= claw.dropSpeed;
+      if (isAngledDropActive) {
+        claw.swingAngle = lockedAssistTilt;
+        claw.swingVel = 0;
+      } else {
+        applyNormalModeWobble(0);
+      }
+
+      if (claw.grabbed && claw.willSlip && claw.y <= claw.restY + (claw.targetDropY - claw.restY) * 0.5) {
+        claw.grabbed.isSleeping = false;
+        claw.grabbed.vx = (Math.random() - 0.5) * 6;
+        claw.grabbed.vy = 2;
+        claw.grabbed = null;
+        claw.isOffCenterSlip = true;
+      }
+
+      if (claw.y <= claw.restY) {
+        claw.y = claw.restY;
+        if (isAngledDropActive) {
+          const pivot = getClawPivotPosition();
+          claw.x = Math.max(claw.minX, Math.min(claw.maxX, pivot.x));
+        }
+        isAngledDropActive = false;
+        isAssistTiltLocked = false;
+        lockedAssistTilt = 0;
+        claw.carriageX = claw.x;
+
+        if (claw.grabbed) {
+          claw.state = "RETURNING";
+          claw.swingVel = assistNow ? -0.04 : 0;
+        } else {
+          startLossSequence("MISSED. YOU LOST.");
+        }
+      }
+    } else if (claw.state === "RETURNING") {
+      if (claw.grabbed && claw.willSlip && claw.x <= CLAW_CENTER_X - 40) {
+        claw.grabbed.isSleeping = false;
+        claw.grabbed.vx = (Math.random() - 0.5) * 6;
+        claw.grabbed.vy = 2;
+        claw.grabbed = null;
+        claw.isOffCenterSlip = true;
+      }
+
+      claw.x -= claw.returnSpeed;
+      claw.x = Math.max(claw.minX, claw.x);
+      claw.carriageX = claw.x;
+
+      if (assistNow) {
+        const targetDragAngle = claw.returnSpeed * 0.06;
+        claw.swingVel += (targetDragAngle - claw.swingAngle) * 0.18 - 0.12 * claw.swingVel;
+        claw.swingAngle += claw.swingVel;
+      } else {
+        applyNormalModeWobble(-claw.returnSpeed * 0.025);
+      }
+
+      if (!claw.grabbed && claw.isOffCenterSlip) {
+        startLossSequence("SLIPPED. YOU LOST.");
+        return;
+      }
+
+      if (claw.x <= claw.minX + 0.5) {
+        claw.x = claw.minX;
+        claw.carriageX = claw.x;
+        let assistEndedThisTurn = false;
+        if (claw.grabbed) {
+          capsules = capsules.filter(item => item !== claw.grabbed);
+          chutingPrize = claw.grabbed;
+          chutingPrize.vx = 0.1;
+          chutingPrize.vy = 0.8;
+          chutingPrize.omega = 0.01;
+          claw.grabbed = null;
+
+          if (assistActiveForNextBall) {
+            assistActiveForNextBall = false;
+            syncGodModeVisuals();
+            assistEndedThisTurn = true;
+          }
+
+          if (assistPermanent && capsules.length === 0) {
+            deactivateAssistModes();
+            assistEndedThisTurn = true;
+          }
+        }
+        claw.state = "DROPPING_INTO_CHUTE";
+        updateDisplayState("YOU WIN", false);
+        stopTimer();
+        lockControlsDuringBanner(2000, () => {
+          if (assistEndedThisTurn) {
+            updateDisplayState("YOU WIN", false);
+          }
+          if (claw.state === "WAITING_COIN" && getEffectiveCredits() > 0) {
+            enterReadyState();
+          }
+        });
+      }
+    } else if (claw.state === "DROPPING_INTO_CHUTE") {
+      claw.timer++;
+      settleClawTilt();
+
+      if (claw.timer > 35) {
+        claw.state = "RETURNING_TO_CENTER";
+      }
+    } else if (claw.state === "RETURNING_TO_CENTER") {
+      const targetCenterX = CLAW_CENTER_X;
+      const dx = targetCenterX - claw.x;
+      claw.x += dx * 0.15;
+      claw.x = Math.max(claw.minX, Math.min(claw.maxX, claw.x));
+      claw.carriageX = claw.x;
+      if (assistNow) {
+        steerAssistTilt(0, 0.015);
+      } else {
+        applyNormalModeWobble(dx * 0.0018);
+      }
+
+      if (Math.abs(dx) < 0.5) {
+        claw.x = targetCenterX;
+        claw.carriageX = claw.x;
+        claw.state = "RELEASING";
+        claw.timer = 12;
+      }
+    } else if (claw.state === "RETURNING_TO_CENTER_LOSS") {
+      if (claw.y > claw.restY) {
+        claw.y -= claw.dropSpeed;
+        if (claw.y < claw.restY) claw.y = claw.restY;
+      }
+
+      const targetCenterX = CLAW_CENTER_X;
+      const dx = targetCenterX - claw.x;
+      claw.x += dx * 0.15;
+      claw.x = Math.max(claw.minX, Math.min(claw.maxX, claw.x));
+      claw.carriageX = claw.x;
+      applyNormalModeWobble(-dx * 0.0018);
+
+      if (Math.abs(dx) < 0.5 && claw.y === claw.restY) {
+        claw.x = targetCenterX;
+        claw.carriageX = claw.x;
+        claw.swingAngle = 0;
+        claw.swingVel = 0;
+
+        updateDisplayState(currentLossReason, false);
+        claw.state = "IDLE";
+
+        lockControlsDuringBanner(2000, () => {
+          resetGameSession();
+        });
+      }
+    } else if (claw.state === "RELEASING") {
+      claw.timer--;
+      settleClawTilt();
+      if (claw.timer <= 0) {
+        hasTriggeredWin = false;
+        claw.swingAngle = 0;
+        claw.swingVel = 0;
+
+        enterReadyState();
+      }
+    }
+
+    if (claw.grabbed && claw.state !== "DROPPING_INTO_CHUTE" && claw.state !== "RETURNING_TO_CENTER" && claw.state !== "RETURNING_TO_CENTER_LOSS") {
+      const pivot = getClawPivotPosition();
+      const gripDistance = 59;
+      const targetX = pivot.x - Math.sin(claw.swingAngle) * gripDistance;
+      const targetY = pivot.y + Math.cos(claw.swingAngle) * gripDistance;
+
+      const toX = targetX - claw.grabbed.x;
+      const toY = targetY - claw.grabbed.y;
+      const dist = Math.hypot(toX, toY);
+
+      claw.grabbed.isSleeping = false;
+      if (dist > 0.5) {
+        const pullSpeed = assistNow ? 0.5 : 0.35;
+        claw.grabbed.vx = toX * pullSpeed;
+        claw.grabbed.vy = toY * pullSpeed;
+        claw.grabbed.x += claw.grabbed.vx;
+        claw.grabbed.y += claw.grabbed.vy;
+      } else {
+        claw.grabbed.x = targetX;
+        claw.grabbed.y = targetY;
+        claw.grabbed.vx = 0;
+        claw.grabbed.vy = 0;
+      }
+
+      if (claw.prevGrabbedSwingAngle !== null) {
+        const deltaSwing = claw.swingAngle - claw.prevGrabbedSwingAngle;
+        claw.grabbed.angle = (claw.grabbed.angle || 0) + deltaSwing * 0.65;
+      }
+      claw.prevGrabbedSwingAngle = claw.swingAngle;
+      claw.grabbed.omega = 0;
+    } else {
+      claw.prevGrabbedSwingAngle = null;
+    }
+  }
+
+  // ===== 12. RENDERING (canvas) =====
+
+  /** Draws one frame of the game canvas. */
+  function drawPixelScene() {
+    ctx.clearRect(0, 0, W, H);
+
+    const assistNow = isAnyAssistActive();
+
+    if (assistBlend > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = assistBlend;
+      ctx.strokeStyle = "rgba(255, 230, 109, 0.65)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(4, 4, W - 8, H - 8);
+      ctx.restore();
+    }
+
+    if (chutingPrize) {
+      if (chutingPrize.isDragonBall) {
+        drawPixelDragonBall(ctx, Math.round(chutingPrize.x), Math.round(chutingPrize.y), chutingPrize.r, chutingPrize.angle || 0);
+      } else {
+        drawPixelEgg(ctx, Math.round(chutingPrize.x), Math.round(chutingPrize.y), chutingPrize.r, chutingPrize.botColor, chutingPrize.shapeColor, chutingPrize.shapeType, chutingPrize.angle || 0);
+      }
+    }
+
+    ctx.fillStyle = "rgba(180, 237, 241, 0.45)";
+    ctx.fillRect(0, CHUTE_Y, DROP_WALL_X + 16, H - CHUTE_Y);
+    ctx.fillStyle = SLATE;
+    ctx.fillRect(DROP_WALL_X + 13, CHUTE_Y, 3, H - CHUTE_Y);
+    ctx.fillRect(0, CHUTE_Y, DROP_WALL_X + 16, 3);
+
+    ctx.fillStyle = SLATE;
+    ctx.fillRect(0, 5, W, 7);
+
+    // Fixed carriage on top rail
+    const carriageX = Math.round(claw.carriageX);
+    const blockX = carriageX - 22;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(blockX, 1, 44, 18);
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(blockX, 1, 44, 18);
+
+    ctx.fillStyle = SLATE;
+    ctx.fillRect(blockX + 4, 3, 36, 14);
+    ctx.fillStyle = assistNow ? "#ffe66d" : "#ff69b4";
+    ctx.fillRect(blockX + 6, 7, 5, 5);
+    ctx.fillRect(blockX + 33, 7, 5, 5);
+
+    for (let c of capsules) {
+      if (c.isDragonBall) {
+        drawPixelDragonBall(ctx, Math.round(c.x), Math.round(c.y), c.r, c.angle || 0);
+      } else {
+        drawPixelEgg(ctx, Math.round(c.x), Math.round(c.y), c.r, c.botColor, c.shapeColor, c.shapeType, c.angle || 0);
+      }
+    }
+
+    if (assistNow && claw.state !== "DROPPING_INTO_CHUTE" && claw.state !== "RETURNING_TO_CENTER" && claw.state !== "RETURNING_TO_CENTER_LOSS") {
+      const targetCapsule = getIntendedGrabCapsule();
+      drawTargetLockOn(ctx, targetCapsule);
+    }
+
+    const pivot = getClawPivotPosition();
+    const px = Math.round(pivot.x);
+    const py = Math.round(pivot.y);
+
+    ctx.save();
+    ctx.strokeStyle = assistNow ? "#ff5c8d" : SLATE;
+    ctx.lineWidth = assistNow ? 3.5 : 3;
+    ctx.beginPath();
+    ctx.moveTo(carriageX, ROPE_TOP_Y);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    ctx.translate(px, py);
+    ctx.rotate(claw.swingAngle);
+
+    ctx.fillStyle = "#b0e0e6";
+    ctx.fillRect(-11, 0, 22, 11);
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-11, 0, 22, 11);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-7, 2, 4, 5);
+
+    ctx.fillStyle = "#9bcbd2";
+    ctx.fillRect(-9, 11, 18, 8);
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-9, 11, 18, 8);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-4, 13, 3, 5);
+
+    ctx.fillStyle = SLATE;
+    ctx.fillRect(-10, 19, 20, 3);
+
+    const assemblyY = 22;
+
+    ctx.fillStyle = assistNow ? "#ffe66d" : "#ffb6c1";
+    ctx.fillRect(-15, assemblyY, 30, 8);
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-15, assemblyY, 30, 8);
+
+    ctx.fillStyle = assistNow ? "#ff5c8d" : "#ff69b4";
+    ctx.fillRect(-22, assemblyY + 7, 44, 14);
+    ctx.strokeRect(-22, assemblyY + 7, 44, 14);
+
+    const isClosed = (claw.state === "GRABBING" || claw.state === "LIFTING" || claw.state === "RETURNING");
+    const isDropping = (claw.state === "DROPPING");
+
+    const prongStartY = assemblyY + 21;
+    ctx.fillStyle = assistNow ? "#8be9fd" : "#b0e0e6";
+
+    if (isClosed) {
+      ctx.fillRect(-20, prongStartY, 5, 16);
+      ctx.fillRect(-16, prongStartY + 16, 7, 5);
+      ctx.fillRect(-2, prongStartY, 5, 14);
+      ctx.fillRect(15, prongStartY, 5, 16);
+      ctx.fillRect(9, prongStartY + 16, 7, 5);
+    } else if (isDropping) {
+      ctx.fillRect(-26, prongStartY, 5, 14);
+      ctx.fillRect(-28, prongStartY + 16, 7, 5);
+      ctx.fillRect(-2, prongStartY, 5, 13);
+      ctx.fillRect(21, prongStartY, 5, 14);
+      ctx.fillRect(22, prongStartY + 14, 7, 5);
+    } else {
+      ctx.fillRect(-22, prongStartY, 5, 14);
+      ctx.fillRect(-18, prongStartY + 14, 7, 5);
+      ctx.fillRect(-2, prongStartY, 5, 13);
+      ctx.fillRect(17, prongStartY, 5, 14);
+      ctx.fillRect(11, prongStartY + 14, 7, 5);
+    }
+
+    ctx.strokeStyle = SLATE;
+    ctx.lineWidth = 1.8;
+    if (isClosed) {
+      ctx.strokeRect(-20, prongStartY, 5, 16);
+      ctx.strokeRect(-16, prongStartY + 16, 7, 5);
+      ctx.strokeRect(-2, prongStartY, 5, 14);
+      ctx.strokeRect(15, prongStartY, 5, 16);
+      ctx.strokeRect(9, prongStartY + 16, 7, 5);
+    } else if (isDropping) {
+      ctx.strokeRect(-26, prongStartY, 5, 14);
+      ctx.strokeRect(-28, prongStartY + 14, 7, 5);
+      ctx.strokeRect(-2, prongStartY, 5, 13);
+      ctx.strokeRect(21, prongStartY, 5, 14);
+      ctx.strokeRect(22, prongStartY + 14, 7, 5);
+    } else {
+      ctx.strokeRect(-22, prongStartY, 5, 14);
+      ctx.strokeRect(-18, prongStartY + 14, 7, 5);
+      ctx.strokeRect(-2, prongStartY, 5, 13);
+      ctx.strokeRect(17, prongStartY, 5, 14);
+      ctx.strokeRect(11, prongStartY + 14, 7, 5);
+    }
+
+    ctx.restore();
+
+    if (chuteCtx) {
+      chuteCtx.clearRect(0, 0, 320, 60);
+
+      chuteCtx.fillStyle = "#718093";
+      chuteCtx.fillRect(0, 15, Math.max(0, puncherPlatform.x), 30);
+      chuteCtx.strokeStyle = SLATE;
+      chuteCtx.lineWidth = 2;
+      chuteCtx.strokeRect(0, 15, Math.max(0, puncherPlatform.x), 30);
+
+      for (let ball of chuteQueue) {
+        const prizeData = ball.data;
+        if (prizeData.isDragonBall) {
+          drawPixelDragonBall(chuteCtx, Math.round(ball.x), 30, 26, ball.angle);
+        } else {
+          drawPixelEgg(chuteCtx, Math.round(ball.x), 30, 26, prizeData.botColor, prizeData.shapeColor, prizeData.shapeType, ball.angle);
+        }
+      }
+    }
+
+    updateHTMLDialogue();
+  }
+
+  /** Draws the glowing dragon-ball decoy. */
+  function drawPixelDragonBall(targetCtx, x, y, r, angle = 0) {
+    const time = performance.now() * 0.003;
+    const glowAlpha = 0.25 + 0.25 * Math.sin(time);
+    const glowRadius = r + 6 + 3 * Math.sin(time);
+
+    targetCtx.save();
+    targetCtx.beginPath();
+    targetCtx.arc(x, y, glowRadius, 0, Math.PI * 2);
+    targetCtx.fillStyle = `rgba(255, 215, 0, ${glowAlpha})`;
+    targetCtx.fill();
+    targetCtx.restore();
+
+    targetCtx.save();
+    targetCtx.translate(x, y);
+    targetCtx.rotate(angle);
+
+    targetCtx.fillStyle = "#ff8c00";
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    targetCtx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    targetCtx.beginPath();
+    targetCtx.arc(-5, -5, 4.5, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    targetCtx.strokeStyle = SLATE;
+    targetCtx.lineWidth = 2;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+    targetCtx.stroke();
+
+    targetCtx.fillStyle = "#ff3333";
+    targetCtx.beginPath();
+    const rot = Math.PI / 2 * 3;
+    const cx = 0;
+    const cy = 0;
+    const spikes = 5;
+    const outerRadius = 9;
+    const innerRadius = 4;
+
+    for (let i = 0; i < spikes * 2; i++) {
+      const rad = (i % 2 === 0) ? outerRadius : innerRadius;
+      const currAngle = rot + (i * Math.PI / spikes);
+      const sx = cx + Math.cos(currAngle) * rad;
+      const sy = cy + Math.sin(currAngle) * rad;
+      if (i === 0) targetCtx.moveTo(sx, sy);
+      else targetCtx.lineTo(sx, sy);
+    }
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    targetCtx.strokeStyle = SLATE;
+    targetCtx.lineWidth = 1;
+    targetCtx.stroke();
+
+    targetCtx.restore();
+  }
+
+  /** Draws a two-tone prize egg with a shaped top and highlight. */
+  function drawPixelEgg(targetCtx, x, y, r, botColor, shapeColor, shapeType, angle = 0) {
+    targetCtx.save();
+    targetCtx.translate(x, y);
+    targetCtx.rotate(angle);
+
+    targetCtx.fillStyle = botColor;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, 0, Math.PI);
+    targetCtx.fill();
+
+    targetCtx.save();
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, Math.PI, 0);
+    targetCtx.clip();
+
+    targetCtx.fillStyle = shapeColor;
+    const sy = -3;
+
+    if (shapeType === 0) {
+      targetCtx.fillRect(-5, sy - 5, 10, 10);
+    } else if (shapeType === 1) {
+      targetCtx.fillRect(-2.5, sy - 8, 5, 13);
+      targetCtx.fillRect(-7, sy - 3.5, 14, 4);
+    } else if (shapeType === 2) {
+      targetCtx.fillRect(-2.5, sy - 8, 5, 2.5);
+      targetCtx.fillRect(-5, sy - 5.5, 10, 2.5);
+      targetCtx.fillRect(-7.5, sy - 3, 15, 2.5);
+      targetCtx.fillRect(-5, sy - 0.5, 10, 2.5);
+      targetCtx.fillRect(-2.5, sy + 2, 5, 2.5);
+    } else {
+      targetCtx.fillRect(-6, sy - 4, 5, 5);
+      targetCtx.fillRect(1, sy - 1, 5, 5);
+    }
+    targetCtx.restore();
+
+    targetCtx.fillStyle = "rgba(255, 255, 255, 0.52)";
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, Math.PI, 0);
+    targetCtx.fill();
+
+    targetCtx.strokeStyle = SLATE;
+    targetCtx.lineWidth = 2;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+    targetCtx.stroke();
+
+    targetCtx.fillStyle = SLATE;
+    targetCtx.fillRect(-r + 2, -1.2, (r - 2) * 2, 2.4);
+
+    targetCtx.restore();
+  }
+
+  const LOCK_ON_RAINBOW_STOPS = ["#ff5c8d", "#ffb347", "#ffe66d", "#6ee7b7", "#6ec6ff", "#c084fc"];
+  const LOCK_ON_BRACKET_SIGNS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+
+  /** Builds a slow-changing rainbow canvas stroke style across the reticle bounds. */
+  function createSlowRainbowStroke(targetCtx, x, y, radius) {
+    const phase = (performance.now() * 0.00022) % 1;
+    const stops = LOCK_ON_RAINBOW_STOPS;
+    const grad = targetCtx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+    const n = stops.length;
+    for (let i = 0; i <= n; i++) {
+      const pos = i / n;
+      const colorIdx = (i + Math.floor(phase * n)) % n;
+      grad.addColorStop(pos, stops[colorIdx]);
+    }
+    return grad;
+  }
+
+  /** Draws a high-contrast bordered lock-on reticle directly onto the target gashapon. */
+  function drawTargetLockOn(targetCtx, capsule) {
+    if (!capsule) return;
+    const x = Math.round(capsule.x);
+    const y = Math.round(capsule.y);
+    const r = capsule.r + 7;
+    const bracketLen = 9;
+    const pulse = Math.sin(performance.now() * 0.004) * 1.5;
+    const radius = r + pulse;
+    const rainbowStroke = createSlowRainbowStroke(targetCtx, x, y, radius);
+
+    function strokeBrackets(strokeStyle, lineWidth) {
+      targetCtx.strokeStyle = strokeStyle;
+      targetCtx.lineWidth = lineWidth;
+      targetCtx.lineCap = "square";
+
+      for (const [sx, sy] of LOCK_ON_BRACKET_SIGNS) {
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + sx * radius, y + sy * (radius - bracketLen));
+        targetCtx.lineTo(x + sx * radius, y + sy * radius);
+        targetCtx.lineTo(x + sx * (radius - bracketLen), y + sy * radius);
+        targetCtx.stroke();
+      }
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(x - 5, y);
+      targetCtx.lineTo(x + 5, y);
+      targetCtx.moveTo(x, y - 5);
+      targetCtx.lineTo(x, y + 5);
+      targetCtx.stroke();
+    }
+
+    targetCtx.save();
+    strokeBrackets("rgba(25, 16, 41, 0.88)", 7);
+    strokeBrackets(rainbowStroke, 3.5);
+    targetCtx.restore();
+  }
+
+  // ===== 13. JOYSTICK INPUT =====
+
+  /** Tilts the joystick graphic (-1 left .. 1 right). */
+  function updateJoystickTilt(normX) {
+    const maxAngleDeg = 35;
+    const tiltAngle = normX * maxAngleDeg;
+    joystickShaft.style.transform = `rotate(${tiltAngle}deg)`;
+  }
+
+  /** Converts the pointer position into joystick tilt and claw input. */
+  function handleJoystickMove(clientX) {
+    if (isResultBannerLocked) {
+      keys.left = false;
+      keys.right = false;
+      updateJoystickTilt(0);
+      return;
+    }
+
+    const rect = joystickContainer.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const maxOffset = rect.width / 2 - 18;
+
+    let offsetX = clientX - centerX;
+    offsetX = Math.max(-maxOffset, Math.min(maxOffset, offsetX));
+
+    const normX = offsetX / maxOffset;
+    updateJoystickTilt(normX);
+
+    if (normX < -0.15) {
+      keys.left = true;
+      keys.right = false;
+    } else if (normX > 0.15) {
+      keys.left = false;
+      keys.right = true;
+    } else {
+      keys.left = false;
+      keys.right = false;
+    }
+  }
+
+  /** Recentres the joystick and stops claw input. */
+  function releaseJoystick(e) {
+    if (!isJoystickActive || (e && e.pointerId !== undefined && e.pointerId !== joystickPointerId)) return;
+    isJoystickActive = false;
+    joystickPointerId = null;
+    keys.left = false;
+    keys.right = false;
+    updateJoystickTilt(0);
+  }
+
+  // ===== 14. GAME LOOP =====
+
+  /** Per-frame loop: fixed-step physics, cross-fade, then draw. */
+  function gameLoop(now) {
+    if (document.hidden) { gameLoopRaf = 0; lastFrameTime = null; physicsAccumulator = 0; return; }
+    if (lastFrameTime === null) lastFrameTime = now;
+    const frameDt = Math.min(now - lastFrameTime, MAX_FRAME_DELTA_MS);
+    physicsAccumulator += frameDt;
+    lastFrameTime = now;
+    const renderDt = lastRenderTime ? Math.min(now - lastRenderTime, MAX_FRAME_DELTA_MS) : frameDt;
+    lastRenderTime = now;
+    updateAssistCrossFade(renderDt);
+    while (physicsAccumulator >= PHYSICS_STEP_MS - 1) {
+      updatePhysics();
+      physicsAccumulator -= PHYSICS_STEP_MS;
+    }
+    updateClawSounds();
+    drawPixelScene();
+    gameLoopRaf = requestAnimationFrame(gameLoop);
+  }
+
+  // ===== 15. EVENT LISTENERS =====
+
+  if (gbHomeBtn) {
+    gbHomeBtn.addEventListener("mouseenter", () => {
+      const randomColor = DAN_PASTEL_HOVER_COLORS[Math.floor(Math.random() * DAN_PASTEL_HOVER_COLORS.length)];
+      gbHomeBtn.style.setProperty("--hover-pastel", randomColor);
+    });
+    gbHomeBtn.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      fadeOutAndNavigate(gbHomeBtn.href);
+    });
+  }
+
+  startTutorialOverlay.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    startExperienceAndBgm();
+  });
+
+  startTutorialOverlay.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      startExperienceAndBgm();
+    }
+  });
+
+  drawerToggleBtn.addEventListener('click', () => {
+    bottomDrawer.classList.toggle('open');
+    drawerToggleBtn.querySelector('span').textContent = bottomDrawer.classList.contains('open') ? '[x] CLOSE' : '^ OPEN ^';
+  });
+
+  drawerHelpBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    endDialogueWith("Insert coin, steer with A/D or stick, press DROP, then lift the chute to claim!");
+  });
+
+  assistBanner.addEventListener('click', () => {
+    assistBanner.classList.remove('active');
+    if (claw.state === "WAITING_COIN" && chuteQueue.length < CHUTE_CAPACITY && !isResultBannerLocked) {
+      claw.state = "IDLE";
+      updateDisplayState("PRESS CONTROLS TO START", false);
+    }
+  });
+
+  chuteDoor.addEventListener("click", (e) => {
+    e.stopPropagation();
+    isDoorOpen = !isDoorOpen;
+    if (isDoorOpen) {
+      chuteDoor.classList.add("open");
+      resetDoorCloseTimer();
+    } else {
+      chuteDoor.classList.remove("open");
+      if (doorCloseTimer) clearTimeout(doorCloseTimer);
+    }
+  });
+
+  glassChuteBtn.addEventListener("pointerdown", (e) => {
+    if (!isDoorOpen || chuteQueue.length === 0) return;
+    chuteSwipeStartX = e.clientX;
+    chuteSwipeStartY = e.clientY;
+    didSwipeChute = false;
+  });
+
+  glassChuteBtn.addEventListener("pointermove", (e) => {
+    if (chuteSwipeStartX === null || chuteSwipeStartY === null || didSwipeChute) return;
+    const dx = e.clientX - chuteSwipeStartX;
+    const dy = e.clientY - chuteSwipeStartY;
+    if (Math.abs(dx) >= 30 && Math.abs(dx) > Math.abs(dy)) {
+      didSwipeChute = true;
+      resetDoorCloseTimer();
+      claimAllChutePrizes();
+    }
+  });
+
+  glassChuteBtn.addEventListener("pointerup", clearChuteSwipe);
+  glassChuteBtn.addEventListener("pointercancel", clearChuteSwipe);
+
+  glassChuteBtn.addEventListener("click", (e) => {
+    if (didSwipeChute) return;
+    if (!isDoorOpen) return;
+    if (chuteQueue.length === 0) return;
+    resetDoorCloseTimer();
+
+    const rect = chuteCanvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const scaleX = chuteCanvas.width / rect.width;
+    const canvasClickX = clickX * scaleX;
+
+    for (let i = chuteQueue.length - 1; i >= 0; i--) {
+      const ball = chuteQueue[i];
+      if (Math.abs(ball.x - canvasClickX) <= 26) {
+        chuteQueue.splice(i, 1);
+        updateGlassChutePulse();
+        queueClaimedPrizes([ball]);
+
+        resumePlayIfReady();
+        break;
+      }
+    }
+  });
+
+  polaroidPileOverlay.addEventListener("click", (e) => {
+    if (e.target === polaroidPileOverlay || e.target.classList.contains("pile-container") || e.target.classList.contains("pile-instruction")) {
+      polaroidPileOverlay.classList.remove("active");
+      showNextWinPopup();
+    }
+  });
+
+  document.getElementById("closeNothingBtn").addEventListener("click", () => {
+    nothingWonOverlay.classList.remove("active");
+    showNextWinPopup();
+  });
+
+  coinDoor.addEventListener("click", insertCoin);
+
+  coinDoor.addEventListener("touchend", (e) => {
+    e.preventDefault();
+    insertCoin();
+  });
+
+  albumBookEl.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || e.target.closest(".page-num-btn") || e.target.closest(".album-polaroid")) return;
+    isDragging = true;
+    pointerStartX = e.clientX;
+    pointerStartY = e.clientY;
+  });
+
+  albumBookEl.addEventListener("pointerup", (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+
+    const pointerEndX = e.clientX;
+    const pointerEndY = e.clientY;
+    const diffX = pointerEndX - pointerStartX;
+    const diffY = pointerEndY - pointerStartY;
+    const minSwipeDistance = 40;
+
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > minSwipeDistance) {
+      const itemsPerPage = getItemsPerPage();
+      const totalPages = Math.max(1, Math.ceil(allMasterPrizes.length / itemsPerPage));
+
+      if (diffX < 0) {
+        if (currentAlbumPage < totalPages - 1) {
+          currentAlbumPage++;
+          renderAlbumPage(1);
+        }
+      } else {
+        if (currentAlbumPage > 0) {
+          currentAlbumPage--;
+          renderAlbumPage(-1);
+        }
+      }
+    }
+  });
+
+  albumBookEl.addEventListener("pointercancel", () => { isDragging = false; });
+
+  openAlbumBtn.addEventListener("click", openAlbumAtLatestPrize);
+
+  closeAlbumBtn.addEventListener("click", () => {
+    if (document.body.classList.contains("scrapbook-only") && window.parent !== window) {
+      window.parent.postMessage({ djRoom: "closeUfo" }, "*");
+      return;
+    }
+    albumOverlay.classList.remove("active");
+  });
+
+  window.addEventListener("resize", () => {
+    if (albumOverlay.classList.contains("active")) renderAlbumPage(0);
+  });
+
+  joystickContainer.addEventListener("pointerdown", (e) => {
+    if (!hasStartedFromOverlay || isResultBannerLocked) return;
+    isJoystickActive = true;
+    joystickPointerId = e.pointerId;
+    joystickContainer.setPointerCapture(e.pointerId);
+    handleJoystickMove(e.clientX);
+  });
+
+  joystickContainer.addEventListener("pointermove", (e) => {
+    if (!isJoystickActive || e.pointerId !== joystickPointerId) return;
+    handleJoystickMove(e.clientX);
+  });
+
+  joystickContainer.addEventListener("pointerup", releaseJoystick);
+
+  joystickContainer.addEventListener("pointercancel", releaseJoystick);
+
+  document.getElementById("btnDrop").addEventListener("click", triggerDrop);
+
+  window.addEventListener("pointerdown", (e) => {
+    if (!hasStartedFromOverlay) return;
+    if (e.target.closest(".polaroid-pile-overlay") || e.target.closest(".nothing-won-overlay") || e.target.closest(".photo-album-overlay") || e.target.closest(".bottom-drawer")) {
+      return;
+    }
+
+    if (isDialogueWaitingForChoice) {
+      return;
+    }
+
+    if (advanceIntroDialogue()) {
+      return;
+    } else if (showEmptyDialogue) {
+      showEmptyDialogue = false;
+    } else if (isShowingDialogueReply) {
+      closeDialogue();
+    } else {
+      closeDialogue();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!hasStartedFromOverlay) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startExperienceAndBgm();
+      }
+      return;
+    }
+    if (isDialogueWaitingForChoice) {
+      return;
+    }
+    if (advanceIntroDialogue()) {
+      return;
+    }
+    if (showEmptyDialogue) {
+      showEmptyDialogue = false;
+      return;
+    }
+
+    const isLeft = isLeftKey(e);
+    const isRight = isRightKey(e);
+    const isAction = isActionKey(e);
+    if (!isLeft && !isRight && !isAction) return;
+    e.preventDefault();
+
+    if (isResultBannerLocked) {
+      keys.left = false;
+      keys.right = false;
+      return;
+    }
+
+    if (isLeft) { keys.left = true; updateJoystickTilt(-1); }
+    if (isRight) { keys.right = true; updateJoystickTilt(1); }
+    if (isAction) {
+      if (claw.state === "WAITING_COIN") insertCoin();
+      else triggerDrop();
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (isLeftKey(e)) { keys.left = false; if (!isJoystickActive) updateJoystickTilt(0); }
+    if (isRightKey(e)) { keys.right = false; if (!isJoystickActive) updateJoystickTilt(0); }
+  });
+
+  // Embedded in the room page: Esc leaves the game unless a viewer/overlay is open
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.repeat) return;
+    if (document.body.classList.contains("glightbox-open")) return;
+    if (document.body.classList.contains("scrapbook-only") && albumOverlay.classList.contains("active")) {
+      if (window.parent !== window) window.parent.postMessage({ djRoom: "closeUfo" }, "*");
+      return;
+    }
+    if (document.querySelector(".photo-album-overlay.active, .polaroid-pile-overlay.active, .nothing-won-overlay.active")) return;
+    fadeOutAndNavigate("#");
+  });
+
+  // ===== 16. BOOT =====
+
+  bindSoundTriggers();
+  ctx.imageSmoothingEnabled = false;
+  chuteCtx.imageSmoothingEnabled = false;
+
+  window.addEventListener("resize", updateCabinetScale);
+  createWindowLedLights();
+  updateCabinetScale();
+  if (document.fonts) document.fonts.ready.then(invalidateDialogueLayout); // Text height changes once the pixel font loads
+
+  spawnCapsules(INITIAL_CAPSULE_COUNT);
+  updateDisplayState(allMasterPrizes.length ? "INSERT COIN TO PLAY" : "PRIZE DATA UNAVAILABLE", false);
+  if (prizeCatalogLoadError) {
+    const warning = document.createElement("div");
+    warning.setAttribute("role", "alert");
+    warning.textContent = "PRIZE LIST COULD NOT LOAD. CHECK THE gft.json URL AND REFRESH.";
+    warning.style.cssText = "position:fixed;left:10px;right:10px;top:10px;z-index:2147483646;padding:10px;background:#fff7ed;border:3px solid #2d3f4f;color:#2d3f4f;font:8px/1.6 monospace;text-align:center;box-shadow:4px 4px 0 #2d3f4f;";
+    document.body.appendChild(warning);
+  }
+  triggerPageFadeIn();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (gameLoopRaf) cancelAnimationFrame(gameLoopRaf);
+      gameLoopRaf = 0; lastFrameTime = null; physicsAccumulator = 0;
+    } else if (!gameLoopRaf) {
+      lastFrameTime = null; lastRenderTime = 0; physicsAccumulator = 0;
+      gameLoopRaf = requestAnimationFrame(gameLoop);
+    }
+  });
+  gameLoopRaf = requestAnimationFrame(gameLoop);
+  // Handshake lets the room know this externally hosted game actually initialized.
+  if (window.parent !== window) {
+    try { window.parent.postMessage({ djRoom: "ufoReady", catalogOk: allMasterPrizes.length > 0, catalogCount: allMasterPrizes.length }, "*"); } catch (_) { }
+  }
+});
+//]]>
+</script>
+
+</body>
+</html>

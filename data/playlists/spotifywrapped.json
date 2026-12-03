@@ -1,0 +1,791 @@
+{
+  "version": 1,
+  "years": {
+    "2019": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "thank u, next",
+          "artist": "Ariana Grande",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=gl1aHhXnN1k"
+        },
+        {
+          "rank": 2,
+          "title": "7 rings",
+          "artist": "Ariana Grande",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=QYh6mYIJG2Y"
+        },
+        {
+          "rank": 3,
+          "title": "no tears left to cry",
+          "artist": "Ariana Grande",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=ffxKSjUwKdU"
+        },
+        {
+          "rank": 4,
+          "title": "imagine",
+          "artist": "Ariana Grande",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=7_rftpd0u0U"
+        },
+        {
+          "rank": 5,
+          "title": "breathin",
+          "artist": "Ariana Grande",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=kN0iD0pI3o0"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2020": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "everything i wanted",
+          "artist": "Billie Eilish",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=EgBJmlPo8Xw"
+        },
+        {
+          "rank": 2,
+          "title": "my time",
+          "artist": "bo en",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=OkMLYNWP-yo"
+        },
+        {
+          "rank": 3,
+          "title": "No Time to Die",
+          "artist": "Billie Eilish",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=BboMpayJomw"
+        },
+        {
+          "rank": 4,
+          "title": "Must Have Been the Wind",
+          "artist": "Alec Benjamin",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=emgDoBuFcMw"
+        },
+        {
+          "rank": 5,
+          "title": "Run",
+          "artist": "Joji",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=K09_5IsgGe8"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2021": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "snowfall",
+          "artist": "Chewie Melodies",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=t370G5sp7Yo"
+        },
+        {
+          "rank": 2,
+          "title": "Africa",
+          "artist": "Toto",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=FTQbiNvZqaY"
+        },
+        {
+          "rank": 3,
+          "title": "Let It Be",
+          "artist": "The Beatles",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=CGj85pVzRJs"
+        },
+        {
+          "rank": 4,
+          "title": "Save Your Tears (Remix)",
+          "artist": "The Weeknd, Ariana Grande",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=LIIDh-qI9oI"
+        },
+        {
+          "rank": 5,
+          "title": "Beauty and Madness",
+          "artist": "Fra Lippo Lippi",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=jivBAi1OwIg"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2022": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "The Pressure",
+          "artist": "Stonebank",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=45eSOGguEew"
+        },
+        {
+          "rank": 2,
+          "title": "All Night",
+          "artist": "Stonebank",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=FsHhh8gEY10"
+        },
+        {
+          "rank": 3,
+          "title": "See You Again (feat. Kali Uchis)",
+          "artist": "Tyler, The Creator, Kali Uchis",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=TGgcC5xg9YI"
+        },
+        {
+          "rank": 4,
+          "title": "Life Goes On",
+          "artist": "Oliver Tree",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=8F2s8ivKXNY"
+        },
+        {
+          "rank": 5,
+          "title": "Top of the World",
+          "artist": "Holotempus HQ",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=HYxcclpQjH0"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2023": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Feelings",
+          "artist": "Lauv",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=2k5w6eTxGXk"
+        },
+        {
+          "rank": 2,
+          "title": "Mundo",
+          "artist": "IV of Spades",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=omFa4Yk9Fmg"
+        },
+        {
+          "rank": 3,
+          "title": "Mystery of Love",
+          "artist": "Mree",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=vEgh6WntlPw"
+        },
+        {
+          "rank": 4,
+          "title": "Seven (feat. Latto)",
+          "artist": "Jung Kook, Latto",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=QU9c0053UAU"
+        },
+        {
+          "rank": 5,
+          "title": "ANGOSTURA",
+          "artist": "keshi",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=SqFJEIT35k8"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2024": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "The Maine",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "Billie Eilish",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "Panic! At The Disco",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "Gorillaz",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "keshi",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Graveyard",
+          "artist": "Halsey",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=rPgaYeq9NvI"
+        },
+        {
+          "rank": 2,
+          "title": "I Write Sins Not Tragedies",
+          "artist": "Panic! at the Disco",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=vc6vs-l5dkc"
+        },
+        {
+          "rank": 3,
+          "title": "Pasilyo",
+          "artist": "SunKissed Lola",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=XToA-1dZYWA"
+        },
+        {
+          "rank": 4,
+          "title": "My Love Mine All Mine",
+          "artist": "Mitski",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=vx4kLgnFexo"
+        },
+        {
+          "rank": 5,
+          "title": "thoughts i have while lying in bed",
+          "artist": "The Maine",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=i_pfKwXnY_c"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2025": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "Cigarettes After Sex",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "Ado",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Fan_art_Ado.png",
+          "imageCredit": "Paouis — Wikimedia Commons, CC0 1.0 (fan illustration; not a photograph)"
+        },
+        {
+          "rank": 3,
+          "name": "Twenty One Pilots",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "Mitski",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "yung kai",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Yungkaipelupo.jpg",
+          "imageCredit": "Molangboi — Wikimedia Commons, CC BY-SA 4.0"
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Apocalypse",
+          "artist": "Cigarettes After Sex",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=sElE_BfQ67s"
+        },
+        {
+          "rank": 2,
+          "title": "Let's Get It Started",
+          "artist": "ILUNA",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=gGwVwmwHqcc"
+        },
+        {
+          "rank": 3,
+          "title": "Silver Sable",
+          "artist": "Cigarettes After Sex",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=KrTHeCgGdGA"
+        },
+        {
+          "rank": 4,
+          "title": "Oldies Station",
+          "artist": "Twenty One Pilots",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=fBE_2sHDt4E"
+        },
+        {
+          "rank": 5,
+          "title": "Routines in the Night",
+          "artist": "Twenty One Pilots",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=AupwoN8QvbU"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    },
+    "2026": {
+      "artists": [
+        {
+          "rank": 1,
+          "name": "Hozier",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "name": "Wolf Alice",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "name": "Twenty One Pilots",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "name": "Fall Out Boy",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "name": "The Maine",
+          "image": ""
+        }
+      ],
+      "songs": [
+        {
+          "rank": 1,
+          "title": "Take Me To Church",
+          "artist": "Hozier",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=PVjiKRfKpPI"
+        },
+        {
+          "rank": 2,
+          "title": "Francesca",
+          "artist": "Hozier",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=K1u_hL11auM"
+        },
+        {
+          "rank": 3,
+          "title": "No Surprises",
+          "artist": "Radiohead",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=u5CVsCnxyXg"
+        },
+        {
+          "rank": 4,
+          "title": "Last Night on Earth",
+          "artist": "Green Day",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=7_vDnvX49IU"
+        },
+        {
+          "rank": 5,
+          "title": "There Is a Light That Never Goes Out",
+          "artist": "The Smiths",
+          "image": "",
+          "youtubeUrl": "https://www.youtube.com/watch?v=siO6dkqidc4"
+        }
+      ],
+      "albums": [
+        {
+          "rank": 1,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 2,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 3,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 4,
+          "title": "",
+          "artist": "",
+          "image": ""
+        },
+        {
+          "rank": 5,
+          "title": "",
+          "artist": "",
+          "image": ""
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "version": 4,
+  "description": "10 enabled channels curated by the room owner, ordered by rank (1 is highest). YouTube channel entries use /live URLs and require a YouTube Data API v3 key in youtubeApiKey to discover an active embeddable public livestream. Twitch channel entries are checked through the official Twitch embedded Player JavaScript API ONLINE/OFFLINE events; no Twitch API key is needed. Both players start muted. Offline or unverified Twitch channels are skipped automatically.",
+  "youtubeApiKey": "AIzaSyCXMxsUvj1tG9-uKrNosnsbHCQwFwbsaUQ",
+  "streams": [
+    {
+      "id": "holostars-english",
+      "rank": 1,
+      "enabled": true,
+      "platform": "youtube",
+      "channelUrl": "https://www.youtube.com/@HOLOSTARSenglish/live",
+      "videoId": "",
+      "title": "HOLOSTARS English"
+    },
+    {
+      "id": "randon-neuring",
+      "rank": 2,
+      "enabled": true,
+      "platform": "youtube",
+      "channelUrl": "https://www.youtube.com/@RandonNeuring/live",
+      "videoId": "",
+      "title": "Randon Neuring"
+    },
+    {
+      "id": "randon-twitch",
+      "rank": 3,
+      "enabled": true,
+      "platform": "twitch",
+      "url": "https://www.twitch.tv/randon",
+      "title": "Randon"
+    },
+    {
+      "id": "shiki-katagami",
+      "rank": 4,
+      "enabled": true,
+      "platform": "youtube",
+      "channelUrl": "https://www.youtube.com/@Shiki_Katagami/live",
+      "videoId": "",
+      "title": "Shiki Katagami"
+    },
+    {
+      "id": "crimzon-ruze",
+      "rank": 5,
+      "enabled": true,
+      "platform": "youtube",
+      "channelUrl": "https://www.youtube.com/@CrimzonRuze/live",
+      "videoId": "",
+      "title": "Crimzon Ruze"
+    },
+    {
+      "id": "liminal-lark-youtube",
+      "rank": 6,
+      "enabled": true,
+      "platform": "youtube",
+      "channelUrl": "https://www.youtube.com/@LiminalLark/live",
+      "videoId": "",
+      "title": "Liminal Lark"
+    },
+    {
+      "id": "liminal-lark-twitch",
+      "rank": 7,
+      "enabled": true,
+      "platform": "twitch",
+      "url": "https://www.twitch.tv/liminallark",
+      "title": "Liminal Lark"
+    },
+    {
+      "id": "goldbulletch",
+      "rank": 8,
+      "enabled": true,
+      "platform": "youtube",
+      "channelUrl": "https://www.youtube.com/@Goldbulletch/live",
+      "videoId": "",
+      "title": "Goldbulletch"
+    },
+    {
+      "id": "superkrazybones",
+      "rank": 9,
+      "enabled": true,
+      "platform": "twitch",
+      "url": "https://www.twitch.tv/superkrazybones",
+      "title": "Superkrazybones"
+    },
+    {
+      "id": "geega",
+      "rank": 10,
+      "enabled": true,
+      "platform": "twitch",
+      "url": "https://www.twitch.tv/geega",
+      "title": "Geega"
+    }
+  ]
+}
