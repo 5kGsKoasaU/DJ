@@ -1541,7 +1541,7 @@ button {
     if(S.smuleLoaded||S.smuleLoading)return;
     S.smuleLoading=true;
     S.smuleError='';
-    renderSmule();
+    if(S.view==='smule')renderSmule();
     try{
       var data=await getJson(RAW+'smule-catalog.json');
       var entries=Array.isArray(data&&data.videos)?data.videos:[];
