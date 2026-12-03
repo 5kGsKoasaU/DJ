@@ -1521,7 +1521,7 @@ button {
           (song.hqImage?'<button type="button" class="smule-hq-button" data-smule-hq="'+index+'" aria-label="View high-quality thumbnail" title="View high-quality thumbnail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>':'')+
         '</span>'+
         '<strong>'+esc(song.title)+'</strong>'+
-        (song.uploaderName?'<small>'+esc(song.uploaderName)+'</small>':'')+
+        (song.singers.length?'<small>'+esc(song.singers.join(' · '))+'</small>':'')+
         (song.uploadDate?'<small>UPLOADED · '+esc(song.uploadDate)+'</small>':'')+
       '</div>';
     }).join('');
@@ -1546,8 +1546,8 @@ button {
         return {
           id:vid(song.videoId||song.id),
           title:String(song.title||'UNKNOWN VIDEO'),
-          uploader:String(song.uploaderName||''),
-          uploaderName:String(song.uploaderName||''),
+          singers:Array.isArray(song.singers)?song.singers.map(function(name){return String(name||'').trim();}).filter(Boolean):[],
+          uploader:Array.isArray(song.singers)&&song.singers.length?String(song.singers[0]||'').trim():'',
           image:String(song.image||''),
           hqImage:String(song.hqImage||''),
           uploadDate:String(song.uploadDate||'')
