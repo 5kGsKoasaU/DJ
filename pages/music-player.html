@@ -2112,9 +2112,8 @@ button {
         case 'toggle-likes-export': {
           var exportWrap=content.querySelector('.likes-export-wrap');
           if(exportWrap){
-            exportWrap.hidden=!exportWrap.hidden;
-            button.setAttribute('aria-expanded',String(!exportWrap.hidden));
-            button.textContent=exportWrap.hidden?'EXPORT PLAYLIST':'HIDE EXPORT';
+            exportWrap.hidden=false;
+            button.setAttribute('aria-expanded','true');
           }
           break;
         }
