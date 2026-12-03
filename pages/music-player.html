@@ -1345,6 +1345,7 @@ button {
         songId:canonicalResolvedId(song.id||song.videoId||song.url),
         title:song.title||'UNKNOWN SONG',
         uploader:song.uploader||song.artist||song.channel||'',
+        source:String(song.source||''),
         startSeconds:resolved&&Number.isFinite(resolved.startSeconds)?resolved.startSeconds:null,
         endSeconds:resolved&&Number.isFinite(resolved.endSeconds)?resolved.endSeconds:null
       }:null;
@@ -1359,7 +1360,8 @@ button {
       selectedIndex,
       playable.map(function(song){return song.startSeconds;}),
       playable.map(function(song){return song.endSeconds;}),
-      playable.map(function(song){return song.songId;})
+      playable.map(function(song){return song.songId;}),
+      playable.map(function(song){return song.source;})
     );
   }
   function isLiked(id){
@@ -1548,6 +1550,7 @@ button {
           title:String(song.title||'UNKNOWN VIDEO'),
           singers:Array.isArray(song.singers)?song.singers.map(function(name){return String(name||'').trim();}).filter(Boolean):[],
           uploader:Array.isArray(song.singers)&&song.singers.length?String(song.singers[0]||'').trim():'',
+          source:'smule',
           image:String(song.image||''),
           hqImage:String(song.hqImage||''),
           uploadDate:String(song.uploadDate||'')
@@ -2025,10 +2028,10 @@ button {
     }content.innerHTML=header('JP SONG ARCHIVE')+'<section class="panel"><div class="archive-tabs"><button class="px '+(S.archiveMode==='songs'?'active':'')+'" data-a="archive-songs">SONGS</button><button class="px '+(S.archiveMode==='uploaders'||S.archiveMode==='channel'?'active':'')+'" data-a="archive-uploaders">UPLOADERS</button><button class="px" data-a="archive-unavailable">UNAVAILABLE</button><button class="px" data-a="archive-resolved">RESOLVED</button></div>'+(S.catalogLoading?'<p class="note">Loading song catalogue...</p>':'')+(S.catalogError?'<p class="status">'+esc(S.catalogError)+'</p>':'')+body+'</section>';
   }
   // --- Playback commands ---
-  function play(ids,titles,uploaders,allowUploaderBrowse,startIndex,startSeconds,endSeconds,songIds){var items=(Array.isArray(ids)?ids:[]).map(function(id,i){return {id:vid(id),title:(titles||[])[i]||'UNKNOWN SONG',uploader:(uploaders||[])[i]||''};}).filter(function(x){return x.id;});
+  function play(ids,titles,uploaders,allowUploaderBrowse,startIndex,startSeconds,endSeconds,songIds,sources){var items=(Array.isArray(ids)?ids:[]).map(function(id,i){return {id:vid(id),title:(titles||[])[i]||'UNKNOWN SONG',uploader:(uploaders||[])[i]||''};}).filter(function(x){return x.id;});
     if(!items.length){status('No playable songs in this selection.');return;}
     status('');
-    post('musicPlay',{queue:items.map(function(x){return x.id;}),songIds:Array.isArray(songIds)?songIds:items.map(function(x){return x.id;}),titles:items.map(function(x){return x.title;}),uploaders:items.map(function(x){return x.uploader;}),startSeconds:Array.isArray(startSeconds)?startSeconds:[],endSeconds:Array.isArray(endSeconds)?endSeconds:[],startIndex:Math.max(0,Math.min(items.length-1,Math.floor(Number(startIndex)||0))),allowUploaderBrowse:allowUploaderBrowse===true,mode:'sequential'});
+    post('musicPlay',{queue:items.map(function(x){return x.id;}),songIds:Array.isArray(songIds)?songIds:items.map(function(x){return x.id;}),titles:items.map(function(x){return x.title;}),uploaders:items.map(function(x){return x.uploader;}),sources:Array.isArray(sources)?sources:[],startSeconds:Array.isArray(startSeconds)?startSeconds:[],endSeconds:Array.isArray(endSeconds)?endSeconds:[],startIndex:Math.max(0,Math.min(items.length-1,Math.floor(Number(startIndex)||0))),allowUploaderBrowse:allowUploaderBrowse===true,mode:'sequential'});
   }
   function playWrapped(){
     var songs=S.archive[S.year]&&S.archive[S.year].songs||[];
@@ -2366,6 +2369,10 @@ button {
       var index=message.index;
       if(S.musicPlaying&&Number.isInteger(index)&&index>=0&&index<queue.length){
         var videoId=queue[index];
+        if((message.sources||[])[index]==='smule'){
+          S.lastRecentKey=videoId;
+          return;
+        }
         if(S.lastRecentKey!==videoId){
           var recent={
             id:canonicalResolvedId((message.songIds||[])[index]||videoId),
