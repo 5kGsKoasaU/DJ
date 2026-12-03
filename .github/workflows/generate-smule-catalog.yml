@@ -1,0 +1,37 @@
+name: Generate Smule Catalog
+
+on:
+  push:
+    paths:
+      - "data/playlists/smule.json"
+      - "data/playlists/smule-metadata.json"
+      - "scripts/generate_smule_catalog.py"
+      - ".github/workflows/generate-smule-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Generate catalog
+        run: python scripts/generate_smule_catalog.py
+      - name: Commit updated catalog
+        run: |
+          if git diff --quiet -- data/playlists/smule-catalog.json; then
+            echo "Catalog is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/playlists/smule-catalog.json
+          git commit -m "Auto-generate Smule catalog"
+          git push
