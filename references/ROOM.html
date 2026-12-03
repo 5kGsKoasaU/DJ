@@ -3834,7 +3834,7 @@
     return;
   });
 
-  // Pomodoro opens only when the desk is clicked.
+  // The desk opens notes and tasks; Pomodoro lives on the clock prop.
 
   // -----------------------------------------------------------------------------
   // 8. POMODORO AND DESK TOOLS
@@ -9406,7 +9406,7 @@
     // POMODORO — the existing focus and break cycle now lives on the clock prop.
     function buildPomodoroPropDrawer() {
       timerDrawer.innerHTML = `
-        ${roomMenuHeader("⏱ POMODORO / FOCUS", "class="pxb" data-feature-act="close"", "")}
+        ${roomMenuHeader("⏱ POMODORO / FOCUS", "class=\"pxb\" data-feature-act=\"close\"", "")}
         <section class="dr-sec">
           <div class="pomo-readout">
             <div class="pomo-phase" id="pomoPhaseEl">${pomo.phase.toUpperCase()} MODE</div>
