@@ -1428,11 +1428,7 @@
 .radio-screen-state.is-live { color:#66f2a7; }
 .radio-inline-led { position:absolute; right:3px; bottom:3px; width:4px; height:4px; border-radius:50%; background:#ff5a66; box-shadow:0 0 5px #ff5a66; pointer-events:none; }
 .radio-inline-led.is-live { background:#66f2a7; box-shadow:0 0 5px #66f2a7; }
-.timer-lap-row { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid #ddced8; }
-.timer-lap-row>div:first-child { display:flex;flex-direction:column;gap:6px; }
-.timer-lap-row strong { font-size:20px; }
-.timer-lap-row small { font-size:10px;opacity:.65; }
-.timer-controls { display:flex;gap:6px; }
+ { display:flex;gap:6px; }
 .collection-tabs { display:flex;gap:7px;flex-wrap:wrap;margin:10px 0; }
 .collection-tabs .pxb { flex:1 1 180px; }
 .art-gallery-grid { display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px; }
@@ -1640,13 +1636,13 @@
    *     10.7 Wall-art gallery and media interactions
    *     10.8 Shared feature-drawer registration and lifecycle
    *     10.9 Radio, livestream television, and shared audio controls
-   *     10.10 Timer and stopwatch
+   *     10.10 Pomodoro clock
    *     10.11 Alarm, hourly chime, coffee, and meal check-ins
    *     10.12 Final world-action routing and presentation
    *
    * FEATURE OWNERSHIP:
    * - Core room: state, persistence, rendering, audio, NPC, camera, build/options
-   * - Desk tools: Pomodoro, notes, and task list
+   * - Desk tools: notes and task list; Pomodoro clock prop
    * - Companion systems: pets, care, follow/call, wardrobe, and inventory
    * - Room interactions: bookshelf, sleep, art, standees, posters, and frames
    * - Room utilities: alarms, coffee, clock, and weather
@@ -2101,8 +2097,7 @@
   function decorateRetroIcons(root) {
     if (!root) return;
     const iconMap = {
-      close: '', 'pomo-start': '', 'pomo-pause': '', 'pomo-break': '', 'pomo-reset': '',
-      'pomo-preset': '', 'note-save': '', 'task-add': '', 'task-delete': '', 'task-clear-done': '',
+      close: '', 'note-save': '', 'task-add': '', 'task-delete': '', 'task-clear-done': ''
       'prop-toggle': '◉', 'prop-variant': '✿', 'prop-store': '', 'prop-restore': '↗',
       'inventory-place': '↗', 'task-toggle': '✓', 'outfit': '✧', 'cas-category': '◇',
       'sleep-start-binaural': '', 'sleep-stop-binaural': '', 'sleep-duration': '',
@@ -6412,18 +6407,18 @@
         border:2px solid #2c3e50 !important; border-radius:0 !important;
         background:#fff !important; color:#2c3e50 !important;
       }
-      :is(.side-drawer, .feature-drawer) :is(.pomo-readout,.outfit-card,.desk-task-row,.timer-lap-row,.room-option-card,.build-room-card) {
+      :is(.side-drawer, .feature-drawer) :is(.pomo-readout,.outfit-card,.desk-task-row,.room-option-card,.build-room-card) {
         background:#fff7ed !important; border:2px solid #2c3e50 !important;
         box-shadow:2px 2px 0 rgba(198,180,217,.9) !important;
       }
-      :is(.side-drawer, .feature-drawer) :is(.collection-tabs,.grid2,.grid3,.grid1,.timer-controls) { gap:8px !important; }
-      :is(.side-drawer, .feature-drawer):not(#buildDrawer):not(#tvDrawer):not(#artDrawer):not(#standeeDrawer) :is(.book-shelf-row,.pomo-readout,.outfit-card,.desk-task-row,.timer-lap-row,.timer-face,.archive-entry,.sleep-status,.room-option-card) {
+      :is(.side-drawer, .feature-drawer) :is(.collection-tabs,.grid2,.grid3,.grid1) { gap:8px !important; }
+      :is(.side-drawer, .feature-drawer):not(#buildDrawer):not(#tvDrawer):not(#artDrawer):not(#standeeDrawer) :is(.book-shelf-row,.pomo-readout,.outfit-card,.desk-task-row,.archive-entry,.sleep-status,.room-option-card) {
         box-sizing:border-box !important; min-width:0;
         border:2px solid #2c3e50 !important; border-radius:0 !important;
         background:#fff7ed !important; color:#2c3e50 !important;
         box-shadow:2px 2px 0 rgba(198,180,217,.9) !important;
       }
-      :is(.side-drawer, .feature-drawer):not(#buildDrawer):not(#tvDrawer):not(#artDrawer):not(#standeeDrawer) :is(.book-shelf-row,.pomo-readout,.outfit-card,.timer-face,.archive-entry,.sleep-status) {
+      :is(.side-drawer, .feature-drawer):not(#buildDrawer):not(#tvDrawer):not(#artDrawer):not(#standeeDrawer) :is(.book-shelf-row,.pomo-readout,.outfit-card,.archive-entry,.sleep-status) {
         padding:clamp(9px,1.4vw,14px) !important; margin:10px auto !important;
       }
       :is(.side-drawer, .feature-drawer):not(#buildDrawer):not(#tvDrawer):not(#artDrawer):not(#standeeDrawer) :is(.dr-hint,.feature-note,.art-gallery-intro) {
@@ -6469,7 +6464,7 @@
         border-bottom:2px dashed rgba(44,62,80,.28) !important;
         font-size:clamp(15px,1.6vw,20px) !important;
       }
-      :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.book-shelf-row,.outfit-card,.desk-task-row,.timer-lap-row,.archive-entry) {
+      :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.book-shelf-row,.outfit-card,.desk-task-row,.archive-entry) {
         display:flex !important;
         align-items:center !important;
         gap:12px !important;
@@ -6492,7 +6487,7 @@
         line-height:1.7 !important;
         opacity:.78;
       }
-      :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.grid1,.grid2,.grid3,.timer-controls,.archive-play-row,.archive-year-row) {
+      :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.grid1,.grid2,.grid3,.archive-play-row,.archive-year-row) {
         display:grid !important;
         grid-template-columns:repeat(2,minmax(0,1fr)) !important;
         align-items:stretch !important;
@@ -6530,7 +6525,7 @@
         font-size:clamp(28px,5vw,54px) !important;
         line-height:1.35 !important;
       }
-      :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.timer-face) {
+      :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is() {
         width:100%;
         margin:12px auto !important;
         padding:18px !important;
@@ -6544,10 +6539,10 @@
         object-fit:cover;
       }
       @media (max-width:600px) {
-        :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.grid2,.grid3,.timer-controls,.archive-play-row,.archive-year-row) {
+        :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.grid2,.grid3,.archive-play-row,.archive-year-row) {
           grid-template-columns:minmax(0,1fr) !important;
         }
-        :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.book-shelf-row,.outfit-card,.desk-task-row,.timer-lap-row,.archive-entry) {
+        :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) :is(.book-shelf-row,.outfit-card,.desk-task-row,.archive-entry) {
           flex-wrap:wrap !important;
         }
         :is(.side-drawer, .feature-drawer):not(#artDrawer):not(#standeeDrawer):not(#buildDrawer):not(#tvDrawer) .desk-task-compose {
@@ -9864,9 +9859,6 @@
       margin-top: 7px;
     }
     /* Pomodoro uses the shared retro desk-station readout and button styles. */
-    .timer-lap-row { display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:7px 5px;border-bottom:1px solid #ddced8;font-size:13px;font-variant-numeric:tabular-nums; }
-    .timer-lap-row strong { font-size:13px; }
-    .timer-lap-row small { opacity:.65;font-size:11px; }
     .feature-check {
       display: flex;
       align-items: center;
