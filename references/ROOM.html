@@ -4357,6 +4357,7 @@
       if (!button || !roomMusicControls.contains(button)) return;
       event.preventDefault();
       event.stopPropagation();
+      if (roomMusicSources[roomMusicIndex] === 'smule') return;
       const id = roomMusicSongIds[roomMusicIndex] || roomMusicQueue[roomMusicIndex];
       if (!id) return;
       const saved = toggleRoomMusicLike(
