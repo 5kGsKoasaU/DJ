@@ -1346,6 +1346,7 @@ button {
         title:song.title||'UNKNOWN SONG',
         uploader:song.uploader||song.artist||song.channel||'',
         source:String(song.source||''),
+        smuleUrl:String(song.smuleUrl||''),
         startSeconds:resolved&&Number.isFinite(resolved.startSeconds)?resolved.startSeconds:null,
         endSeconds:resolved&&Number.isFinite(resolved.endSeconds)?resolved.endSeconds:null
       }:null;
@@ -1361,7 +1362,8 @@ button {
       playable.map(function(song){return song.startSeconds;}),
       playable.map(function(song){return song.endSeconds;}),
       playable.map(function(song){return song.songId;}),
-      playable.map(function(song){return song.source;})
+      playable.map(function(song){return song.source;}),
+      playable.map(function(song){return song.smuleUrl;})
     );
   }
   function isLiked(id){
@@ -1551,14 +1553,31 @@ button {
           singers:Array.isArray(song.singers)?song.singers.map(function(name){return String(name||'').trim();}).filter(Boolean):[],
           uploader:Array.isArray(song.singers)&&song.singers.length?String(song.singers[0]||'').trim():'',
           source:'smule',
+          smuleUrl:String(song.smuleUrl||''),
           image:String(song.image||''),
           hqImage:String(song.hqImage||''),
           uploadDate:String(song.uploadDate||'')
         };
       }).filter(function(song){return song.id;});
       S.smuleLoaded=true;
+      purgeSmuleRecents();
     }catch(error){S.smuleError=error.message;}
     finally{S.smuleLoading=false;if(S.view==='smule')renderSmule();}
+  }
+  function purgeSmuleRecents(){
+    if(!S.smule.length||!S.recents.length)return;
+    var smuleIds={};
+    S.smule.forEach(function(song){smuleIds[vid(song.id)]=true;});
+    var filtered=S.recents.filter(function(song){
+      var id=vid(song.id);
+      var canonical=vid(canonicalResolvedId(song.id));
+      return !smuleIds[id]&&!smuleIds[canonical];
+    });
+    if(filtered.length!==S.recents.length){
+      S.recents=filtered;
+      saveLibrary();
+      if(S.view==='recents')renderRecents();
+    }
   }
   function renderRecents(){
     var rows=S.recents.map(function(song,index){
@@ -2028,10 +2047,10 @@ button {
     }content.innerHTML=header('JP SONG ARCHIVE')+'<section class="panel"><div class="archive-tabs"><button class="px '+(S.archiveMode==='songs'?'active':'')+'" data-a="archive-songs">SONGS</button><button class="px '+(S.archiveMode==='uploaders'||S.archiveMode==='channel'?'active':'')+'" data-a="archive-uploaders">UPLOADERS</button><button class="px" data-a="archive-unavailable">UNAVAILABLE</button><button class="px" data-a="archive-resolved">RESOLVED</button></div>'+(S.catalogLoading?'<p class="note">Loading song catalogue...</p>':'')+(S.catalogError?'<p class="status">'+esc(S.catalogError)+'</p>':'')+body+'</section>';
   }
   // --- Playback commands ---
-  function play(ids,titles,uploaders,allowUploaderBrowse,startIndex,startSeconds,endSeconds,songIds,sources){var items=(Array.isArray(ids)?ids:[]).map(function(id,i){return {id:vid(id),title:(titles||[])[i]||'UNKNOWN SONG',uploader:(uploaders||[])[i]||''};}).filter(function(x){return x.id;});
+  function play(ids,titles,uploaders,allowUploaderBrowse,startIndex,startSeconds,endSeconds,songIds,sources,smuleUrls){var items=(Array.isArray(ids)?ids:[]).map(function(id,i){return {id:vid(id),title:(titles||[])[i]||'UNKNOWN SONG',uploader:(uploaders||[])[i]||''};}).filter(function(x){return x.id;});
     if(!items.length){status('No playable songs in this selection.');return;}
     status('');
-    post('musicPlay',{queue:items.map(function(x){return x.id;}),songIds:Array.isArray(songIds)?songIds:items.map(function(x){return x.id;}),titles:items.map(function(x){return x.title;}),uploaders:items.map(function(x){return x.uploader;}),sources:Array.isArray(sources)?sources:[],startSeconds:Array.isArray(startSeconds)?startSeconds:[],endSeconds:Array.isArray(endSeconds)?endSeconds:[],startIndex:Math.max(0,Math.min(items.length-1,Math.floor(Number(startIndex)||0))),allowUploaderBrowse:allowUploaderBrowse===true,mode:'sequential'});
+    post('musicPlay',{queue:items.map(function(x){return x.id;}),songIds:Array.isArray(songIds)?songIds:items.map(function(x){return x.id;}),titles:items.map(function(x){return x.title;}),uploaders:items.map(function(x){return x.uploader;}),sources:Array.isArray(sources)?sources:[],smuleUrls:Array.isArray(smuleUrls)?smuleUrls:[],startSeconds:Array.isArray(startSeconds)?startSeconds:[],endSeconds:Array.isArray(endSeconds)?endSeconds:[],startIndex:Math.max(0,Math.min(items.length-1,Math.floor(Number(startIndex)||0))),allowUploaderBrowse:allowUploaderBrowse===true,mode:'sequential'});
   }
   function playWrapped(){
     var songs=S.archive[S.year]&&S.archive[S.year].songs||[];
@@ -2406,6 +2425,7 @@ button {
   });
   loadLibrary();
   render();
+  loadSmule();
   loadCatalog();
   loadResolved();
   post('musicReady');
