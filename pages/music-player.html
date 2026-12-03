@@ -1254,7 +1254,7 @@ button {
 (function(){'use strict';
   // --- Shared state and DOM references ---
   var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
-  var S={view:'home',likes:[],recents:[],lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false};
+  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false};
   var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1';
   try{
     var savedArtistImages=JSON.parse(localStorage.getItem(WRAPPED_ARTIST_IMAGE_KEY)||'{}');
@@ -1503,6 +1503,41 @@ button {
         '<div class="list">'+(rows||'<p class="note">Songs you like will appear here.</p>')+'</div>'+
       '</section>';
   }
+  function renderSmule(){
+    var rows=S.smule.map(function(song,index){
+      return songRow(song,{index:index,context:'smule'});
+    }).join('');
+    content.innerHTML=header('SMULE ARCHIVE')+
+      '<section class="panel">'+
+        '<div class="actions"><button class="px" data-a="play-smule" '+(S.smule.length?'':'disabled')+'>PLAY ALL</button></div>'+
+        (S.smuleLoading?'<p class="note">Loading Smule archive...</p>':'')+
+        (S.smuleError?'<p class="status">'+esc(S.smuleError)+'</p>':'')+
+        '<div class="list">'+(rows||(!S.smuleLoading?'<p class="note">No videos found.</p>':'') )+'</div>'+
+      '</section>';
+  }
+  async function loadSmule(){
+    if(S.smuleLoaded||S.smuleLoading)return;
+    S.smuleLoading=true;
+    S.smuleError='';
+    renderSmule();
+    try{
+      var data=await getJson(RAW+'smule.json');
+      var entries=Array.isArray(data&&data.entries)?data.entries:[];
+      S.smule=entries.map(function(song){
+        song=song&&typeof song==='object'?song:{};
+        var thumbnails=Array.isArray(song.thumbnails)?song.thumbnails:[];
+        var thumbnail=thumbnails.length?thumbnails[thumbnails.length-1].url:'';
+        return {
+          id:vid(song.id||song.url),
+          title:String(song.title||'UNKNOWN SONG'),
+          uploader:String(song.uploader||song.channel||''),
+          image:String(thumbnail||'')
+        };
+      }).filter(function(song){return song.id;});
+      S.smuleLoaded=true;
+    }catch(error){S.smuleError=error.message;}
+    finally{S.smuleLoading=false;if(S.view==='smule')renderSmule();}
+  }
   function renderRecents(){
     var rows=S.recents.map(function(song,index){
       return songRow(song,{
@@ -1567,7 +1602,8 @@ button {
       {v:'jp',tag:S.jp.length?S.jp.length+' TOP':'TOP 100',label:'FAVORITE JP SONGS'},
       {v:'archive',tag:S.catalog.length?S.catalog.length+'':'ARCHIVE',label:'JP SONG ARCHIVE'},
       {v:'likes',tag:S.likes.length+' ♥',label:'LIKES'},
-      {v:'recents',tag:S.recents.length+' LOG',label:'YOUR RECENTS'}
+      {v:'recents',tag:S.recents.length+' LOG',label:'YOUR RECENTS'},
+      {v:'smule',tag:'ARCHIVE',label:'SMULE ARCHIVE'}
     ];
     content.innerHTML=
       '<div class="home-scroll">'+
@@ -1643,6 +1679,7 @@ button {
     else if(S.view==='jp')jp();
     else if(S.view==='likes')renderLikes();
     else if(S.view==='recents')renderRecents();
+    else if(S.view==='smule')renderSmule();
     else if(S.view==='archive')archive();
     else if(S.view==='albums')renderAlbums();
     else renderHome();
@@ -1999,6 +2036,7 @@ button {
     if(ctx==='archive'){playArchive(index);return;}
     if(ctx==='likes'){playItems(S.likes,index);return;}
     if(ctx==='recent'){playItems(S.recents,index);return;}
+    if(ctx==='smule'){playItems(S.smule,index);return;}
     if(ctx==='jp'){playJpFrom(index);return;}
     if(ctx==='wrapped'){if(S.category==='songs')playWrappedFrom(index);return;}
     if(ctx==='album'){var album=S.albums[S.selectedAlbum];if(album)playItems(album.songs,index);return;}
@@ -2079,6 +2117,7 @@ button {
           if(S.view==='jp')loadJp();
           if(S.view==='archive')loadCatalog();
           if(S.view==='albums'){S.selectedAlbum=-1;loadAlbums();}
+          if(S.view==='smule')loadSmule();
           break;
         case 'albums-back':
           S.selectedAlbum=-1;
@@ -2144,6 +2183,9 @@ button {
         }
         case 'play-recents':
           playItems(S.recents);
+          break;
+        case 'play-smule':
+          playItems(S.smule);
           break;
         case 'clear-recents':
           S.recents=[];
