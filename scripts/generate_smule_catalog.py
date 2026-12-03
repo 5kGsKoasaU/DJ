@@ -50,6 +50,7 @@ def main():
                 if str(name).strip()
             ] if isinstance(custom.get("singers"), list) else [],
             "hqImage": str(custom.get("hqImage") or ""),
+            "smuleUrl": str(custom.get("smuleUrl") or ""),
             "uploadDate": str(custom.get("uploadDate") or ""),
             "_sourceIndex": source_index,
         })
