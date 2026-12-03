@@ -44,7 +44,11 @@ def main():
             "videoId": video_id,
             "title": str(entry.get("title") or "UNKNOWN VIDEO"),
             "image": image,
-            "uploaderName": str(custom.get("uploaderName") or ""),
+            "singers": [
+                str(name).strip()
+                for name in custom.get("singers", [])
+                if str(name).strip()
+            ] if isinstance(custom.get("singers"), list) else [],
             "hqImage": str(custom.get("hqImage") or ""),
             "uploadDate": str(custom.get("uploadDate") or ""),
             "_sourceIndex": source_index,
