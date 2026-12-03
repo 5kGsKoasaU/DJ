@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the Smule display catalog while preserving hand-maintained metadata."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ def main():
 
     videos = []
     seen = set()
-    for entry in playlist.get("entries", []):
+    for source_index, entry in enumerate(playlist.get("entries", [])):
         if not isinstance(entry, dict):
             continue
         video_id = str(entry.get("id") or "").strip()
@@ -45,7 +46,18 @@ def main():
             "image": image,
             "uploaderName": str(custom.get("uploaderName") or ""),
             "hqImage": str(custom.get("hqImage") or ""),
+            "uploadDate": str(custom.get("uploadDate") or ""),
+            "_sourceIndex": source_index,
         })
+
+    def sort_key(video):
+        match = re.match(r"^\\s*(\\d+)\\b", video["title"])
+        number = int(match.group(1)) if match else -1
+        return (-number, video["_sourceIndex"])
+
+    videos.sort(key=sort_key)
+    for video in videos:
+        video.pop("_sourceIndex", None)
 
     OUTPUT.write_text(
         json.dumps({"videos": videos}, ensure_ascii=False, indent=2) + "\n",
