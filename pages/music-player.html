@@ -1065,6 +1065,7 @@ button {
   background: #f1e6ef;
   border: 1.5px solid var(--ink)
 }
+.album-card {cursor:pointer}
 .smule-art {position:relative;display:block;width:100%;aspect-ratio:1}
 .smule-art img {width:100%;height:100%;object-fit:cover}
 .smule-hq-button {
@@ -1514,14 +1515,14 @@ button {
   }
   function renderSmule(){
     var cards=S.smule.map(function(song,index){
-      return '<button type="button" class="album-card" data-smule-video="'+index+'">'+
+      return '<div class="album-card" role="button" tabindex="0" data-smule-video="'+index+'">'+
         '<span class="smule-art">'+
           (song.image?'<img src="'+esc(song.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="album-art-placeholder"></span>')+
           (song.hqImage?'<button type="button" class="smule-hq-button" data-smule-hq="'+index+'" aria-label="View high-quality thumbnail" title="View high-quality thumbnail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>':'')+
         '</span>'+
         '<strong>'+esc(song.title)+'</strong>'+
         (song.uploaderName?'<small>'+esc(song.uploaderName)+'</small>':'')+
-      '</button>';
+      '</div>';
     }).join('');
     content.innerHTML=header('SMULE ARCHIVE')+
       '<section class="panel">'+
@@ -2325,7 +2326,16 @@ button {
       archive();
     }
   });
-  content.addEventListener('keydown',function(e){if(e.target&&e.target.id==='songSearch'&&e.key==='Enter'){S.query=e.target.value.trim();S.page=0;archive();}});
+  content.addEventListener('keydown',function(e){
+    if(e.target&&e.target.id==='songSearch'&&e.key==='Enter'){
+      S.query=e.target.value.trim();S.page=0;archive();return;
+    }
+    var card=e.target&&e.target.closest?e.target.closest('[data-smule-video]'):null;
+    if(card&&S.view==='smule'&&(e.key==='Enter'||e.key===' ')){
+      e.preventDefault();
+      playItems(S.smule,Number(card.dataset.smuleVideo));
+    }
+  });
   $('closeBtn').addEventListener('click',function(){post('closeMusicPlayer');});
   window.addEventListener('message',function(event){
     if(event.source!==parent||!event.data||typeof event.data!=='object')return;
