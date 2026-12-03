@@ -1504,15 +1504,19 @@ button {
       '</section>';
   }
   function renderSmule(){
-    var rows=S.smule.map(function(song,index){
-      return songRow(song,{index:index,context:'smule'});
+    var cards=S.smule.map(function(song,index){
+      return '<button type="button" class="album-card" data-smule-video="'+index+'">'+
+        (song.image?'<img src="'+esc(song.image)+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">':'<span class="album-art-placeholder"></span>')+
+        '<strong>'+esc(song.title)+'</strong>'+
+        (song.uploaderName?'<small>'+esc(song.uploaderName)+'</small>':'')+
+      '</button>';
     }).join('');
     content.innerHTML=header('SMULE ARCHIVE')+
       '<section class="panel">'+
         '<div class="actions"><button class="px" data-a="play-smule" '+(S.smule.length?'':'disabled')+'>PLAY ALL</button></div>'+
         (S.smuleLoading?'<p class="note">Loading Smule archive...</p>':'')+
         (S.smuleError?'<p class="status">'+esc(S.smuleError)+'</p>':'')+
-        '<div class="list">'+(rows||(!S.smuleLoading?'<p class="note">No videos found.</p>':'') )+'</div>'+
+        '<div class="album-grid">'+(cards||(!S.smuleLoading?'<p class="note">No videos found.</p>':'') )+'</div>'+
       '</section>';
   }
   async function loadSmule(){
@@ -1521,17 +1525,16 @@ button {
     S.smuleError='';
     renderSmule();
     try{
-      var data=await getJson(RAW+'smule.json');
-      var entries=Array.isArray(data&&data.entries)?data.entries:[];
+      var data=await getJson(RAW+'smule-catalog.json');
+      var entries=Array.isArray(data&&data.videos)?data.videos:[];
       S.smule=entries.map(function(song){
         song=song&&typeof song==='object'?song:{};
-        var thumbnails=Array.isArray(song.thumbnails)?song.thumbnails:[];
-        var thumbnail=thumbnails.length?thumbnails[thumbnails.length-1].url:'';
         return {
-          id:vid(song.id||song.url),
-          title:String(song.title||'UNKNOWN SONG'),
-          uploader:String(song.uploader||song.channel||''),
-          image:String(thumbnail||'')
+          id:vid(song.videoId||song.id),
+          title:String(song.title||'UNKNOWN VIDEO'),
+          uploader:String(song.uploaderName||''),
+          uploaderName:String(song.uploaderName||''),
+          image:String(song.image||'')
         };
       }).filter(function(song){return song.id;});
       S.smuleLoaded=true;
@@ -2267,6 +2270,13 @@ button {
           }
           break;
       }
+      return;
+    }
+
+    var smuleCard=target.closest('[data-smule-video]');
+    if(smuleCard&&S.view==='smule'){
+      var smuleSong=S.smule[Number(smuleCard.dataset.smuleVideo)];
+      if(smuleSong)playItems(S.smule,Number(smuleCard.dataset.smuleVideo));
       return;
     }
 
