@@ -1,0 +1,42 @@
+name: Build Favorite Albums
+
+on:
+  push:
+    paths:
+      - "data/playlists/favorite-albums.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-favorite-albums
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate favorite albums JSON
+        run: python scripts/build-favorite-albums.py
+
+      - name: Commit updated JSON
+        run: |
+          if git diff --quiet -- data/playlists/favorite-albums.json; then
+            echo "Favorite albums JSON is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/playlists/favorite-albums.json
+          git commit -m "Build favorite albums JSON"
+          git push
