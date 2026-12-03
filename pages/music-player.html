@@ -1075,6 +1075,27 @@ button {
 }
 .smule-hq-button:hover,.smule-hq-button:focus-visible {background:#fff0f7;outline:2px solid var(--ink)}
 .smule-hq-button svg {display:block;width:17px;height:17px}
+.smule-singers-preview {display:block;line-height:1.6}
+.smule-singers-more {
+  display:inline;padding:0;border:0;background:transparent;color:var(--plum);
+  font: bold 9px/1.5 monospace;text-decoration:underline;text-underline-offset:2px
+}
+.smule-singers-more:hover,.smule-singers-more:focus-visible {color:#d04487;outline:2px solid var(--pink);outline-offset:2px}
+.smule-singer-popover {
+  position:fixed;z-index:10000;width:min(320px,calc(100vw - 24px));max-height:min(60vh,420px);
+  display:flex;flex-direction:column;gap:8px;padding:10px;border:3px solid var(--ink);
+  background:var(--cream);box-shadow:4px 4px 0 var(--ink)
+}
+.smule-singer-popover[hidden] {display:none}
+.smule-singer-popover-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.smule-singer-popover-head strong {font: bold 9px/1.5 monospace}
+.smule-singer-popover-close {
+  flex:0 0 auto;width:25px;height:25px;padding:0;border:2px solid var(--ink);
+  background:#fff;box-shadow:2px 2px 0 var(--ink);font:18px/1 monospace
+}
+.smule-singer-popover-list {min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:0 4px 0 24px}
+.smule-singer-popover-list li {padding:3px 2px;font:10px/1.5 monospace;overflow-wrap:anywhere}
+.smule-singer-popover-list li+li {border-top:1px dashed #e0c7d6}
 .album-card strong {
   font: 10px/1.5 monospace;
   overflow-wrap: anywhere
@@ -1517,7 +1538,35 @@ button {
         '<div class="list">'+(rows||'<p class="note">Songs you like will appear here.</p>')+'</div>'+
       '</section>';
   }
+  var smuleSingerPopover=null;
+  function closeSmuleSingerPopover(){
+    if(smuleSingerPopover){
+      smuleSingerPopover.remove();
+      smuleSingerPopover=null;
+    }
+  }
+  function openSmuleSingerPopover(index,anchor){
+    var song=S.smule[index];
+    if(!song||!Array.isArray(song.singers)||song.singers.length<=3)return;
+    closeSmuleSingerPopover();
+    var popover=document.createElement('section');
+    popover.className='smule-singer-popover';
+    popover.setAttribute('role','dialog');
+    popover.setAttribute('aria-label','All singers for '+song.title);
+    popover.innerHTML='<div class="smule-singer-popover-head"><strong>ALL SINGERS · '+song.singers.length+'</strong><button type="button" class="smule-singer-popover-close" aria-label="Close singer list">×</button></div>'+
+      '<ol class="smule-singer-popover-list">'+song.singers.map(function(name){return '<li>'+esc(name)+'</li>';}).join('')+'</ol>';
+    document.body.appendChild(popover);
+    smuleSingerPopover=popover;
+    var rect=anchor.getBoundingClientRect(),box=popover.getBoundingClientRect(),gap=7,pad=12;
+    var left=Math.max(pad,Math.min(rect.left,window.innerWidth-box.width-pad));
+    var top=rect.bottom+gap;
+    if(top+box.height>window.innerHeight-pad)top=Math.max(pad,rect.top-box.height-gap);
+    popover.style.left=left+'px';
+    popover.style.top=top+'px';
+    popover.querySelector('.smule-singer-popover-close').addEventListener('click',closeSmuleSingerPopover);
+  }
   function renderSmule(){
+    closeSmuleSingerPopover();
     var cards=S.smule.map(function(song,index){
       return '<div class="album-card" role="button" tabindex="0" data-smule-video="'+index+'">'+
         '<span class="smule-art">'+
@@ -1525,7 +1574,9 @@ button {
           (song.hqImage?'<button type="button" class="smule-hq-button" data-smule-hq="'+index+'" aria-label="View high-quality thumbnail" title="View high-quality thumbnail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>':'')+
         '</span>'+
         '<strong>'+esc(song.title)+'</strong>'+
-        (song.singers.length?'<small>'+esc(song.singers.join(' · '))+'</small>':'')+
+        (song.singers.length?'<small class="smule-singers-preview">'+esc(song.singers.slice(0,3).join(' · '))+
+          (song.singers.length>3?' <button type="button" class="smule-singers-more" data-smule-singers="'+index+'" aria-label="Show all '+song.singers.length+' singers">+'+(song.singers.length-3)+' MORE</button>':'')+
+        '</small>':'')+
         (song.uploadDate?'<small>UPLOADED · '+esc(song.uploadDate)+'</small>':'')+
       '</div>';
     }).join('');
@@ -2311,6 +2362,14 @@ button {
       return;
     }
 
+    var singerButton=target.closest('[data-smule-singers]');
+    if(singerButton&&S.view==='smule'){
+      event.preventDefault();
+      event.stopPropagation();
+      openSmuleSingerPopover(Number(singerButton.dataset.smuleSingers),singerButton);
+      return;
+    }
+
     var hqButton=target.closest('[data-smule-hq]');
     if(hqButton&&S.view==='smule'){
       event.preventDefault();
@@ -2359,6 +2418,14 @@ button {
       e.preventDefault();
       playItems(S.smule,Number(card.dataset.smuleVideo));
     }
+  });
+  document.addEventListener('pointerdown',function(event){
+    if(!smuleSingerPopover)return;
+    if(smuleSingerPopover.contains(event.target)||event.target.closest&&event.target.closest('[data-smule-singers]'))return;
+    closeSmuleSingerPopover();
+  });
+  document.addEventListener('keydown',function(event){
+    if(event.key==='Escape'&&smuleSingerPopover)closeSmuleSingerPopover();
   });
   $('closeBtn').addEventListener('click',function(){post('closeMusicPlayer');});
   window.addEventListener('message',function(event){
