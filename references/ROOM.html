@@ -4254,6 +4254,7 @@
   let applyRoomMusicVolumeFromSettings = null;
   let roomMusicYoutubeApiPromise = null, roomMusicPlayer = null;
   let roomMusicQueue = [], roomMusicSongIds = [], roomMusicTitles = [], roomMusicSources = [], roomMusicSmuleUrls = [], roomMusicStartSeconds = [], roomMusicEndSeconds = [], roomMusicIndex = 0;
+  let roomMusicVinyl = 'wrapped';
   let roomMusicRequest = 0, roomMusicPlaying = false, roomMusicCurrentLiked = false;
   let roomMusicSnippetTimer = null, roomMusicSnippetStopPending = false;
 
@@ -4338,6 +4339,15 @@
       return Array.isArray(library.likes) && library.likes.some(song => song && String(song.id || '').trim() === videoId);
     } catch (_) { return false; }
   }
+  const ROOM_VINYL_LABELS = {
+    wrapped: { tag:'YEARLY', color:'#ffc9e3' },
+    albums: { tag:'LPS', color:'#ffd8b5' },
+    jp: { tag:'TOP 100', color:'#fff0a8' },
+    archive: { tag:'ARCHIVE', color:'#c3f7d4' },
+    likes: { tag:'♥', color:'#c4e6ff' },
+    recents: { tag:'LOG', color:'#e2d1ff' },
+    smule: { tag:'ARCHIVE', color:'#fffdf9' }
+  };
   function updateRoomVinylSpin() {
     const anchorEl = getRoomMusicAnchorElement();
     const hasTrack = roomMusicQueue.length > 0 && roomMusicIndex >= 0 && roomMusicIndex < roomMusicQueue.length;
@@ -4348,6 +4358,10 @@
       const hasCurrentTrack = hasTrack && (isTestVinyl || isActiveRecord);
       const shouldSpin = hasCurrentTrack && roomMusicPlaying;
       const label = disc.querySelector('.room-vinyl-label');
+      if (label && hasCurrentTrack) {
+        const design = ROOM_VINYL_LABELS[roomMusicVinyl] || ROOM_VINYL_LABELS.wrapped;
+        label.innerHTML = `<circle cx="184" cy="232" r="42.4" fill="${design.color}" stroke="#42210B" stroke-width="4"/><text x="184" y="218" text-anchor="middle" font-family="Press Start 2P, monospace" font-size="11" fill="#253445">${design.tag}</text><circle cx="184" cy="232" r="8" fill="#FFF8EF" stroke="#42210B" stroke-width="3"/>`;
+      }
 
       // The test platter follows playback directly; the real platter follows its active player.
       disc.classList.toggle('is-spinning', !!shouldSpin);
@@ -4367,7 +4381,7 @@
   function setRoomMusicStatus(status) {
     roomMusicStatus = status;
     updateRoomVinylSpin();
-    postToMusicPlayer({ djRoom:'musicRoomState', status, playing:roomMusicPlaying, hasQueue:roomMusicQueue.length > 0, index:roomMusicIndex, queue:roomMusicQueue, songIds:roomMusicSongIds, titles:roomMusicTitles, uploaders:roomMusicUploaders, sources:roomMusicSources, smuleUrls:roomMusicSmuleUrls });
+    postToMusicPlayer({ djRoom:'musicRoomState', status, playing:roomMusicPlaying, hasQueue:roomMusicQueue.length > 0, index:roomMusicIndex, queue:roomMusicQueue, songIds:roomMusicSongIds, titles:roomMusicTitles, uploaders:roomMusicUploaders, sources:roomMusicSources, smuleUrls:roomMusicSmuleUrls, vinyl:roomMusicVinyl });
     updateRoomMusicControls();
     updateRoomMusicQueueDrawer();
   }
@@ -5052,6 +5066,7 @@
     roomMusicTitles = [];
     roomMusicUploaders = [];
     roomMusicSources = [];
+    roomMusicVinyl = 'wrapped';
     roomMusicSmuleUrls = [];
     roomMusicStartSeconds = [];
     roomMusicEndSeconds = [];
@@ -5064,6 +5079,7 @@
     roomMusicTitles = Array.isArray(data.titles) ? data.titles.map(title => String(title || 'UNKNOWN SONG')) : [];
     roomMusicUploaders = Array.isArray(data.uploaders) ? data.uploaders.map(name => String(name || '')) : [];
     roomMusicSources = Array.isArray(data.sources) ? data.sources.map(source => String(source || '')) : [];
+    roomMusicVinyl = Object.prototype.hasOwnProperty.call(ROOM_VINYL_LABELS, data.vinyl) ? data.vinyl : 'wrapped';
     roomMusicSmuleUrls = Array.isArray(data.smuleUrls) ? data.smuleUrls.map(url => String(url || '')) : [];
     roomMusicStartSeconds = Array.isArray(data.startSeconds) ? data.startSeconds : [];
     roomMusicEndSeconds = Array.isArray(data.endSeconds) ? data.endSeconds : [];
