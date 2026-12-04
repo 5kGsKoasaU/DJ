@@ -1405,17 +1405,17 @@
     @keyframes room-vinyl-spin {
       to { transform: rotate(360deg); }
     }
+    /* Rotate the complete platter artwork around the record's exact SVG center.
+       Keep this animation active even when the OS requests reduced motion: the
+       vinyl's playback state is an explicit user-facing feature. */
     .room-vinyl-disc {
-      transform-box: fill-box;
-      transform-origin: center;
+      transform-box: view-box;
+      transform-origin: 184px 232px;
       animation: room-vinyl-spin 2.4s linear infinite;
       animation-play-state: paused;
     }
     .room-vinyl-disc.is-spinning {
       animation-play-state: running;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .room-vinyl-disc { animation: none !important; }
     }
     /* App-window styling is shared below for UFO Catcher, Dress Up, and Music Player. */
     @media (prefers-reduced-motion: reduce) {
