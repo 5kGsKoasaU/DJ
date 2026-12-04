@@ -291,3 +291,14 @@ The existing HUD button remains as an alternate toggle. This change adds the nat
 The first desk interaction change relied entirely on `getWorldCandidates()` and transformed world-coordinate hit testing. That path was not reliably activating the desk control in the live room, even though the desk's DOM element was receiving pointer input.
 
 The click handler now checks whether the actual event target is inside `.prop[data-id="desk"]` and routes that click directly to the existing desk action. This avoids a second coordinate calculation for this one dedicated control. The normal world-candidate and overlap chooser logic remains unchanged for all other props. No existing functional code was removed.
+
+
+## 13. Route desk clicks through the global capture handler
+
+**Original location:** `references/ROOM.html`, the global document-level click sound handler and the world-level click router.
+
+The previous direct-desk check was placed on the `#world` click handler. Although the generic click sound was heard, that sound is emitted by a separate document-level capture listener; it did not prove that the world handler was receiving and processing the desk click. The desk action is now handled in that same document-level capture listener, before the event can be intercepted by the room's world routing. The redundant desk special-case was removed from the world handler.
+
+Focus Mode also explicitly restores pointer events to the desk while it disables the other props. This keeps the desk available as the exit control after Focus Mode has been activated.
+
+No existing feature behavior was intentionally removed. The ordinary world hit-testing and overlap chooser remain responsible for every other prop.
