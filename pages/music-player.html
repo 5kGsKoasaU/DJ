@@ -1268,6 +1268,7 @@ button {
   // --- Shared state and DOM references ---
   var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
   var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
+  var activeVinyl='wrapped';
   var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1';
   try{
     var savedArtistImages=JSON.parse(localStorage.getItem(WRAPPED_ARTIST_IMAGE_KEY)||'{}');
@@ -2095,9 +2096,10 @@ button {
   function play(ids,titles,uploaders,allowUploaderBrowse,startIndex,startSeconds,endSeconds,songIds,sources,smuleUrls){var items=(Array.isArray(ids)?ids:[]).map(function(id,i){return {id:vid(id),title:(titles||[])[i]||'UNKNOWN SONG',uploader:(uploaders||[])[i]||''};}).filter(function(x){return x.id;});
     if(!items.length){status('No playable songs in this selection.');return;}
     status('');
-    post('musicPlay',{queue:items.map(function(x){return x.id;}),songIds:Array.isArray(songIds)?songIds:items.map(function(x){return x.id;}),titles:items.map(function(x){return x.title;}),uploaders:items.map(function(x){return x.uploader;}),sources:Array.isArray(sources)?sources:[],smuleUrls:Array.isArray(smuleUrls)?smuleUrls:[],startSeconds:Array.isArray(startSeconds)?startSeconds:[],endSeconds:Array.isArray(endSeconds)?endSeconds:[],startIndex:Math.max(0,Math.min(items.length-1,Math.floor(Number(startIndex)||0))),allowUploaderBrowse:allowUploaderBrowse===true,mode:'sequential'});
+    post('musicPlay',{vinyl:activeVinyl,queue:items.map(function(x){return x.id;}),songIds:Array.isArray(songIds)?songIds:items.map(function(x){return x.id;}),titles:items.map(function(x){return x.title;}),uploaders:items.map(function(x){return x.uploader;}),sources:Array.isArray(sources)?sources:[],smuleUrls:Array.isArray(smuleUrls)?smuleUrls:[],startSeconds:Array.isArray(startSeconds)?startSeconds:[],endSeconds:Array.isArray(endSeconds)?endSeconds:[],startIndex:Math.max(0,Math.min(items.length-1,Math.floor(Number(startIndex)||0))),allowUploaderBrowse:allowUploaderBrowse===true,mode:'sequential'});
   }
   function playWrapped(){
+    activeVinyl='wrapped';
     var songs=S.archive[S.year]&&S.archive[S.year].songs||[];
     playItems(songs.map(function(song){
       return {
@@ -2108,16 +2110,18 @@ button {
     }));
   }
   function playJp(){
+    activeVinyl='jp';
     playItems(S.jp.map(function(song){
       return {id:song.videoId,title:song.title,uploader:song.artist||''};
     }),0,true);
   }
   function playArchive(i){
+    activeVinyl='archive';
     var all=currentArchiveSongs();
     var offset=S.query||S.archiveMode==='channel'?S.page*PAGE:0;
     playItems(all,offset+i,true);
   }
-  function playSongRow(row){if(!row||!row.dataset)return;var ctx=row.dataset.rowContext,index=Number(row.dataset.rowIndex),id=row.dataset.rowId,title=row.dataset.rowTitle||'UNKNOWN SONG',uploader=row.dataset.rowUploader||'';
+  function playSongRow(row){if(!row||!row.dataset)return;var ctx=row.dataset.rowContext;activeVinyl=({archive:'archive',likes:'likes',recent:'recents',smule:'smule',jp:'jp',wrapped:'wrapped',album:'albums'})[ctx]||activeVinyl;var index=Number(row.dataset.rowIndex),id=row.dataset.rowId,title=row.dataset.rowTitle||'UNKNOWN SONG',uploader=row.dataset.rowUploader||'';
     if(!id)return;
     if(ctx==='archive'){playArchive(index);return;}
     if(ctx==='likes'){playItems(S.likes,index);return;}
@@ -2197,6 +2201,7 @@ button {
           render();
           break;
         case 'view':
+          activeVinyl=button.dataset.v;
           S.view=button.dataset.v;
           render();
           if(S.view==='wrapped')loadWrapped();
@@ -2210,6 +2215,7 @@ button {
           renderAlbums();
           break;
         case 'play-album': {
+          activeVinyl='albums';
           var selected=S.albums[S.selectedAlbum];
           if(selected)playItems(selected.songs);
           break;
@@ -2229,9 +2235,11 @@ button {
           render();
           break;
         case 'playwrapped':
+          activeVinyl='wrapped';
           playWrapped();
           break;
         case 'play-likes':
+          activeVinyl='likes';
           playItems(S.likes);
           break;
         case 'toggle-likes-export': {
@@ -2268,9 +2276,11 @@ button {
           break;
         }
         case 'play-recents':
+          activeVinyl='recents';
           playItems(S.recents);
           break;
         case 'play-smule':
+          activeVinyl='smule';
           playItems(S.smule);
           break;
         case 'clear-recents':
@@ -2279,9 +2289,11 @@ button {
           renderRecents();
           break;
         case 'playjp':
+          activeVinyl='jp';
           playJp();
           break;
         case 'random':
+          activeVinyl='jp';
           randomize();
           break;
         case 'archive-unavailable':
@@ -2375,6 +2387,7 @@ button {
 
     var smuleCard=target.closest('[data-smule-video]');
     if(smuleCard&&S.view==='smule'){
+      activeVinyl='smule';
       var smuleSong=S.smule[Number(smuleCard.dataset.smuleVideo)];
       if(smuleSong)playItems(S.smule,Number(smuleCard.dataset.smuleVideo));
       return;
@@ -2383,6 +2396,7 @@ button {
     var albumCard=target.closest('[data-album]');
     if(albumCard&&S.view==='albums'){
       S.selectedAlbum=Number(albumCard.dataset.album);
+      activeVinyl='albums';
       renderAlbums();
       return;
     }
