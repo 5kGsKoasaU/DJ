@@ -8220,13 +8220,10 @@
       baseActivateWorldTarget(target);
     };
 
-    // ------------------------------------------------------------------
-    // SHARED FEATURE-DRAWER REGISTRATION
-    // ------------------------------------------------------------------
-    // -----------------------------------------------------------------------
-    // SHARED FEATURE-DRAWER HUB_NODE_INDEX — registration and mutual-exclusion lifecycle.
-    // The individual feature builders and handlers remain with their own data.
-    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------------
+    // SHARED FEATURE-DRAWER REGISTRY
+    // Individual feature builders and handlers remain beside their own data.
+    // -----------------------------------------------------------------------------
     // 10.8 Shared root for additional feature drawers.
     const extraPanelsRoot = roomUiLayer;
     const makeExtraDrawer = (id, label) => {
@@ -8258,9 +8255,10 @@
     const posterDrawer = makeExtraDrawer('posterDrawer', 'Customize wall posters');
     const featureDrawers = [timerDrawer, standeeDrawer, posterDrawer];
     portalRoomDrawers();
-    // Direct OPM Radio stream. These declarations used to sit beside the
-    // yearly music archive; keep them in the room's shared media setup now
-    // that the archive UI lives in pages/music-player.html.
+    // The room owns OPM radio playback; the music archive UI lives in pages/music-player.html.
+    // -----------------------------------------------------------------------------
+    // 10.9 RADIO, LIVESTREAM TELEVISION, AND SHARED AUDIO CONTROLS
+    // -----------------------------------------------------------------------------
     const RADIO_STREAM_URL = 'https://listen.streamaudio.co/proxy/kaibiganradio/opm';
     const radioAudio = new Audio();
     radioAudio.preload = 'none';
@@ -9558,7 +9556,10 @@
     // Keep the station controls directly on the boombox; no separate drawer is opened.
     const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-    // POMODORO — the existing focus and break cycle now lives on the clock prop.
+    // -----------------------------------------------------------------------------
+    // 10.10 POMODORO CLOCK AND FOCUS CYCLE
+    // -----------------------------------------------------------------------------
+    // The existing focus and break cycle lives on the clock prop.
     function buildPomodoroPropDrawer() {
       timerDrawer.innerHTML = `
         ${roomMenuHeader("⏱ POMODORO / FOCUS", "class=\"pxb\" data-feature-act=\"close\"", "")}
@@ -9639,6 +9640,9 @@
       retroSfx.play('confirm');
     });
 
+    // -----------------------------------------------------------------------------
+    // 10.11 ALARM, HOURLY CHIME, COFFEE, AND MEAL CHECK-INS
+    // -----------------------------------------------------------------------------
     // Hourly wall-clock chime with animated sound waves around the clock face.
     const CLOCK_CHIME_KEY = STORE_KEY + '.hourlyChime';
     let clockChimeOn = true; try { const raw = localStorage.getItem(CLOCK_CHIME_KEY); if (raw !== null) clockChimeOn = raw === 'true'; } catch (_) { }
@@ -10569,7 +10573,9 @@
 })();
 </script>
 
-<style id="room-balanced-fonts-and-live-art-editing">
+<style id="room-feature-overrides">
+  /* Typography, dialogue, and live artwork editing — consolidated from #room-balanced-fonts-and-live-art-editing. */
+
   /* Keep Press Start 2P as the room's primary font; bring very small UI text closer to the main UI size. */
   #dtext { font-size: calc(var(--fs, 20px) * 1.3) !important; line-height: 1.5 !important; }
   #speaker { font-size: calc(var(--fs, 20px) * 1.06) !important; }
@@ -10670,9 +10676,9 @@
   #world.editing .oshi-standee-avatar { opacity: 1; }
   #world.editing .prop[data-id="artFrame"],
   #world.editing .prop[data-id="oshiStandees"] { cursor: move; }
-</style>
 
-<style id="room-requested-fixes-v2">
+  /* Dialogue layout, build drawer, TV, gallery, and frame refinements — consolidated from #room-requested-fixes-v2. */
+
   .side-drawer input, .side-drawer select, .side-drawer textarea,
   .feature-drawer input, .feature-drawer select, .feature-drawer textarea,
   #buildDrawer input, #buildDrawer select, #buildDrawer textarea { font-family:inherit !important; font-size:19.5px !important; line-height:1.5 !important; }
@@ -10777,9 +10783,9 @@
   #world.editing .prop[data-id="artFrame"] .prop-resize-handle,
   #world.editing .prop[data-id="oshiStandees"] .prop-resize-handle { display:block; }
   @media(max-width:700px) { #buildDrawer.side-drawer,#buildDrawer.side-drawer.open { left:5px !important;right:5px !important;width:calc(100vw - 10px) !important; } }
-</style>
 
-<style id="digital-clock-readout-fix">
+  /* Digital clock readout — consolidated from #digital-clock-readout-fix. */
+
   /* Give the live time a clear, borderless display; the clock casing now has room for all digits. */
   .prop[data-id="digitalClock"] .live-clock-readout {
     width: max-content !important;
@@ -10795,9 +10801,9 @@
     line-height: 1.35 !important;
     white-space: nowrap !important;
   }
-</style>
 
-<style id="room-performance-pixel-mode">
+  /* Pixel rendering and lightweight touch-device effects — consolidated from #room-performance-pixel-mode. */
+
   /* Outrank Blogger's post-body image rules and cover dynamically added art too. */
   img, svg, canvas, video {
     image-rendering: pixelated !important;
@@ -10814,22 +10820,9 @@
     #world *, #stage * { scroll-behavior: auto !important; }
     .led, .arm, .marquee span { animation: none !important; }
   }
-</style>
 
+  /* Character controls, HUD, and camera shortcut sizing — consolidated from #requested-menu-size-overrides. */
 
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none">
-  <defs>
-    <filter id="oshi-standee-hard-outline" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="expanded-alpha"/>
-      <feFlood flood-color="#fff" result="outline-color"/>
-      <feComposite in="outline-color" in2="expanded-alpha" operator="in" result="white-outline"/>
-      <feMerge><feMergeNode in="white-outline"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-</svg>
-
-
-<style id="requested-menu-size-overrides">
   /* Bottom-left NPC call / target / follow controls: 3x the original dimensions. */
   #bottomDrawerBar .character-quick-list { gap:27px !important; }
   #bottomDrawerBar .character-quick-avatar {
@@ -10874,16 +10867,16 @@
     box-shadow:2px 2px 0 var(--ink) !important; line-height:1 !important;
   }
   .room-nav-switcher button svg { display:block; width:32px !important; height:32px !important; }
-</style>
 
-<style id="room-unicode-fallback-fonts">
+  /* Unicode fallback fonts — consolidated from #room-unicode-fallback-fonts. */
+
   /* Press Start 2P stays primary. These loaded fonts fill only glyphs it does not contain. */
   html, body, html body *, button, input, select, textarea, svg text {
     font-family:'Press Start 2P','Noto Sans Symbols 2','Noto Sans JP','Segoe UI Symbol','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Noto Sans',system-ui,sans-serif !important;
   }
-</style>
 
-<style id="room-symbol-glyph-override">
+  /* Native symbol glyphs — consolidated from #room-symbol-glyph-override. */
+
   /* Symbol-only spans must use a real dingbat font, never the pixel or emoji font. */
   html body .room-native-glyph {
     font-family:'Noto Sans Symbols 2','Segoe UI Symbol','Noto Sans JP',sans-serif !important;
@@ -10893,12 +10886,9 @@
     font-style:normal !important;
     letter-spacing:normal !important;
   }
-</style>
 
+  /* Follow-stop control — consolidated from #follow-stop-control. */
 
-
-
-<style id="follow-stop-control">
   /* Dedicated stop-follow control sits just left of the top-right camera shortcuts. */
   #roomUiLayer .follow-stop-button {
     position:absolute !important;
@@ -10922,5 +10912,35 @@
     max-height:none !important;
   }
 </style>
+
+
+
+
+
+
+
+
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none">
+  <defs>
+    <filter id="oshi-standee-hard-outline" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="expanded-alpha"/>
+      <feFlood flood-color="#fff" result="outline-color"/>
+      <feComposite in="outline-color" in2="expanded-alpha" operator="in" result="white-outline"/>
+      <feMerge><feMergeNode in="white-outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
