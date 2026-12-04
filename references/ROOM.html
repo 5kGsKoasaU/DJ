@@ -7838,6 +7838,14 @@
         return;
       }
       if (ufoOpen || e.target.closest('#interactionChooser')) return;
+      // Dedicated desk control; retain the regular world hit-testing for other props.
+      const clickedDesk = e.target.closest('.prop[data-id="desk"]');
+      if (clickedDesk) {
+        e.preventDefault(); e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        activateWorldTarget({ id: 'desk', type: 'prop', label: 'DESK + CHAIR' });
+        return;
+      }
       const worldPosition = worldPoint(e.clientX, e.clientY);
       if (focusModeActive) {
         // In Focus Mode, only the desk/chair toggle and personal notebook remain interactive.
@@ -7880,15 +7888,6 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInteractionChooser(); });
     document.addEventListener('click', (e) => {
       if (ufoOpen) return;
-      // Route the desk at document capture, alongside the global prop click handler.
-      const clickedDesk = e.target.closest('.prop[data-id="desk"]');
-      if (clickedDesk && !buildOpen && !sleepState.active) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        activateWorldTarget({ id: 'desk', type: 'prop', label: 'DESK + CHAIR' });
-        return;
-      }
       const target = e.target.closest('button, .prop.interactive, .tama-pet, .npc, .claw');
       if (target && !target.closest('#interactionChooser')) retroSfx.play('blip');
     }, true);
@@ -9982,7 +9981,6 @@
     @keyframes focusBotBob { to { transform:translateY(-3px); } }
     @keyframes focusBotWork { to { transform:rotate(8deg) translateY(-2px); } }
     #world[data-focus-mode="true"] .prop { pointer-events:none !important; cursor:default !important; }
-    #world[data-focus-mode="true"] .prop[data-id="desk"],
     #world[data-focus-mode="true"] .prop[data-id="notebook"] { pointer-events:auto !important; cursor:pointer !important; }
     #world[data-focus-mode="true"] .npc,
     #world[data-focus-mode="true"] .claw,
