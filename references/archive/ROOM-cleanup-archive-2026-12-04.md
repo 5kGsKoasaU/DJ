@@ -172,3 +172,45 @@ The lamp's on/off appearance is controlled entirely by the `lamp-unlit` CSS clas
         retroSfx.play('switch'); say(state.lampLit ? 'A warm little glow fills the room.' : 'The lamp clicks off.', 2100); return;
       }
 ```
+## 7. Build-history redraw and stale drawer selector
+
+### Avoid rebuilding unchanged record players during build-history restores
+
+**Original location:** `references/ROOM.html`, `applyBuildSnapshot()`, `renderAllProps()`, and `renderAllPropInstances()`.
+
+The previous snapshot restore path called `renderAllProps()` and then immediately called `renderAllPropInstances()` and `placeClaw()` again. However, `renderAllProps()` already performs both operations. The extra calls redrew every duplicated prop a second time.
+
+More importantly, both full-render functions rebuilt record-player markup even when the snapshot changed an unrelated item. The renderer temporarily detaches and reattaches the live music interface; doing this to an embedded YouTube iframe can interrupt playback.
+
+The restore path now:
+- skips the base record player when its saved state is unchanged;
+- skips duplicated record players whose state is unchanged and whose existing DOM element is still mounted;
+- still redraws changed record players and all other props normally;
+- updates the vinyl presentation and floating video window after the restore;
+- relies on `renderAllProps()` for the instance render and claw placement instead of repeating those operations.
+
+The redundant calls removed from the old one-line implementation were:
+
+```js
+renderAllProps();
+renderAllPropInstances();
+placeClaw();
+```
+
+The replacement uses optional skip sets in the render helpers, so changed record-player state is still applied when required.
+
+### Remove the stale Build drawer selector
+
+The late shared drawer typography selector still listed `#deskDrawer`, but no element or runtime-created drawer with that ID exists in `ROOM.html`. The selector was removed; the other listed drawer selectors remain unchanged.
+
+```css
+#bookDrawer, #sleepDrawer, #deskDrawer, #timerDrawer,
+```
+
+becomes:
+
+```css
+#bookDrawer, #sleepDrawer, #timerDrawer,
+```
+
+**Audit note:** The event-listener pass found the radio audio listeners are registered once at feature initialization, not each time the radio is started. Persistent room-level handlers and listeners attached to short-lived DOM nodes have different lifetimes; no broad listener-removal sweep was made because that would risk breaking the room's long-lived interactions.
