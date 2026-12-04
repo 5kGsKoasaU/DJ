@@ -7838,6 +7838,15 @@
         return;
       }
       if (ufoOpen || e.target.closest('#interactionChooser')) return;
+      // The desk is a dedicated Focus Mode control. Use its actual prop element
+      // instead of relying on transformed world-coordinate hit testing.
+      const clickedDesk = e.target.closest('.prop[data-id="desk"]');
+      if (clickedDesk) {
+        e.preventDefault(); e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        activateWorldTarget({ id: 'desk', type: 'prop', label: 'DESK + CHAIR' });
+        return;
+      }
       const worldPosition = worldPoint(e.clientX, e.clientY);
       if (focusModeActive) {
         // In Focus Mode, only the desk/chair toggle and personal notebook remain interactive.
