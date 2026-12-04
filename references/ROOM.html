@@ -7684,8 +7684,16 @@
       if (id === 'closet') { retroSfx.play('dress'); openDressUp(); return; }
       if (id === 'lamp') {
         state.lampLit = !state.lampLit;
-        renderProp(PROP_BY_ID.lamp); renderAllPropInstances(); placeGlows(); save();
-        retroSfx.play('switch'); say(state.lampLit ? 'A warm little glow fills the room.' : 'The lamp clicks off.', 2100); return;
+        // Lamp lighting is a class-only visual change. Do not rebuild every prop:
+        // duplicate record players may contain the live YouTube player iframe.
+        document.querySelectorAll('.prop[data-id="lamp"]').forEach(el => {
+          el.classList.toggle('lamp-unlit', !state.lampLit);
+        });
+        placeGlows();
+        save();
+        retroSfx.play('switch');
+        say(state.lampLit ? 'A warm little glow fills the room.' : 'The lamp clicks off.', 2100);
+        return;
       }
       if (id === 'bed') { if (sleepState.active) showWakePrompt(); else setSleepMode(true); return; }
       if (id === 'shelf') { setBookMode(true); return; }
