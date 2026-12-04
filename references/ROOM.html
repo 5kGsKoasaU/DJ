@@ -4368,11 +4368,13 @@
   };
   function updateRoomVinylSpin() {
     const anchorEl = getRoomMusicAnchorElement();
+    // When playback has no explicit instance anchor, the original room player is the target.
+    const activeRecordEl = anchorEl || propEls.recordPlayer || null;
     const hasTrack = roomMusicQueue.length > 0 && roomMusicIndex >= 0 && roomMusicIndex < roomMusicQueue.length;
     document.querySelectorAll('.prop .room-vinyl-disc').forEach(disc => {
       const prop = disc.closest('.prop');
       const isTestVinyl = prop?.dataset.id === 'recordPlayerTestPlatter';
-      const isActiveRecord = !!(anchorEl && prop === anchorEl && prop.dataset.id === 'recordPlayer');
+      const isActiveRecord = !!(activeRecordEl && prop === activeRecordEl && prop.dataset.id === 'recordPlayer');
       const hasCurrentTrack = hasTrack && (isTestVinyl || isActiveRecord);
       const shouldSpin = hasCurrentTrack && roomMusicPlaying;
       const label = disc.querySelector('.room-vinyl-label');
@@ -4413,7 +4415,7 @@
     document.querySelectorAll('.prop .room-tonearm').forEach(tonearm => {
       const prop = tonearm.closest('.prop');
       const isTestTonearm = prop?.dataset.id === 'recordPlayerTestTonearm';
-      const isActiveRecord = !!(anchorEl && prop === anchorEl && prop.dataset.id === 'recordPlayer');
+      const isActiveRecord = !!(activeRecordEl && prop === activeRecordEl && prop.dataset.id === 'recordPlayer');
       const needleOnRecord = hasTrack && (isTestTonearm || isActiveRecord);
       tonearm.setAttribute('transform', needleOnRecord ? 'rotate(32 376 152)' : '');
     });
