@@ -43,17 +43,6 @@ button {
   gap:clamp(8px,1.5vw,16px);
   background:radial-gradient(circle at 15% 10%,#fff8df 0 12%,transparent 38%),linear-gradient(135deg,#fbe9f0,#e9f4ff)
 }
-.topbar {
-  flex:0 0 auto;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:clamp(9px,1.5vw,16px);
-  border:3px solid var(--ink);
-  background:linear-gradient(90deg,#ffd6e7,#fff4c8,#cceeff);
-  box-shadow:4px 4px 0 var(--ink)
-}
 .brand {
   min-width:0
 }
@@ -66,15 +55,6 @@ button {
   margin:7px 0 0;
   font-size:clamp(12px,2vw,21px);
   line-height:1.5
-}
-#closeBtn {
-  flex:0 0 auto;
-  border:2px solid var(--ink);
-  background:#fff7ed;
-  box-shadow:2px 2px 0 var(--ink);
-  font-size:clamp(17px,2.2vw,25px);
-  width:clamp(34px,4vw,44px);
-  height:clamp(34px,4vw,44px)
 }
 .workspace {
   flex:1 1 auto;
@@ -411,9 +391,6 @@ button {
     padding:6px;
     gap:6px
   }
-  .topbar {
-    padding:6px
-  }
   .workspace {
     grid-template-columns:minmax(0,1fr) minmax(260px,42%)
   }
@@ -443,7 +420,6 @@ button {
 </head>
 <body>
 <div id="app">
-  <header class="topbar"><div class="brand"><div class="eyebrow">DANJOSHI'S ROOM · CHARACTER STUDIO</div><h1>✿ CREATE A LOOK</h1></div><button id="closeBtn" type="button" aria-label="Return to room">×</button></header>
   <main class="workspace">
     <section class="preview-panel" aria-label="Character preview">
       <div class="preview-label">LIVE PREVIEW</div>
@@ -494,7 +470,6 @@ button {
   }
   $('categories').addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;category=button.dataset.category;render();});
   $('lookGrid').addEventListener('click',event=>{const button=event.target.closest('[data-outfit]');if(button)setOutfit(button.dataset.outfit);});
-  $('closeBtn').addEventListener('click',()=>{if(window.parent!==window)window.parent.postMessage({djRoom:'closeDressUp'},'*');});
   window.addEventListener('message',event=>{
     if(event.source!==window.parent||!event.data)return;
     if(event.data.djRoom==='dressUpState'&&typeof event.data.outfit==='string')setOutfit(event.data.outfit,false);
