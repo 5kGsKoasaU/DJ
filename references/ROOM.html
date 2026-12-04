@@ -4249,7 +4249,7 @@
   let roomMusicYoutubeApiPromise = null, roomMusicPlayer = null;
   let roomMusicQueue = [], roomMusicSongIds = [], roomMusicTitles = [], roomMusicSources = [], roomMusicSmuleUrls = [], roomMusicStartSeconds = [], roomMusicEndSeconds = [], roomMusicIndex = 0;
   let roomMusicVinyl = 'wrapped';
-  let roomMusicRequest = 0, roomMusicPlaying = false, roomMusicCurrentLiked = false;
+  let roomMusicRequest = 0, roomMusicPlaying = false, roomMusicPlayerReady = false, roomMusicCurrentLiked = false;
   let roomMusicSnippetTimer = null, roomMusicSnippetStopPending = false;
 
   let roomMusicCatalogVideoIds = null;
@@ -4987,6 +4987,7 @@
       roomMusicPlayer = null;
     }
     roomMusicPlaying = false;
+    roomMusicPlayerReady = false;
   }
   function stopRoomMusicPlayback() {
     roomMusicInterrupted = false;
@@ -5041,7 +5042,8 @@
   }
   let roomMusicInterrupted = false;
   registerBackgroundMediaStopper('record', () => {
-    roomMusicInterrupted = roomMusicPlaying;
+    // A claimed record session may still be loading even before playback begins.
+    roomMusicInterrupted = roomMusicQueue.length > 0;
     try { roomMusicPlayer?.pauseVideo(); } catch (_) { }
     roomMusicPlaying = false;
     updateRoomVinylSpin();
@@ -5049,7 +5051,9 @@
   });
   registerBackgroundMediaDiscarder('record', () => { roomMusicInterrupted = false; });
   registerBackgroundMediaResumer('record', () => {
-    if (!roomMusicInterrupted || !roomMusicPlayer || !roomMusicQueue.length) return;
+    if (!roomMusicInterrupted || !roomMusicQueue.length) return;
+    // If the YouTube player is still initializing, onReady will resume it safely.
+    if (!roomMusicPlayer || !roomMusicPlayerReady) return;
     roomMusicInterrupted = false;
     claimBackgroundMedia('record');
     try { roomMusicPlayer.playVideo(); }
@@ -5113,7 +5117,7 @@
       if (request !== roomMusicRequest) return;
       roomMusicPlayer = new YT.Player('roomMusicPlayerHost', {
         width:'100%', height:'100%',
-        playerVars:{ autoplay:1, controls:0, fs:0, disablekb:1, modestbranding:1, rel:0, playsinline:1, enablejsapi:1, origin:location.origin },
+        playerVars:{ autoplay:0, controls:0, fs:0, disablekb:1, modestbranding:1, rel:0, playsinline:1, enablejsapi:1, origin:location.origin },
         events:{
           onReady:event => {
             if (request !== roomMusicRequest) { try { event.target.destroy(); } catch (_) { } return; }
@@ -5123,8 +5127,19 @@
               frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
               frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
             }
+            roomMusicPlayerReady = true;
             applyRoomMusicVolume();
-            loadRoomMusicQueueItem(event.target);
+            if (backgroundMediaSlots.has('record') || (roomMusicInterrupted && !roomAudioBlocked && !ufoOpen)) {
+              roomMusicInterrupted = false;
+              claimBackgroundMedia('record');
+              loadRoomMusicQueueItem(event.target);
+            } else {
+              const videoId = roomMusicQueue[roomMusicIndex];
+              const startSeconds = Number(roomMusicStartSeconds[roomMusicIndex]);
+              event.target.cueVideoById(Number.isFinite(startSeconds) && startSeconds >= 0 ? { videoId, startSeconds } : videoId);
+              roomMusicPlaying = false;
+              setRoomMusicStatus('PAUSED: ' + (roomMusicTitles[roomMusicIndex] || 'UNKNOWN SONG'));
+            }
             if (roomMusicSnippetTimer !== null) clearInterval(roomMusicSnippetTimer);
             roomMusicSnippetTimer = setInterval(() => {
               if (request !== roomMusicRequest || roomMusicSnippetStopPending || !roomMusicPlayer || !roomMusicPlaying) return;
@@ -5142,6 +5157,11 @@
           onStateChange:event => {
             if (request !== roomMusicRequest) return;
             if (event.data === 1) {
+              if (!backgroundMediaSlots.has('record')) {
+                try { event.target.pauseVideo(); } catch (_) { }
+                roomMusicPlaying = false;
+                return;
+              }
               if (!roomMusicTransitionPending) showRoomMusicPlayingTransition();
               else beginRoomMusicVideoFadeIn();
               roomMusicPlaying=true;
