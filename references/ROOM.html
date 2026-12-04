@@ -4292,12 +4292,18 @@
   }
   function updateRoomVinylSpin() {
     const anchorEl = getRoomMusicAnchorElement();
-    const disc = anchorEl?.querySelector('.room-vinyl-disc');
-    if (!disc) return;
     const hasTrack = roomMusicQueue.length > 0 && roomMusicIndex >= 0 && roomMusicIndex < roomMusicQueue.length;
-    disc.classList.toggle('is-spinning', roomMusicPlaying && hasTrack);
-    disc.dataset.source = hasTrack ? (roomMusicSources[roomMusicIndex] || '') : '';
-    disc.dataset.songId = hasTrack ? (roomMusicSongIds[roomMusicIndex] || roomMusicQueue[roomMusicIndex] || '') : '';
+    document.querySelectorAll('.prop[data-id="recordPlayer"] .room-vinyl-disc').forEach(disc => {
+      const isCurrent = anchorEl && disc.closest('.prop') === anchorEl;
+      disc.classList.toggle('is-spinning', !!(isCurrent && roomMusicPlaying && hasTrack));
+      if (isCurrent && hasTrack) {
+        disc.dataset.source = roomMusicSources[roomMusicIndex] || '';
+        disc.dataset.songId = roomMusicSongIds[roomMusicIndex] || roomMusicQueue[roomMusicIndex] || '';
+      } else {
+        delete disc.dataset.source;
+        delete disc.dataset.songId;
+      }
+    });
   }
   function setRoomMusicStatus(status) {
     roomMusicStatus = status;
@@ -4950,6 +4956,7 @@
     roomMusicInterrupted = roomMusicPlaying;
     try { roomMusicPlayer?.pauseVideo(); } catch (_) { }
     roomMusicPlaying = false;
+    updateRoomVinylSpin();
     releaseBackgroundMedia('record');
   });
   registerBackgroundMediaDiscarder('record', () => { roomMusicInterrupted = false; });
@@ -7649,6 +7656,7 @@
       if (id === 'radio') { openRadioDrawer(target.instanceId ? propInstanceEls.get(target.instanceId) : propEls.radio); return; }
       if (id === 'recordPlayer') {
         roomMusicAnchor = { instanceId: target.instanceId || null };
+        updateRoomVinylSpin();
         ensureRoomMusicVideoWindow();
         positionRoomMusicVideoWindow();
         openMusicPlayer();
