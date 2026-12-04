@@ -155,3 +155,20 @@ function requestBackgroundMedia(key, label, skipPrompt = false)
 async function openTelevision(instanceId = null, skipMediaPrompt = false)
 function startRadioStream(propEl, skipMediaPrompt = false)
 ```
+
+
+## 6. Lamp toggle redraw regression
+
+**Original location:** `references/ROOM.html`, world-target handler for `id === 'lamp'`.
+
+The old handler called `renderAllPropInstances()` whenever the lamp was switched. That function redraws every duplicated prop. The record-player instance renderer preserves its live music UI by temporarily removing and reattaching its DOM nodes; doing that to the active player can disrupt its embedded YouTube iframe.
+
+The lamp's on/off appearance is controlled entirely by the `lamp-unlit` CSS class, so a full prop redraw is unnecessary. The corrected handler updates that class on every lamp element and updates the glow without touching other props.
+
+```js
+      if (id === 'lamp') {
+        state.lampLit = !state.lampLit;
+        renderProp(PROP_BY_ID.lamp); renderAllPropInstances(); placeGlows(); save();
+        retroSfx.play('switch'); say(state.lampLit ? 'A warm little glow fills the room.' : 'The lamp clicks off.', 2100); return;
+      }
+```
