@@ -230,3 +230,18 @@ setInterval(() => {
 ```
 
 It is now an on-demand timeout chain: `makeCoffee()` schedules the first arrival check, and `finishCoffeeArrival()` schedules another check only while the NPC is still walking. Once the NPC arrives—or if the pending request has already ended—the chain stops. The brewing animation, dialogue, sound, and 5.2-second drinking sequence are unchanged.
+
+## 9. Release the TV audio slot when no player starts
+
+**Original location:** `references/ROOM.html`, `renderTvStream()` and `renderTvEmptyState()`.
+
+The TV reserves the shared audio slot before it loads its livestream catalogue. That prevents another media feature from starting during the loading window. Two terminal failure paths did not release that reservation:
+
+- a configured YouTube entry could not produce a valid embed URL;
+- the Untalkative Bunny fallback playlist failed to load after no livestreams were available.
+
+In either case, the TV displayed an unavailable/error state but still occupied the shared media slot. This could leave room BGM paused even though the TV had no player running.
+
+Both failure branches now clear `tvMediaClaimed` and call `releaseBackgroundMedia('television')`. The slot is claimed again normally if the user selects another stream or retries playback.
+
+No functional code was removed in this fix; the archive records the missing cleanup paths and the correction.
