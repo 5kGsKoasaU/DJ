@@ -2429,7 +2429,45 @@
     saveTimer = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, audio: audioPrefs, layoutVersion: 2 })); } catch (_) { } }, 250);
   }
   function persistBuildState(){clearTimeout(saveTimer);try{localStorage.setItem(STORE_KEY,JSON.stringify({...state,audio:audioPrefs,layoutVersion:2}));}catch(_){}buildSessionOriginal=buildSnapshot();buildHistoryLast=buildSessionOriginal;buildUndoStack=[];buildRedoStack=[];}
-  function applyBuildSnapshot(snapshot){buildHistoryApplying=true;try{const parsed=JSON.parse(snapshot);if(parsed&&parsed.room){state=parsed.room;restoreBuildLocalData(parsed.local||{});}else{state=parsed;}applyRoom();renderAllProps();renderAllPropInstances();placeClaw();positionRoomMusicVideoWindow();}finally{buildHistoryApplying=false;}buildHistoryLast=buildSnapshot();buildBuildDrawer();updateInventoryDock();}
+  function applyBuildSnapshot(snapshot) {
+    buildHistoryApplying = true;
+    try {
+      const previousProps = state.props || {};
+      const previousInstances = new Map((state.propInstances || []).map(copy => [copy.uid, copy]));
+      const parsed = JSON.parse(snapshot);
+      if (parsed && parsed.room) {
+        state = parsed.room;
+        restoreBuildLocalData(parsed.local || {});
+      } else {
+        state = parsed;
+      }
+
+      // Keep unchanged record-player DOM mounted. Rebuilding its prop would detach
+      // the live YouTube iframe even when the snapshot only changes other furniture.
+      const skipPropIds = new Set();
+      if (JSON.stringify(previousProps.recordPlayer) === JSON.stringify(state.props?.recordPlayer)) {
+        skipPropIds.add('recordPlayer');
+      }
+      const skipInstanceUids = new Set();
+      (state.propInstances || []).forEach(copy => {
+        const previous = previousInstances.get(copy.uid);
+        if (copy.id === 'recordPlayer' && copy.on && previous &&
+            propInstanceEls.has(copy.uid) && JSON.stringify(previous) === JSON.stringify(copy)) {
+          skipInstanceUids.add(copy.uid);
+        }
+      });
+
+      applyRoom();
+      renderAllProps(skipPropIds, skipInstanceUids);
+      updateRoomVinylSpin();
+      positionRoomMusicVideoWindow();
+    } finally {
+      buildHistoryApplying = false;
+    }
+    buildHistoryLast = buildSnapshot();
+    buildBuildDrawer();
+    updateInventoryDock();
+  }
   function buildUndo(){if(!buildUndoStack.length)return;const current=buildSnapshot();buildRedoStack.push(current);const previous=buildUndoStack.pop();applyBuildSnapshot(previous);}
   function buildRedo(){if(!buildRedoStack.length)return;const current=buildSnapshot();buildUndoStack.push(current);const next=buildRedoStack.pop();applyBuildSnapshot(next);}
   function readBuildPresets(){try{const a=JSON.parse(localStorage.getItem(BUILD_PRESETS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return[];}}
@@ -2500,9 +2538,13 @@
     if (p.id === 'recordPlayer') updateRoomVinylSpin();
     if (instanceDecorReady && ['artFrame','oshiStandees'].includes(p.id) && typeof ensurePropResizeHandle === 'function') ensurePropResizeHandle(el);
   }
-  function renderAllPropInstances() {
+  function renderAllPropInstances(skipUids = null) {
     const active = new Set();
-    state.propInstances.forEach(copy => { if (copy.on) { active.add(copy.uid); renderPropInstance(copy); } });
+    state.propInstances.forEach(copy => {
+      if (!copy.on) return;
+      active.add(copy.uid);
+      if (!skipUids?.has(copy.uid)) renderPropInstance(copy);
+    });
     for (const [uid, el] of propInstanceEls.entries()) if (!active.has(uid)) { el.remove(); propInstanceEls.delete(uid); }
   }
   function addPropInstance(id, x, y) {
@@ -2620,10 +2662,13 @@
     world.style.setProperty('--wall', WALL_COLORS.find((c) => c[0] === state.wall.color)[1]);
     world.style.setProperty('--floor', FLOOR_COLORS.find((c) => c[0] === state.floor.color)[1]);
   }
-  function renderAllProps() {
-    PROPS.forEach(renderProp);
-    renderAllPropInstances();
+  function renderAllProps(skipPropIds = null, skipInstanceUids = null) {
+    PROPS.forEach(prop => {
+      if (!skipPropIds?.has(prop.id)) renderProp(prop);
+    });
+    renderAllPropInstances(skipInstanceUids);
     placeClaw();
+    placeGlows();
     updateInventoryDock();
   }
 
