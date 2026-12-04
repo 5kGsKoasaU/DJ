@@ -8850,6 +8850,8 @@
         mount.innerHTML = '<div class="tv-idle"><strong>NO LIVESTREAMS</strong><small>Could not load the Untalkative Bunny playlist.</small></div>';
         if (status) status.textContent = 'PLAYLIST UNAVAILABLE';
         if (fallback) fallback.textContent = error && error.message ? error.message : 'Check utbep.json and try again.';
+        // The fallback failed and no stream is playing; release the reserved slot.
+        if (tvMediaClaimed) { tvMediaClaimed = false; releaseBackgroundMedia('television'); }
       }
     }
 
@@ -8976,6 +8978,8 @@
         if (status) status.textContent = 'INVALID STREAM URL';
         if (title) title.textContent = entry.title;
         if (nextButton) nextButton.disabled = livestreamItems.length < 2;
+        // No player was mounted, so the TV must not keep the shared audio slot.
+        if (tvMediaClaimed) { tvMediaClaimed = false; releaseBackgroundMedia('television'); }
         return;
       }
       tvStreamIsLive = true;
