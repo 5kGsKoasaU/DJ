@@ -4373,9 +4373,8 @@
     const hasTrack = roomMusicQueue.length > 0 && roomMusicIndex >= 0 && roomMusicIndex < roomMusicQueue.length;
     document.querySelectorAll('.prop .room-vinyl-disc').forEach(disc => {
       const prop = disc.closest('.prop');
-      const isTestVinyl = prop?.dataset.id === 'recordPlayerTestPlatter';
       const isActiveRecord = !!(activeRecordEl && prop === activeRecordEl && prop.dataset.id === 'recordPlayer');
-      const hasCurrentTrack = hasTrack && (isTestVinyl || isActiveRecord);
+      const hasCurrentTrack = hasTrack && isActiveRecord;
       const shouldSpin = hasCurrentTrack && roomMusicPlaying;
       const label = disc.querySelector('.room-vinyl-label');
       const surface = disc.querySelector('.room-vinyl-surface');
@@ -4414,9 +4413,8 @@
     // or paused, and lifts it back to its parked position when playback stops.
     document.querySelectorAll('.prop .room-tonearm').forEach(tonearm => {
       const prop = tonearm.closest('.prop');
-      const isTestTonearm = prop?.dataset.id === 'recordPlayerTestTonearm';
       const isActiveRecord = !!(activeRecordEl && prop === activeRecordEl && prop.dataset.id === 'recordPlayer');
-      const needleOnRecord = hasTrack && (isTestTonearm || isActiveRecord);
+      const needleOnRecord = hasTrack && isActiveRecord;
       tonearm.setAttribute('transform', needleOnRecord ? 'rotate(32 376 152)' : '');
     });
   }
@@ -9410,18 +9408,6 @@
           // One large speaker on the left; the enlarged digital display occupies the right half.
           return svg(166, 92, '<path d="M31 19 L52 4 L112 4 L134 19" stroke="#2c3e50" stroke-width="4" fill="none"/>' + svgRect(3, 20, 160, 66, '#2c3e50') + svgRect(7, 24, 152, 58, c) + circ(30, 54, 19, '#d7c0d4', 3) + circ(30, 54, 13, '#f8e9f0', 2) + circ(30, 54, 5, '#b8a0bd', 1) + svgRect(58, 28, 101, 48, '#2c3e50') + svgRect(61, 31, 95, 42, '#a6e8d4', false) + '<path d="M67 79 H76 M84 79 H93 M101 79 H110" stroke="#2c3e50" stroke-width="3" stroke-linecap="square"/>' + circ(147, 79, 3, '#ff6b8b', 1));
         }
-      },
-      {
-        id: 'recordPlayerTestTurntable', label: 'TEST · TURNTABLE', kind: 'floor', w: 86, h: 86, y: 242, x: 390, z: 34, on: true,
-        variants: ['ORIGINAL'], draw: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 150" width="86" height="150" aria-hidden="true"><g transform="translate(0 64) scale(0.16796875)">${RECORD_PLAYER_TEST_PARTS.turntable}</g></svg>`
-      },
-      {
-        id: 'recordPlayerTestPlatter', label: 'TEST · PLATTER', kind: 'floor', w: 86, h: 86, y: 242, x: 500, z: 35, on: true,
-        variants: ['ORIGINAL'], draw: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 150" width="86" height="150" aria-hidden="true"><g transform="translate(0 64) scale(0.16796875)">${RECORD_PLAYER_TEST_PARTS.platter}</g></svg>`
-      },
-      {
-        id: 'recordPlayerTestTonearm', label: 'TEST · TONEARM', kind: 'floor', w: 86, h: 86, y: 242, x: 610, z: 36, on: true,
-        variants: ['ORIGINAL'], draw: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 150" width="86" height="150" aria-hidden="true"><g transform="translate(0 64) scale(0.16796875)">${RECORD_PLAYER_TEST_PARTS.tonearm}</g></svg>`
       },
       {
         id: 'recordPlayer', label: 'RECORD PLAYER', kind: 'floor', w: 86, h: 86, y: 242, x: 270, z: 33, on: true,
