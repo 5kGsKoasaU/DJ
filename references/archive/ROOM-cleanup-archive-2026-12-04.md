@@ -269,3 +269,17 @@ playerVars:{ autoplay:1, controls:0, fs:0, disablekb:1, modestbranding:1, rel:0,
 It is now `autoplay:0`; the room explicitly starts playback after confirming that the record player still owns the shared media slot.
 
 This is a targeted lifecycle guard rather than a general rewrite of the media controller.
+
+## 11. Attach Focus Mode to the desk and chair
+
+**Original location:** `references/ROOM.html`, Focus Mode world-click routing and final `activateWorldTarget()` wrapper.
+
+Focus Mode previously depended on the small HUD button. The desk-and-chair prop itself had no action, even though the Focus Mode robot was already positioned beside the desk.
+
+The desk-and-chair prop now toggles Focus Mode directly:
+- clicking it in normal room mode turns Focus Mode on;
+- clicking it again while Focus Mode is active turns Focus Mode off;
+- while Focus Mode is active, all other world interactions remain blocked except the desk/chair toggle and the personal notebook;
+- the notebook continues to open the notes/task-list station.
+
+The existing HUD button remains as an alternate toggle. This change adds the natural in-room interaction without removing the existing control or changing Focus Mode's audio, robot-care, lamp, or pet behaviour.
