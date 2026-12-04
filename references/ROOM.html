@@ -4294,15 +4294,24 @@
     const anchorEl = getRoomMusicAnchorElement();
     const hasTrack = roomMusicQueue.length > 0 && roomMusicIndex >= 0 && roomMusicIndex < roomMusicQueue.length;
     document.querySelectorAll('.prop[data-id="recordPlayer"] .room-vinyl-disc').forEach(disc => {
-      const isCurrent = anchorEl && disc.closest('.prop') === anchorEl;
-      disc.classList.toggle('is-spinning', !!(isCurrent && roomMusicPlaying && hasTrack));
-      if (isCurrent && hasTrack) {
-        disc.dataset.source = roomMusicSources[roomMusicIndex] || '';
-        disc.dataset.songId = roomMusicSongIds[roomMusicIndex] || roomMusicQueue[roomMusicIndex] || '';
-      } else {
-        delete disc.dataset.source;
-        delete disc.dataset.songId;
-      }
+      const isCurrent = !!(anchorEl && disc.closest('.prop') === anchorEl);
+      const hasCurrentTrack = isCurrent && hasTrack;
+      const shouldSpin = hasCurrentTrack && roomMusicPlaying;
+      const label = disc.querySelector('.room-vinyl-label');
+
+      // Keep the platter moving through track changes; only playback state toggles it.
+      disc.classList.toggle('is-spinning', !!shouldSpin);
+      [disc, label].filter(Boolean).forEach(layer => {
+        if (hasCurrentTrack) {
+          layer.dataset.source = roomMusicSources[roomMusicIndex] || '';
+          layer.dataset.songId = roomMusicSongIds[roomMusicIndex] || roomMusicQueue[roomMusicIndex] || '';
+          layer.dataset.playing = String(!!roomMusicPlaying);
+        } else {
+          delete layer.dataset.source;
+          delete layer.dataset.songId;
+          delete layer.dataset.playing;
+        }
+      });
     });
   }
   function setRoomMusicStatus(status) {
@@ -9226,8 +9235,9 @@
             <path fill="#B37D4D" d="M125.6,232c0,32,26.4,58.4,58.4,58.4s58.4-26.4,58.4-58.4S216,173.6,184,173.6S125.6,200,125.6,232z M184,144c48.8,0,88,39.2,88,88s-39.2,88-88,88s-88-39.2-88-88S135.2,144,184,144z"/>
             <path fill="#42210B" d="M184,227.2c-2.4,0-4.8,2.4-4.8,4.8c0,2.4,2.4,4.8,4.8,4.8s4.8-2.4,4.8-4.8S186.4,227.2,184,227.2z M204.8,232c0,11.2-9.6,20.8-20.8,20.8s-20.8-9.6-20.8-20.8s9.6-20.8,20.8-20.8S204.8,220.8,204.8,232z"/>
             <g fill="#FFF8EF">
-              <g class="room-vinyl-label">
-              <path d="M184,189.6c23.2,0,42.4,19.2,42.4,42.4s-19.2,42.4-42.4,42.4s-42.4-19.2-42.4-42.4S160.8,189.6,184,189.6z M184,252.8c11.2,0,20.8-9.6,20.8-20.8s-9.6-20.8-20.8-20.8s-20.8,9.6-20.8,20.8C163.2,243.2,172.8,252.8,184,252.8z"/>
+              <g class="room-vinyl-label" data-artwork-slot="center-label">
+                <!-- Future cover art belongs inside this group; it rotates with the vinyl. -->
+                <path d="M184,189.6c23.2,0,42.4,19.2,42.4,42.4s-19.2,42.4-42.4,42.4s-42.4-19.2-42.4-42.4S160.8,189.6,184,189.6z M184,252.8c11.2,0,20.8-9.6,20.8-20.8s-9.6-20.8-20.8-20.8s-20.8,9.6-20.8,20.8C163.2,243.2,172.8,252.8,184,252.8z"/>
               </g>
             </g>
             <path fill="#42210B" d="M184,274.4c23.2,0,42.4-19.2,42.4-42.4s-19.2-42.4-42.4-42.4s-42.4,19.2-42.4,42.4S160.8,274.4,184,274.4z M242.4,232c0,32-26.4,58.4-58.4,58.4S125.6,264,125.6,232s26.4-58.4,58.4-58.4S242.4,200,242.4,232z"/>
