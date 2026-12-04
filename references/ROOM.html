@@ -4381,6 +4381,16 @@
         }
       });
     });
+
+    // A real turntable leaves the needle resting on the groove while playing
+    // or paused, and lifts it back to its parked position when playback stops.
+    document.querySelectorAll('.prop .room-tonearm').forEach(tonearm => {
+      const prop = tonearm.closest('.prop');
+      const isTestTonearm = prop?.dataset.id === 'recordPlayerTestTonearm';
+      const isActiveRecord = !!(anchorEl && prop === anchorEl && prop.dataset.id === 'recordPlayer');
+      const needleOnRecord = hasTrack && (isTestTonearm || isActiveRecord);
+      tonearm.setAttribute('transform', needleOnRecord ? 'rotate(32 376 152)' : '');
+    });
   }
   function setRoomMusicStatus(status) {
     roomMusicStatus = status;
