@@ -7840,11 +7840,11 @@
       if (ufoOpen || e.target.closest('#interactionChooser')) return;
       const worldPosition = worldPoint(e.clientX, e.clientY);
       if (focusModeActive) {
-        // In Focus Mode, all world targets are inert except the notebook.
+        // In Focus Mode, only the desk/chair toggle and personal notebook remain interactive.
         e.preventDefault(); e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        const notebookTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && item.id === 'notebook');
-        if (notebookTarget) activateWorldTarget(notebookTarget);
+        const focusTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && ['desk', 'notebook'].includes(item.id));
+        if (focusTarget) activateWorldTarget(focusTarget);
         return;
       }
       // A nearby poop takes priority over overlapping pets/furniture so the
@@ -9810,7 +9810,7 @@
       originalTalkToNpc();
     };
 
-    // Focus Mode: silence gadgets, lock world interactions to the desk, and send the robot to care for pets.
+    // Focus Mode: silence gadgets, keep the desk/notebook station available, and send the robot to care for pets.
     const focusModeButton = $('#focusModeBtn');
     function setFocusMode(active) {
       active = !!active;
@@ -9874,8 +9874,9 @@
     // 10.12 Final world-action routing and presentation.
     const previousActivateForFeatures = activateWorldTarget;
     activateWorldTarget = function (target) {
-      if (focusModeActive && !(target?.type === 'prop' && target.id === 'notebook')) return;
+      if (focusModeActive && !(target?.type === 'prop' && ['desk', 'notebook'].includes(target.id))) return;
       if (target?.type === 'prop') {
+        if (target.id === 'desk') { setFocusMode(!focusModeActive); retroSfx.play('switch'); return; }
         if (target.id === 'television') { openTelevision(target.instanceId || null); return; }
         if (target.id === 'wallPoster') {
           if (buildOpen) openPosterCustomizer('wallPoster', target.instanceId || null);
