@@ -95,3 +95,28 @@ The real record player remains implemented through the production `RECORD_PLAYER
 - The production record-player SVG parts and the seven-section vinyl mapping.
 - The existing script section order, including deferred registration of extension props after the base state loader. That ordering is dependency-sensitive.
 - Responsive and feature-specific CSS overrides whose later declarations intentionally supersede earlier defaults.
+
+
+## 3. Redundant or invalid CSS fragments
+
+The following fragments were removed after checking their earlier declarations and confirming that the later copies did not change the cascade outcome. The empty selector was invalid CSS and had no effect.
+
+```css
+ { display:flex;gap:6px; }
+#buildDrawer .build-catalog-art { cursor:grab; }
+#buildDragGhost { padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible;display:none; }
+#buildDrawer .build-head-actions { display:flex; flex-wrap:wrap !important; justify-content:flex-end; }
+#buildDrawer .build-tabs { display:flex; flex-wrap:wrap !important; overflow:visible !important; }
+#dialogue .dbox, #dialogue .dlayer { overflow:visible !important; }
+#buildDrawer.side-drawer, #buildDrawer.side-drawer.open { left:8px !important; right:8px !important; width:calc(100vw - 16px) !important; max-width:none !important; }
+```
+
+The following declarations were also removed from the late override block because the same values already applied earlier and were not superseded in between:
+
+```css
+#buildDrawer .build-head-actions { display:flex; }
+#buildDrawer .build-tabs { display:flex; }
+#dialogue .dbox, #dialogue .dlayer { overflow:visible !important; }
+#buildDrawer.side-drawer, #buildDrawer.side-drawer.open { max-width:none !important; }
+#buildDragGhost { display:none; }
+```
