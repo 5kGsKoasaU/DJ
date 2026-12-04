@@ -2133,12 +2133,14 @@ button {
     playItems([{id:id,title:title,uploader:uploader}]);
   }
   function playJpFrom(index){
+    activeVinyl='jp';
     playItems(S.jp.map(function(song){
       return {id:song.videoId,title:song.title,uploader:song.artist||''};
     }),index,true);
   }
   function playWrappedFrom(index){
-    var songs=S.archive[S.year]&&S.archive[S.year].songs||[];
+    activeVinyl='wrapped';
+    var songsS.archive[S.year]&&S.archive[S.year].songs||[];
     playItems(songs.map(function(song){
       return {
         id:vid(song.url),
@@ -2424,6 +2426,7 @@ button {
     var card=e.target&&e.target.closest?e.target.closest('[data-smule-video]'):null;
     if(card&&S.view==='smule'&&!e.target.closest('button')&&(e.key==='Enter'||e.key===' ')){
       e.preventDefault();
+      activeVinyl='smule';
       playItems(S.smule,Number(card.dataset.smuleVideo));
     }
   });
