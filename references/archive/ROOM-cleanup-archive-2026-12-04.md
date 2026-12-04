@@ -283,3 +283,11 @@ The desk-and-chair prop now toggles Focus Mode directly:
 - the notebook continues to open the notes/task-list station.
 
 The existing HUD button remains as an alternate toggle. This change adds the natural in-room interaction without removing the existing control or changing Focus Mode's audio, robot-care, lamp, or pet behaviour.
+
+## 12. Route desk clicks directly to Focus Mode
+
+**Original location:** `references/ROOM.html`, the overlap-aware world click handler.
+
+The first desk interaction change relied entirely on `getWorldCandidates()` and transformed world-coordinate hit testing. That path was not reliably activating the desk control in the live room, even though the desk's DOM element was receiving pointer input.
+
+The click handler now checks whether the actual event target is inside `.prop[data-id="desk"]` and routes that click directly to the existing desk action. This avoids a second coordinate calculation for this one dedicated control. The normal world-candidate and overlap chooser logic remains unchanged for all other props. No existing functional code was removed.
