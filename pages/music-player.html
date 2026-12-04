@@ -2140,7 +2140,7 @@ button {
   }
   function playWrappedFrom(index){
     activeVinyl='wrapped';
-    var songsS.archive[S.year]&&S.archive[S.year].songs||[];
+    var songs=S.archive[S.year]&&S.archive[S.year].songs||[];
     playItems(songs.map(function(song){
       return {
         id:vid(song.url),
