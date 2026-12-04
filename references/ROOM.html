@@ -3601,7 +3601,14 @@
       cam.tcy = cam.cy = buildCenter.y;
     }
     buildDrawerEl.classList.toggle('open',open);world.classList.toggle('editing',open);
-    PROPS.forEach(p=>{if(propEls[p.id])propEls[p.id].classList.toggle('interactive',p.kind!=='rug'&&!open);});renderAllPropInstances();
+    PROPS.forEach(p=>{if(propEls[p.id])propEls[p.id].classList.toggle('interactive',p.kind!=='rug'&&!open);});
+    // Build Mode only changes hit-testing. Do not rebuild duplicated props here:
+    // record-player instances may contain a live YouTube iframe, and reparenting it can interrupt playback.
+    state.propInstances.forEach(copy=>{
+      const el=propInstanceEls.get(copy.uid);
+      const prop=PROP_BY_ID[copy.id];
+      if(el&&prop)el.classList.toggle('interactive',prop.kind!=='rug'&&!open);
+    });
     buildBtn.classList.toggle('on',open);buildBtn.setAttribute('aria-expanded',String(open));
     if(open){buildDrawerExpanded=true;placementPendingId=null;buildBuildDrawer();updateInventoryDock();}
     else{buildDrawerExpanded=false;placementPendingId=null;buildDrawerEl.classList.remove('build-collapsed');updateInventoryDock();}
