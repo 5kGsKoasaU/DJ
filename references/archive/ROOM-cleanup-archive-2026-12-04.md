@@ -214,3 +214,19 @@ becomes:
 ```
 
 **Audit note:** The event-listener pass found the radio audio listeners are registered once at feature initialization, not each time the radio is started. Persistent room-level handlers and listeners attached to short-lived DOM nodes have different lifetimes; no broad listener-removal sweep was made because that would risk breaking the room's long-lived interactions.
+## 8. Remove idle coffee-arrival polling
+
+**Original location:** `references/ROOM.html`, the coffee-machine feature in section 10.11.
+
+The original implementation started a permanent 160 ms interval during room initialization. Most of the time it only checked `coffeePending` and immediately returned, so the room kept waking up a timer even when nobody had requested coffee.
+
+The permanent polling block was removed:
+
+```js
+setInterval(() => {
+  if (!coffeePending || Math.abs(npc.x - npc.tx) > 5 || Math.abs(npc.y - npc.ty) > 5) return;
+  // Start the coffee-drinking sequence...
+}, 160);
+```
+
+It is now an on-demand timeout chain: `makeCoffee()` schedules the first arrival check, and `finishCoffeeArrival()` schedules another check only while the NPC is still walking. Once the NPC arrives—or if the pending request has already ended—the chain stops. The brewing animation, dialogue, sound, and 5.2-second drinking sequence are unchanged.
