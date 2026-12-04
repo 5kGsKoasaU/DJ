@@ -1,0 +1,97 @@
+# ROOM cleanup archive — 2026-12-04
+
+This file preserves code removed from `references/ROOM.html` during the structural cleanup. The archived snippets are intentionally not loaded by the room.
+
+## 1. Unused temporary record-player artwork
+
+**Original location:** `references/ROOM.html`, around lines 1711–1775  
+**Reason for removal:** The `RECORD_PLAYER_TEST_PARTS` constant had no references anywhere else in the file. The temporary test props had already been removed; this was leftover SVG artwork that no longer participated in rendering.
+
+```js
+const RECORD_PLAYER_TEST_PARTS = {
+      turntable: `<g class="room-turntable room-turntable-back" data-part="turntable">
+            <path fill="#875426" d="M376,128c13.6,0,24,11.2,24,24c0,9.6-5.6,18.4-14.4,21.6c0.8-0.8,1.6-0.8,2.4-1.6c2.4-3.2,4-8,4-12c0-12.8-10.4-24-24-24c-4.8,0-8.8,1.6-12,4c-0.8,0.8-0.8,1.6-1.6,2.4C357.6,133.6,366.4,128,376,128z"/>
+            <polygon fill="#42210B" points="424,240 424,224 440,224 440,240 448,240 448,256 440,256 440,272 448,272 448,288 440,288 440,304 448,304 448,320 440,320 440,336 424,336 424,320 416,320 416,304 424,304 424,288 416,288 416,272 424,272 424,256 416,256 416,240"/>
+            <circle fill="#EE5656" cx="432" cy="416" r="8"/>
+            <path fill="#42210B" d="M432,408c-4,0-8,4-8,8s4,8,8,8s8-4,8-8S436,408,432,408z M408,416c0-13.6,10.4-24,24-24s24,10.4,24,24s-10.4,24-24,24S408,429.6,408,416z"/>
+            <path fill="#996632" d="M392,160c0,4.8-1.6,8.8-4,12c-0.8,0.8-1.6,0.8-2.4,1.6s-2.4,0.8-3.2,0.8c-0.8,0-1.6,0.8-2.4,0.8s-0.8,0-1.6,0c-0.8,0-1.6,0-2.4,0c-13.6,0-24-11.2-24-24c0-0.8,0-1.6,0-2.4c0-0.8,0-0.8,0-1.6s0-1.6,0.8-2.4c0-0.8,0.8-2.4,0.8-3.2c0.8-0.8,0.8-1.6,1.6-2.4c4-2.4,8-4,12-4C381.6,136,392,147.2,392,160z"/>
+            <path fill="#42210B" d="M378.4,176c0.8,0,0.8,0,1.6,0C379.2,176,379.2,176,378.4,176z"/>
+            <circle fill="#EE5656" cx="368" cy="416" r="8"/>
+            <g fill="#42210B">
+              <path d="M368,392c13.6,0,24,10.4,24,24s-10.4,24-24,24s-24-10.4-24-24S354.4,392,368,392z M368,424c4,0,8-4,8-8s-4-8-8-8s-8,4-8,8S364,424,368,424z"/>
+              <path d="M352,149.6c0-0.8,0-0.8,0-1.6C352,148.8,352,148.8,352,149.6z"/>
+            </g>
+            <circle fill="#B37D4D" cx="332" cy="316" r="12"/>
+            
+            </g>
+
+<g class="room-turntable room-turntable-front" data-part="turntable">
+            <rect x="48" y="408" width="96" height="16" fill="#FFF8EF"/>
+            <path fill="#FFF8EF" d="M376,96H184H48v136v136h136h280V96H376z M184,360c-70.4,0-128-57.6-128-128s57.6-128,128-128s128,57.6,128,128c0,24-6.4,47.2-18.4,66.4C271.2,335.2,230.4,360,184,360z M384,191.2v84l-27.2,27.2c2.4,4,3.2,8,3.2,13.6c0,15.2-12.8,28-28,28s-28-12.8-28-28c0-4.8,1.6-9.6,3.2-13.6c4.8-8.8,14.4-14.4,24.8-14.4c4.8,0,9.6,1.6,13.6,3.2l22.4-22.4v-77.6c-18.4-4-32-20-32-39.2c0-22.4,17.6-40,40-40s40,17.6,40,40C416,171.2,402.4,187.2,384,191.2z M448,256h-8v16h8v16h-8v16h8v16h-8v16h-16v-16h-8v-16h8v-16h-8v-16h8v-16h-8v-16h8v-16h16v16h8V256z"/>
+            <g fill="#42210B">
+              <path d="M376,96H184H48v136v136h136h280V96H376z M432,384H152H40c-4.8,0-8-4-8-8V88c0-4.8,3.2-8,8-8h432c4,0,8,3.2,8,8v288c0,4-4,8-8,8H432z"/>
+              <path d="M144,424v-16H48v16H144z M40,392h112c4,0,8,4,8,8v32c0,4-4,8-8,8H40c-4.8,0-8-4-8-8v-32C32,396,35.2,392,40,392z"/>
+            </g>
+            <path fill="#996632" d="M16,64v384h136h280h64V64H16z M160,432c0,4-4,8-8,8H40c-4,0-8-4-8-8v-32c0-4,4-8,8-8h112c4,0,8,4,8,8V432z M368,440c-13.6,0-24-11.2-24-24c0-13.6,10.4-24,24-24s24,10.4,24,24C392,428.8,381.6,440,368,440z M432,440c-13.6,0-24-11.2-24-24s10.4-24,24-24s24,10.4,24,24C456,428.8,445.6,440,432,440z M480,376c0,4-4,8-8,8h-40H152H40c-4,0-8-4-8-8V88c0-4.8,3.2-8,8-8h432c4,0,8,3.2,8,8V376z"/>
+            <path fill="#42210B" d="M496,448V64H16v384h136h280H496z M512,56v400c0,4-4,8-8,8H8c-4.8,0-8-4-8-8V56c0-4.8,3.2-8,8-8h496C508,48,512,51.2,512,56z"/>
+            <path fill="#E0CBB5" d="M376,96l28.8,7.2c20.8,4.8,35.2,24,35.2,44.8v76v16h8v16h-8v16h8v16h-8v16h8v16h-8v16l0,0c0,9.6-6.4,16.8-16,18.4L344,368h120V96H376z"/>
+            </g>
+`,
+      platter: `<g class="room-platter room-vinyl-disc" data-part="platter">
+            <circle cx="184" cy="232" r="112" fill="#B37D4D"/>
+            <circle cx="184" cy="232" r="108" fill="#42210B"/>
+            <g class="room-vinyl-surface">
+              <circle cx="184" cy="232" r="104" fill="#140b11"/>
+              <g fill="none" stroke="#080407">
+                <circle cx="184" cy="232" r="100" stroke-width="3"/>
+                <circle cx="184" cy="232" r="94" stroke-width="2"/>
+                <circle cx="184" cy="232" r="88" stroke-width="3"/>
+                <circle cx="184" cy="232" r="82" stroke-width="2"/>
+                <circle cx="184" cy="232" r="76" stroke-width="3"/>
+                <circle cx="184" cy="232" r="70" stroke-width="2"/>
+                <circle cx="184" cy="232" r="64" stroke-width="3"/>
+                <circle cx="184" cy="232" r="58" stroke-width="2"/>
+                <circle cx="184" cy="232" r="52" stroke-width="3"/>
+              </g>
+              <g fill="none" stroke="#3b2730" opacity=".55">
+                <circle cx="184" cy="232" r="97" stroke-width="1"/>
+                <circle cx="184" cy="232" r="91" stroke-width="1"/>
+                <circle cx="184" cy="232" r="85" stroke-width="1"/>
+                <circle cx="184" cy="232" r="79" stroke-width="1"/>
+                <circle cx="184" cy="232" r="73" stroke-width="1"/>
+                <circle cx="184" cy="232" r="67" stroke-width="1"/>
+                <circle cx="184" cy="232" r="61" stroke-width="1"/>
+                <circle cx="184" cy="232" r="55" stroke-width="1"/>
+              </g>
+            </g>
+            <g class="room-vinyl-label" data-artwork-slot="center-label"></g>
+            <circle cx="184" cy="232" r="8" fill="#FFF8EF" stroke="#42210B" stroke-width="3"/>
+            <circle cx="184" cy="232" r="2.5" fill="#42210B"/>
+          </g>`,
+      tonearm: `<g class="room-tonearm" data-part="tonearm">
+            <path fill="#42210B" d="M344,316c0-6.4-5.6-12-12-12s-12,5.6-12,12s5.6,12,12,12S344,322.4,344,316z M400,152c0-12.8-10.4-24-24-24c-9.6,0-18.4,5.6-21.6,14.4c-0.8,0.8-0.8,2.4-0.8,3.2s-0.8,1.6-0.8,2.4c0,0.8,0,0.8,0,1.6s0,1.6,0,2.4c0,12.8,10.4,24,24,24c0.8,0,1.6,0,2.4,0s0.8,0,1.6,0c0.8,0,1.6,0,2.4-0.8c0.8,0,2.4-0.8,3.2-0.8C394.4,170.4,400,161.6,400,152z M376,112c22.4,0,40,17.6,40,40c0,19.2-13.6,35.2-32,39.2v84l-27.2,27.2c2.4,4,3.2,8.8,3.2,13.6c0,15.2-12.8,28-28,28s-28-12.8-28-28c0-4.8,1.6-9.6,3.2-13.6c4.8-8.8,14.4-14.4,24.8-14.4c4.8,0,9.6,1.6,13.6,3.2l22.4-22.4v-77.6c-18.4-4-32-20-32-39.2C336,129.6,353.6,112,376,112z"/>
+            </g>
+`
+    };
+```
+
+The real record player remains implemented through the production `RECORD_PLAYER_PARTS` definition and its existing prop renderer.
+
+## 2. Superseded drawer-input font-size rule
+
+**Original location:** `room-balanced-fonts-and-live-art-editing` style block  
+**Reason for removal:** This set the same drawer input selectors to `font-size: 9px !important`, but a later `room-requested-fixes-v2` rule sets those exact selectors to `19.5px !important`. The earlier declaration could never win in the cascade and was dead CSS.
+
+```css
+.side-drawer input, .side-drawer select, .side-drawer textarea,
+  .feature-drawer input, .feature-drawer select, .feature-drawer textarea,
+  #buildDrawer input, #buildDrawer select, #buildDrawer textarea {
+    font-size: 9px !important;
+  }
+```
+
+## Preserved intentionally
+
+- The production record-player SVG parts and the seven-section vinyl mapping.
+- The existing script section order, including deferred registration of extension props after the base state loader. That ordering is dependency-sensitive.
+- Responsive and feature-specific CSS overrides whose later declarations intentionally supersede earlier defaults.
