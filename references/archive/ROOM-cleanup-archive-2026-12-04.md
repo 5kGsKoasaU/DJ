@@ -302,3 +302,8 @@ The previous direct-desk check was placed on the `#world` click handler. Althoug
 Focus Mode also explicitly restores pointer events to the desk while it disables the other props. This keeps the desk available as the exit control after Focus Mode has been activated.
 
 No existing feature behavior was intentionally removed. The ordinary world hit-testing and overlap chooser remain responsible for every other prop.
+
+
+## 14. Roll back the document-capture desk click experiment
+
+The document-level capture-handler experiment in section 13 was reverted after it caused regressions in other room apps (UFO catcher, dress-up, and music). The desk-specific routing has been returned to the world click handler, and the document-level click listener is back to its original sound-only responsibility. The desk pointer-event exception added for this experiment was also removed. Section 13 is retained as a record of the attempted approach, not as current implementation guidance.
