@@ -79,90 +79,6 @@ button {
   border: 2px solid var(--ink)
 }
 
-/* Record-player header bar */
-.topbar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 3px solid var(--ink);
-  background: linear-gradient(90deg, #ffb8dc 0%, #ffd8a8 26%, #fff099 52%, #b2f2bb 76%, #a5d8ff 100%);
-  box-shadow: var(--shadow-lg)
-}
-.eyebrow {
-  display: inline-block;
-  padding: 2px 6px;
-  background: var(--cream);
-  border: 1.5px solid var(--ink);
-  font-size: 7.5px;
-  color: var(--plum)
-}
-.topbar h1 {
-  margin: 6px 0 0;
-  font-size: clamp(11px, 1.9vw, 17px);
-  line-height: 1.45;
-  color: var(--ink)
-}
-#closeBtn {
-  width: 34px;
-  height: 32px;
-  flex: 0 0 auto;
-  border: 2px solid var(--ink);
-  background: var(--cream);
-  box-shadow: var(--shadow);
-  font: 24px/1 monospace
-}
-#closeBtn:hover, #closeBtn:focus-visible {
-  background: #ff85c0;
-  outline: 2px solid var(--ink)
-}
-
-/* Tactile buttons */
-.px {
-  padding: 8px 10px;
-  border: 2px solid var(--ink);
-  background: var(--cream);
-  box-shadow: var(--shadow);
-  font-size: 8.5px;
-  line-height: 1.55
-}
-.px:hover:not(:disabled), .px:focus-visible:not(:disabled) {
-  background: #b2f2bb;
-  outline: 2px solid var(--ink)
-}
-.px:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink)
-}
-.px:disabled {
-  opacity: 0.45;
-  cursor: not-allowed
-}
-.active {
-  background: var(--pink-soft) !important
-}
-
-#content {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px
-}
-#nowPlayingBar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 7px 10px;
-  border: 2px solid var(--ink);
-  background: #fffdf9;
-  box-shadow: 2px 2px 0 var(--ink)
-}
-#nowPlayingBar[hidden] {display:none}
 .now-playing-indicator {
   flex: 0 0 auto;
   color: #27834b;
@@ -1245,9 +1161,6 @@ button {
     padding: 6px;
     gap: 6px
   }
-  .topbar {
-    padding: 7px 9px
-  }
   .turntable-hero {
     grid-template-columns: 50px minmax(0, 1fr);
     gap: 8px;
@@ -1299,13 +1212,6 @@ button {
 </head>
 <body>
   <div id="app">
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">✦ RECORD PLAYER DECK · DANJOSHI'S ROOM</div>
-        <h1>♫ MUSIC PLAYER</h1>
-      </div>
-      <button id="closeBtn" aria-label="Return to room">×</button>
-    </header>
     <div id="nowPlayingBar" aria-live="polite" hidden>
       <span class="now-playing-indicator">▶ NOW PLAYING</span>
       <span class="now-playing-copy">
@@ -2474,7 +2380,6 @@ button {
   document.addEventListener('keydown',function(event){
     if(event.key==='Escape'&&smuleSingerPopover)closeSmuleSingerPopover();
   });
-  $('closeBtn').addEventListener('click',function(){post('closeMusicPlayer');});
   window.addEventListener('message',function(event){
     if(event.source!==parent||!event.data||typeof event.data!=='object')return;
     var message=event.data;
