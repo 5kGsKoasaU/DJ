@@ -1688,11 +1688,6 @@
       label: 'Gymnop\u00e9die No. 1 (Satie) - arr. 8-BIT CLASSICS',
       url: 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a'
     },
-    {
-      label: 'Nocturne Op. 9 No. 2 (Chopin) - arr. 8-BIT CLASSICS',
-      url: 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a',
-      alt: 'https://github.com/5kGsKoasaU/DJ/raw/refs/heads/main/assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a'
-    }
   ];
 
   const WALL_STYLES = [['plain', 'PLAIN'], ['stripes', 'STRIPES'], ['grid', 'GRID'], ['dots', 'DOTS'], ['wainscot', 'PANEL'], ['stars', 'STARS']];
@@ -2764,7 +2759,6 @@
   bgm.loop = true;
   bgm.preload = 'auto';
   let audioWanted = false;
-  let triedAlt = false;
   let actx = null;
   // Room media stays independent during ordinary interactions; only Focus/UFO pause these sources.
   const backgroundMediaSlots = new Set();
@@ -2815,7 +2809,7 @@
     backgroundMediaSlots.delete(key);
     if (!backgroundMediaSlots.size && !mediaSwitchInProgress) fadeBgmInAfterMedia();
   }
-  function requestBackgroundMedia(key, label, skipPrompt = false) {
+  function requestBackgroundMedia(key) {
     if (roomAudioBlocked || ufoOpen) return false;
     const active = Array.from(backgroundMediaSlots).filter(item => item !== key);
     if (active.length) {
@@ -2854,16 +2848,11 @@
   function setTrack() {
     // The room always uses Gymnopédie; the UFO catcher manages its own Nocturne soundtrack.
     audioPrefs.track = 0;
-    triedAlt = false;
     bgm.src = TRACKS[0].url;
     $('#mqText').textContent = '\u266a ' + TRACKS[0].label + (audioPrefs.muted ? '  [MUTED]' : '');
     if (audioWanted && !audioPrefs.muted) startAudio();
     save();
   }
-  bgm.addEventListener('error', () => {
-    const t = TRACKS[audioPrefs.track];
-    if (t.alt && !triedAlt) { triedAlt = true; bgm.src = t.alt; if (audioWanted && !audioPrefs.muted && !ufoOpen && !roomAudioBlocked && !backgroundMediaSlots.size) bgm.play().catch(() => { }); }
-  });
   function applyVolume() { if (!bgmFadeTimer) bgm.volume = calibratedAudioVolume('bgm', audioPrefs.vol); bgm.muted = audioPrefs.muted; $('#mqText').textContent = '\u266a ' + TRACKS[audioPrefs.track].label + (audioPrefs.muted ? '  [MUTED]' : ''); }
   function startAudio() {
     audioWanted = true;
@@ -4992,7 +4981,7 @@
     try {
       if (roomMusicPlayer.getPlayerState && roomMusicPlayer.getPlayerState() === 1) roomMusicPlayer.pauseVideo();
       else {
-        if (!requestBackgroundMedia('record', 'Record Player')) return;
+        if (!requestBackgroundMedia('record')) return;
         roomMusicInterrupted = false;
         claimBackgroundMedia('record');
         roomMusicPlayer.playVideo();
@@ -8188,7 +8177,7 @@
       }
       applyUkuleleVolume();
       if (ukuleleAudio.volume <= 0) { say('Raise the UKULELE volume in Options to hear the performance.', 2400); return; }
-      if (!requestBackgroundMedia('ukulele', 'Ukulele')) return;
+      if (!requestBackgroundMedia('ukulele')) return;
       const request = ++ukulelePlaybackRequest;
       try {
         claimBackgroundMedia('ukulele');
@@ -8693,7 +8682,7 @@
       if (roomTvMode !== 'streamer') return;
       const target=interruptedTvTarget,index=interruptedTvIndex; interruptedTvTarget=null;
       const el=target?propInstanceEls.get(target):propEls.television;
-      if(el){tvDrawer.classList.remove('open');tvDrawer.hidden=true;roomTvMode='off';await openTelevision(target||null,true);if(roomTvMode==='streamer'&&tvDrawer.classList.contains('open')&&livestreamItems.length){currentLivestreamIndex=clamp(index,0,livestreamItems.length-1);renderTvStream();}}
+      if(el){tvDrawer.classList.remove('open');tvDrawer.hidden=true;roomTvMode='off';await openTelevision(target||null);if(roomTvMode==='streamer'&&tvDrawer.classList.contains('open')&&livestreamItems.length){currentLivestreamIndex=clamp(index,0,livestreamItems.length-1);renderTvStream();}}
     });
 
     function getNextUnrejectedLivestreamIndex(afterIndex) {
@@ -8984,7 +8973,7 @@
       retroSfx.play('close');
     }
 
-    async function openTelevision(instanceId = null, skipMediaPrompt = false) {
+    async function openTelevision(instanceId = null) {
       if (roomAudioBlocked || ufoOpen) return;
       // All television copies share one stream/player state, but display it on
       // the specific physical TV the player clicked.
@@ -9002,7 +8991,7 @@
         return;
       }
 
-      if (!requestBackgroundMedia('television', 'TV', skipMediaPrompt)) return;
+      if (!requestBackgroundMedia('television')) return;
       if (tvDrawer.classList.contains('open')) {
         tvDrawer.classList.remove('open');
         tvDrawer.hidden = true;
@@ -9490,13 +9479,13 @@
       activeRadioPropEl = null;
       if (wasActive) releaseBackgroundMedia('radio');
     }
-    function startRadioStream(propEl, skipMediaPrompt = false) {
+    function startRadioStream(propEl) {
       if (!propEl || roomAudioBlocked || ufoOpen) return;
       if (radioSessionActive) {
         if (activeRadioPropEl === propEl) { stopRadioStream(); return; }
         stopRadioStream();
       }
-      if (!requestBackgroundMedia('radio', 'Radio', skipMediaPrompt)) return;
+      if (!requestBackgroundMedia('radio')) return;
       const screen = ensureRadioInlineScreen(propEl);
       if (!screen) return;
       activeRadioPropEl = propEl;
@@ -9544,7 +9533,7 @@
     let interruptedRadioPropEl=null;
     registerBackgroundMediaStopper('radio', () => { interruptedRadioPropEl=radioSessionActive?activeRadioPropEl:null;stopRadioStream(); });
     registerBackgroundMediaDiscarder('radio', () => { interruptedRadioPropEl=null; });
-    registerBackgroundMediaResumer('radio', () => { const el=interruptedRadioPropEl;interruptedRadioPropEl=null;if(el&&el.isConnected)startRadioStream(el,true); });
+    registerBackgroundMediaResumer('radio', () => { const el=interruptedRadioPropEl;interruptedRadioPropEl=null;if(el&&el.isConnected)startRadioStream(el); });
     // Initialize only the radio's idle display after its state has been declared.
     ensureRadioInlineScreen(propEls.radio);
     function openRadioDrawer(propEl = propEls.radio) {
