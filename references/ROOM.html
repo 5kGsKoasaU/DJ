@@ -9709,23 +9709,29 @@
     setInterval(checkHourlyChime, 1000);
 
     // Coffee machine: The NPC walks over, brews a cup, and switches to decaf after 4 PM.
-    let coffeePending = false, coffeeBusy = false;
+    let coffeePending = false, coffeeBusy = false, coffeeArrivalTimer = 0;
     const coffeeMug = document.createElement('span'); coffeeMug.className = 'npc-coffee-mug'; coffeeMug.textContent = ''; npcEl.querySelector('.npc-fig')?.appendChild(coffeeMug);
+    function finishCoffeeArrival() {
+      coffeeArrivalTimer = 0;
+      if (!coffeePending) return;
+      if (Math.abs(npc.x - npc.tx) > 5 || Math.abs(npc.y - npc.ty) > 5) {
+        coffeeArrivalTimer = setTimeout(finishCoffeeArrival, 160);
+        return;
+      }
+      coffeePending = false; coffeeBusy = true; npc.mode = 'idle'; npc.t = 5; npcEl.classList.add('coffee-drinking');
+      const now = new Date(), afterFour = now.getHours() >= 16;
+
+      say(afterFour ? 'I made decaf coffee since it\\'s already past 4 PM.' : 'Yummy coffee~', 3200);
+      retroSfx.play('coffee');
+      setTimeout(() => { npcEl.classList.remove('coffee-drinking'); coffeeMug.textContent = ''; coffeeBusy = false; say(afterFour ? 'Decaf coffee is still coffee. I\\'m not that picky.' : 'I can\\'t live without coffee...', 2200); }, 5200);
+    }
     function makeCoffee() {
       if (coffeeBusy || coffeePending) return;
       const prop = PROP_BY_ID.coffeeMachine, st = state.props.coffeeMachine; if (!prop || !st?.on) { say('The coffee machine is tucked away.', 1800); return; }
       coffeePending = true; const targetX = clamp(st.x + 62, SIDE_MARGIN + 20, W - SIDE_MARGIN - 20); walkTo(targetX, clampNpcY(st.y + 4));
       say('Coffee... coffee...', 2200); retroSfx.play('coffee');
+      coffeeArrivalTimer = setTimeout(finishCoffeeArrival, 160);
     }
-    setInterval(() => {
-      if (!coffeePending || Math.abs(npc.x - npc.tx) > 5 || Math.abs(npc.y - npc.ty) > 5) return;
-      coffeePending = false; coffeeBusy = true; npc.mode = 'idle'; npc.t = 5; npcEl.classList.add('coffee-drinking');
-      const now = new Date(), afterFour = now.getHours() >= 16;
-
-      say(afterFour ? 'I made decaf coffee since it\'s already past 4 PM.' : 'Yummy coffee~', 3200);
-      retroSfx.play('coffee');
-      setTimeout(() => { npcEl.classList.remove('coffee-drinking'); coffeeMug.textContent = ''; coffeeBusy = false; say(afterFour ? 'Decaf coffee is still coffee. I\'m not that picky.' : 'I can\'t live without coffee...', 2200); }, 5200);
-    }, 160);
 
     // Meal check-in, asked once per meal window per local day.
     const MEAL_CHECK_KEY = STORE_KEY + '.mealCheckins';
