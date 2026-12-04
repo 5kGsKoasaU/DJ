@@ -9721,9 +9721,9 @@
       coffeePending = false; coffeeBusy = true; npc.mode = 'idle'; npc.t = 5; npcEl.classList.add('coffee-drinking');
       const now = new Date(), afterFour = now.getHours() >= 16;
 
-      say(afterFour ? 'I made decaf coffee since it\\'s already past 4 PM.' : 'Yummy coffee~', 3200);
+      say(afterFour ? 'I made decaf coffee since it\'s already past 4 PM.' : 'Yummy coffee~', 3200);
       retroSfx.play('coffee');
-      setTimeout(() => { npcEl.classList.remove('coffee-drinking'); coffeeMug.textContent = ''; coffeeBusy = false; say(afterFour ? 'Decaf coffee is still coffee. I\\'m not that picky.' : 'I can\\'t live without coffee...', 2200); }, 5200);
+      setTimeout(() => { npcEl.classList.remove('coffee-drinking'); coffeeMug.textContent = ''; coffeeBusy = false; say(afterFour ? 'Decaf coffee is still coffee. I\'m not that picky.' : 'I can\'t live without coffee...', 2200); }, 5200);
     }
     function makeCoffee() {
       if (coffeeBusy || coffeePending) return;
