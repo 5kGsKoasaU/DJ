@@ -120,3 +120,38 @@ The following declarations were also removed from the late override block becaus
 #buildDrawer.side-drawer, #buildDrawer.side-drawer.open { max-width:none !important; }
 #buildDragGhost { display:none; }
 ```
+
+
+## 4. Retired room BGM alternative
+
+The room's BGM is fixed to Gymnopédie. The old Nocturne entry was unreachable because `setTrack()` always resets `audioPrefs.track` to `0`; Nocturne is managed by the separate UFO catcher. The alternate-source error handler only referenced the retired Nocturne entry and could never provide a fallback for the active Gymnopédie track.
+
+```js
+{
+      label: 'Nocturne Op. 9 No. 2 (Chopin) - arr. 8-BIT CLASSICS',
+      url: 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a',
+      alt: 'https://github.com/5kGsKoasaU/DJ/raw/refs/heads/main/assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a'
+    }
+let triedAlt = false;
+
+bgm.addEventListener('error', () => {
+  const t = TRACKS[audioPrefs.track];
+  if (t.alt && !triedAlt) {
+    triedAlt = true;
+    bgm.src = t.alt;
+    if (audioWanted && !audioPrefs.muted && !ufoOpen && !roomAudioBlocked && !backgroundMediaSlots.size) bgm.play().catch(() => { });
+  }
+});
+```
+
+Existing saved `track: 1` values remain safe: `loadSave()` clamps the stored index to the current `TRACKS.length - 1`, and `setTrack()` explicitly selects index `0`.
+
+## 5. Removed obsolete media-prompt parameters
+
+The old prompt-related parameters were never read by `requestBackgroundMedia()`. The television and radio callers only forwarded those unused values, so the signatures and call arguments have been simplified without changing the immediate-stop media arbitration behavior.
+
+```js
+function requestBackgroundMedia(key, label, skipPrompt = false)
+async function openTelevision(instanceId = null, skipMediaPrompt = false)
+function startRadioStream(propEl, skipMediaPrompt = false)
+```
