@@ -245,3 +245,27 @@ In either case, the TV displayed an unavailable/error state but still occupied t
 Both failure branches now clear `tvMediaClaimed` and call `releaseBackgroundMedia('television')`. The slot is claimed again normally if the user selects another stream or retries playback.
 
 No functional code was removed in this fix; the archive records the missing cleanup paths and the correction.
+
+## 10. Prevent a pending record-player load from starting over another media source
+
+**Original location:** `references/ROOM.html`, the record-player media hooks and `startRoomMusicPlayback()`.
+
+The room reserved the record-player media slot before awaiting the YouTube IFrame API. If radio or TV was started during that loading window, the media controller correctly stopped and discarded the record-player slot—but the asynchronous startup had no check to prevent its later-created YouTube player from autoplaying anyway. That could make the record player start over the newly selected media source.
+
+The startup path now:
+- creates the YouTube player with autoplay disabled;
+- tracks whether the player has reached `onReady`;
+- loads the selected video only when the record-player slot is still active;
+- cues the video without playing when another source has taken the slot;
+- guards the PLAYING state event so a late callback cannot mark an unclaimed record player as active;
+- preserves temporary-interruption intent while the player is still initializing, allowing the resume hook or the later `onReady` callback to restart it safely.
+
+The previous autoplay setting was:
+
+```js
+playerVars:{ autoplay:1, controls:0, fs:0, disablekb:1, modestbranding:1, rel:0, playsinline:1, enablejsapi:1, origin:location.origin },
+```
+
+It is now `autoplay:0`; the room explicitly starts playback after confirming that the record player still owns the shared media slot.
+
+This is a targeted lifecycle guard rather than a general rewrite of the media controller.
