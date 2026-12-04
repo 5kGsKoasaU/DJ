@@ -11,7 +11,7 @@
      - Audio, NPC dialogue, movement, and camera
      - Build mode, options, and Pomodoro tools
      - Extended systems: pets, art, ukulele, sleep,
-       alarm, coffee, hourly clock, and meal check-ins
+       Pomodoro clock, hourly chime, coffee, and meal check-ins
 
   Editing guide:
   - Add standard room furniture in the PROPS catalog.
@@ -1579,6 +1579,7 @@
   </div>
 </div>
 
+<!-- ===== 3. Standalone app hosts ===== -->
 <!-- UFO catcher stays isolated in its own iframe, but appears as an in-room arcade window. -->
 <div id="ufoOverlay" class="room-app-overlay" aria-hidden="true">
   <div class="room-app-backdrop" data-ufo-dismiss></div>
@@ -1651,8 +1652,8 @@
    *     10.7 Wall-art gallery and media interactions
    *     10.8 Shared feature-drawer registration and lifecycle
    *     10.9 Radio, livestream television, and shared audio controls
-   *     10.10 Pomodoro clock
-   *     10.11 Alarm, hourly chime, coffee, and meal check-ins
+   *     10.10 Pomodoro clock prop UI and focus cycle
+   *     10.11 Hourly chime, coffee, meal check-ins, and Focus Mode
    *     10.12 Final world-action routing and presentation
    *
    * FEATURE OWNERSHIP:
@@ -5543,7 +5544,7 @@
 
   // -----------------------------------------------------------------------------
   // 10. EXTENSION BUNDLE
-  // Pets, inventory upgrades, sleep, art, alarm, coffee, and clock.
+  // Pets, inventory upgrades, sleep, art, Pomodoro, coffee, and clock.
   // Kept in its own scope so feature-specific helpers do not leak globally.
   // -----------------------------------------------------------------------------
   (() => {
@@ -7692,7 +7693,7 @@
       if (id === 'shelf') { setBookMode(true); return; }
       if (id === 'displayShelf' || id === 'rug') return;
       if (id === 'wallPoster') { say('Interesting choice of words.\nReally makes you think, huh?', 3000); return; }
-      if (id === 'radio') { openRadioDrawer(target.instanceId ? propInstanceEls.get(target.instanceId) : propEls.radio); return; }
+      if (id === 'radio') { toggleRadioPlayback(target.instanceId ? propInstanceEls.get(target.instanceId) : propEls.radio); return; }
       if (id === 'recordPlayer') {
         roomMusicAnchor = { instanceId: target.instanceId || null };
         updateRoomVinylSpin();
@@ -9536,7 +9537,7 @@
     registerBackgroundMediaResumer('radio', () => { const el=interruptedRadioPropEl;interruptedRadioPropEl=null;if(el&&el.isConnected)startRadioStream(el); });
     // Initialize only the radio's idle display after its state has been declared.
     ensureRadioInlineScreen(propEls.radio);
-    function openRadioDrawer(propEl = propEls.radio) {
+    function toggleRadioPlayback(propEl = propEls.radio) {
       if (!propEl) return;
       if (radioSessionActive && activeRadioPropEl === propEl) { stopRadioStream(); retroSfx.play('close'); return; }
       startRadioStream(propEl);
@@ -9630,7 +9631,7 @@
     });
 
     // -----------------------------------------------------------------------------
-    // 10.11 ALARM, HOURLY CHIME, COFFEE, AND MEAL CHECK-INS
+    // 10.11 HOURLY CHIME, COFFEE, MEAL CHECK-INS, AND FOCUS MODE
     // -----------------------------------------------------------------------------
     // Hourly wall-clock chime with animated sound waves around the clock face.
     const CLOCK_CHIME_KEY = STORE_KEY + '.hourlyChime';
@@ -10562,6 +10563,7 @@
 })();
 </script>
 
+<!-- Runtime CSS overrides stay after the room script to preserve their original cascade position. -->
 <style id="room-feature-overrides">
   /* Typography, dialogue, and live artwork editing — consolidated from #room-balanced-fonts-and-live-art-editing. */
 
