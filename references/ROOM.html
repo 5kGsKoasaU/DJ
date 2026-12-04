@@ -2445,7 +2445,8 @@
       // Keep unchanged record-player DOM mounted. Rebuilding its prop would detach
       // the live YouTube iframe even when the snapshot only changes other furniture.
       const skipPropIds = new Set();
-      if (JSON.stringify(previousProps.recordPlayer) === JSON.stringify(state.props?.recordPlayer)) {
+      if (previousProps.recordPlayer && state.props?.recordPlayer &&
+          JSON.stringify(previousProps.recordPlayer) === JSON.stringify(state.props.recordPlayer)) {
         skipPropIds.add('recordPlayer');
       }
       const skipInstanceUids = new Set();
@@ -2668,7 +2669,6 @@
     });
     renderAllPropInstances(skipInstanceUids);
     placeClaw();
-    placeGlows();
     updateInventoryDock();
   }
 
@@ -10691,7 +10691,7 @@
   /* Menus: consistent moderate increase rather than oversized jumps. */
   .side-drawer, .feature-drawer,
   #artDrawer, #buildDrawer, #optionsDrawer, #dressDrawer, #notebookDrawer,
-  #bookDrawer, #sleepDrawer, #deskDrawer, #timerDrawer,
+  #bookDrawer, #sleepDrawer, #timerDrawer,
   #standeeDrawer, #posterDrawer {
     font-size: 19.5px !important;
   }
