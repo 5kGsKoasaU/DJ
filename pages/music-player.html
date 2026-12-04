@@ -151,6 +151,34 @@ button {
   flex-direction: column;
   gap: 8px
 }
+#nowPlayingBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 2px solid var(--ink);
+  background: #fffdf9;
+  box-shadow: 2px 2px 0 var(--ink)
+}
+#nowPlayingBar[hidden] {display:none}
+.now-playing-indicator {
+  flex: 0 0 auto;
+  color: #27834b;
+  font: bold 8px/1.4 monospace;
+  white-space: nowrap
+}
+.now-playing-copy {min-width:0;display:flex;flex-direction:column;gap:3px}
+.now-playing-title {
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font: bold 10px/1.4 monospace
+}
+.now-playing-uploader {
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink-soft);font:9px/1.3 monospace
+}
+#nowPlayingBar.is-paused .now-playing-indicator {color:var(--plum)}
 
 /* Dedicated Vinyl Turntable + Clickable Vinyl Records Homepage */
 .home-scroll {
@@ -1278,6 +1306,13 @@ button {
       </div>
       <button id="closeBtn" aria-label="Return to room">×</button>
     </header>
+    <div id="nowPlayingBar" aria-live="polite" hidden>
+      <span class="now-playing-indicator">▶ NOW PLAYING</span>
+      <span class="now-playing-copy">
+        <span class="now-playing-title"></span>
+        <span class="now-playing-uploader"></span>
+      </span>
+    </div>
     <div id="playerNotice" class="player-notice" role="status" aria-live="polite" hidden></div>
     <main id="content"></main>
   </div>
@@ -1285,7 +1320,7 @@ button {
 (function(){'use strict';
   // --- Shared state and DOM references ---
   var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
-  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false};
+  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
   var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1';
   try{
     var savedArtistImages=JSON.parse(localStorage.getItem(WRAPPED_ARTIST_IMAGE_KEY)||'{}');
@@ -1293,6 +1328,18 @@ button {
   }catch(_){}
 
   function status(message){var notice=$('playerNotice');if(!notice)return;notice.textContent=String(message||'');notice.hidden=!notice.textContent;}
+  function updateNowPlayingBar(){
+    var bar=$('nowPlayingBar'),track=S.nowPlaying;
+    if(!bar)return;
+    if(!track){bar.hidden=true;return;}
+    bar.hidden=false;
+    bar.classList.toggle('is-paused',!track.playing);
+    bar.querySelector('.now-playing-indicator').textContent=track.playing?'▶ NOW PLAYING':'Ⅱ PAUSED';
+    bar.querySelector('.now-playing-title').textContent=track.title||'UNKNOWN SONG';
+    var uploader=bar.querySelector('.now-playing-uploader');
+    uploader.textContent=track.uploader||'';
+    uploader.hidden=!track.uploader;
+  }
   function loadLibrary(){
     try{
       var data=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
@@ -2453,6 +2500,17 @@ button {
       S.musicPlaying=!!message.playing;
       var queue=Array.isArray(message.queue)?message.queue:[];
       var index=message.index;
+      var stopped=/^(Playback stopped|Playlist finished|No active playlist)/i.test(String(message.status||''));
+      if(message.hasQueue!==false&&!stopped&&Number.isInteger(index)&&index>=0&&index<queue.length){
+        S.nowPlaying={
+          title:(message.titles||[])[index]||'UNKNOWN SONG',
+          uploader:(message.uploaders||[])[index]||'',
+          playing:S.musicPlaying
+        };
+      }else if(stopped||message.hasQueue===false||!Number.isInteger(index)||index<0||index>=queue.length){
+        S.nowPlaying=null;
+      }
+      updateNowPlayingBar();
       if(S.musicPlaying&&Number.isInteger(index)&&index>=0&&index<queue.length){
         var videoId=queue[index];
         if((message.sources||[])[index]==='smule'){
