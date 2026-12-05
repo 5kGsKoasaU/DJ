@@ -376,3 +376,12 @@ The Focus Mode interaction allowlist now includes `desk`, `notebook`, and `alarm
 The Pomodoro drawer replaces its contents with `innerHTML` each time it opens or refreshes. Standard room menus place their content inside a `.room-menu-panel`, maintained by a MutationObserver. Because that observer runs asynchronously, the first open could expose the rebuilt drawer before its panel structure had been restored.
 
 Added a synchronous `ensureRoomMenuPanel(timerDrawer)` call immediately after rebuilding the Pomodoro contents and before opening/styling the drawer. This keeps the shared overlay structure in place at the moment the clock is clicked. The Pomodoro controls and timer behavior are unchanged.
+
+
+## 21. Route Pomodoro clock clicks through the Focus Mode capture handler
+
+**Original location:** `references/ROOM.html`, the scene-level capture-phase click handler around the Focus Mode interaction gate.
+
+The previous Pomodoro fix allowed `alarmClock` through the later `activateWorldTarget()` wrapper and enabled its pointer events, but the earlier scene capture handler still searched only for `desk` and `notebook` while Focus Mode was active. It intercepted the click and returned before the clock's normal action could run.
+
+Added `alarmClock` to that earlier capture handler's Focus Mode allowlist. Clock clicks can now reach the existing `openPomodoroProp()` route. No timer logic or drawer implementation was changed in this pass.
