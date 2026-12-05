@@ -8,20 +8,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink: #253445;
-  --ink-soft: #5c6e82;
-  --plum: #8a496f;
-  --pink: #ff85c0;
-  --pink-soft: #ffd6e7;
-  --peach: #ffbe88;
-  --butter: #ffe066;
-  --mint: #74e39a;
-  --sky: #74c0fc;
-  --lilac: #c3a6ff;
-  --cream: #fffdf9;
-  --panel: rgba(255, 253, 249, 0.95);
-  --shadow: 3px 3px 0 var(--ink);
-  --shadow-lg: 4px 4px 0 var(--ink)
+  --ink: #59364f;
+  --ink-soft: #866b87;
+  --plum: #98618f;
+  --pink: #f4a9d1;
+  --pink-soft: #fbd8ea;
+  --peach: #f7c9b3;
+  --butter: #f7e8a9;
+  --mint: #c3e8d0;
+  --sky: #c2dff1;
+  --lilac: #d3c5ee;
+  --cream: #fff9f3;
+  --panel: rgba(255, 249, 253, 0.96);
+  --wine: #421d32;
+  --shadow: 3px 3px 0 #8b6686;
+  --shadow-lg: 4px 4px 0 #8b6686
 }
 * {
   box-sizing: border-box
@@ -47,13 +48,14 @@ button {
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: clamp(7px, 1.4vw, 14px);
+  gap: 9px;
+  padding: clamp(8px, 1.4vw, 15px);
   background:
-    radial-gradient(circle at 10% 8%, rgba(255, 224, 102, 0.55) 0, transparent 34%),
-    radial-gradient(circle at 90% 12%, rgba(116, 192, 252, 0.52) 0, transparent 36%),
-    radial-gradient(circle at 50% 100%, rgba(195, 166, 255, 0.42) 0, transparent 42%),
-    linear-gradient(145deg, #fff0f7 0%, #f5f0ff 52%, #eaf6ff 100%)
+    radial-gradient(circle at 7% 9%, rgba(255, 191, 220, .82) 0, transparent 28%),
+    radial-gradient(circle at 92% 7%, rgba(199, 190, 239, .76) 0, transparent 30%),
+    radial-gradient(circle at 85% 88%, rgba(183, 226, 220, .72) 0, transparent 29%),
+    radial-gradient(circle at 12% 90%, rgba(249, 224, 166, .68) 0, transparent 28%),
+    linear-gradient(135deg, #fff4f8 0%, #fff8e9 26%, #effaf3 52%, #eff6ff 76%, #f8efff 100%)
 }
 
 #content {
@@ -95,10 +97,10 @@ button {
   gap: 9px;
   min-width: 0;
   padding: 8px 11px;
-  border: 2px solid var(--ink);
-  border-radius: 7px;
-  background: linear-gradient(105deg, #fffdf4 0%, #fff0f7 55%, #f0f7ff 100%);
-  box-shadow: 2px 2px 0 var(--ink), inset 0 1px 0 #fff;
+  border: 2px solid #9d7298;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #ffe0ee, #fff0c8 25%, #e1f4df 50%, #dff0fc 75%, #eee3ff);
+  box-shadow: 2px 3px 0 #9d7298, inset 0 1px 0 #fff;
   overflow: hidden
 }
 #nowPlayingBar[hidden] {display:none}
@@ -149,7 +151,7 @@ button {
   .now-playing-copy {font-size:9px}
 }
 
-/* Dedicated Vinyl Turntable + Clickable Vinyl Records Homepage */
+/* Rainbow disco homepage */
 .home-scroll {
   flex: 1;
   min-height: 0;
@@ -157,219 +159,292 @@ button {
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
+  gap: clamp(12px, 2vh, 19px);
+  padding: 3px 3px 14px
+}
+.home-masthead {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 2px 2px 10px
+  padding: clamp(13px, 2vw, 22px);
+  border: 3px solid #956b91;
+  border-radius: 13px 13px 5px 5px;
+  background:
+    radial-gradient(circle at 8% 25%, rgba(255,255,255,.85) 0 3px, transparent 4px),
+    radial-gradient(circle at 91% 70%, rgba(255,255,255,.8) 0 4px, transparent 5px),
+    linear-gradient(110deg, #f8c9df 0%, #f9dfb6 22%, #f7efb9 40%, #ccebd2 60%, #c8e3f4 79%, #d9c9ef 100%);
+  box-shadow: 4px 4px 0 #a17a9a
+}
+.home-masthead-copy {min-width:0}
+.home-eyebrow {
+  margin-bottom: 8px;
+  color: #87577f;
+  font: bold clamp(7px, .8vw, 9px)/1.5 monospace;
+  letter-spacing: 2px
+}
+.home-title {
+  margin: 0;
+  color: #794d78;
+  font-size: clamp(14px, 2.4vw, 25px);
+  line-height: 1.55;
+  text-shadow: 2px 2px 0 rgba(255,255,255,.8)
+}
+.home-tagline {
+  margin-top: 5px;
+  color: #896b83;
+  font: bold clamp(8px, .9vw, 10px)/1.6 monospace
+}
+.home-masthead-sparkles {
+  flex: 0 0 auto;
+  color: rgba(116, 76, 121, .78);
+  font: clamp(15px, 2.6vw, 27px)/1 monospace;
+  letter-spacing: 3px;
+  transform: rotate(7deg)
+}
+.home-rainbow {
+  height: 8px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(117, 83, 119, .28);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3a9ce 0 16.6%, #f6c7a9 16.6% 33.2%, #f5e49e 33.2% 49.8%, #bfe3c7 49.8% 66.4%, #b9dced 66.4% 83%, #cdbce9 83%);
+  box-shadow: 0 2px 0 rgba(255,255,255,.8)
 }
 .turntable-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) minmax(120px, .42fr);
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 3px solid var(--ink);
-  background: linear-gradient(115deg, #fff5fa 0%, #fffaf0 52%, #eef8ff 100%);
-  box-shadow: var(--shadow-lg)
+  gap: clamp(12px, 2vw, 24px);
+  padding: clamp(13px, 2vw, 21px);
+  border: 3px solid #9a7697;
+  border-radius: 8px 18px 8px 18px;
+  background:
+    radial-gradient(circle at 94% 12%, rgba(255,255,255,.9) 0 3px, transparent 4px),
+    linear-gradient(115deg, #fff8fc 0%, #fff8e9 35%, #f0faef 68%, #f0f5ff 100%);
+  box-shadow: 4px 4px 0 #a17a9a
 }
 .vinyl-disc {
   position: relative;
-  width: clamp(54px, 7vw, 74px);
-  height: clamp(54px, 7vw, 74px);
+  width: clamp(82px, 11vw, 132px);
+  height: clamp(82px, 11vw, 132px);
   flex: 0 0 auto;
+  border: 4px solid #654052;
   border-radius: 50%;
-  border: 3px solid var(--ink);
   background:
-    radial-gradient(circle, var(--butter) 0 18%, #0e1218 19% 21%, transparent 22%),
-    repeating-radial-gradient(circle, #181c24 0 3px, #0b0d12 3px 6px);
-  box-shadow: 2px 2px 0 var(--ink)
+    radial-gradient(circle, #f5c4df 0 17%, #421d32 17.5% 20%, transparent 20.5%),
+    repeating-radial-gradient(circle, #51263e 0 2px, #421d32 2px 4px, #351729 4px 6px);
+  box-shadow: 3px 4px 0 #9a7697, inset 0 0 0 5px rgba(255,255,255,.07)
+}
+.vinyl-disc::before {
+  content: "✦";
+  position: absolute;
+  top: 13%;
+  right: 17%;
+  color: rgba(255,255,255,.85);
+  font: 15px/1 monospace
 }
 .vinyl-disc::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
   border-radius: 50%;
-  background: var(--cream);
-  border: 2px solid var(--ink)
+  background: #fff5dc;
+  border: 2px solid #6d4968
 }
-.turntable-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px
-}
+.turntable-copy {min-width:0;display:flex;flex-direction:column;gap:6px}
 .deck-tag {
-  font-size: 7.5px;
-  color: var(--plum);
-  line-height: 1.5
+  color: #a15f91;
+  font: bold 8px/1.5 monospace;
+  letter-spacing: 1px
 }
 .deck-title {
   margin: 0;
-  font-size: clamp(9.5px, 1.4vw, 13.5px);
-  line-height: 1.5;
-  color: var(--ink);
+  color: #65436d;
+  font-size: clamp(10px, 1.45vw, 15px);
+  line-height: 1.65;
   overflow-wrap: anywhere
 }
 .deck-sub {
-  font: 9px/1.45 monospace;
-  color: var(--ink-soft);
+  color: #947b91;
+  font: 10px/1.5 monospace;
   overflow-wrap: anywhere
 }
-.deck-actions {
+.deck-actions {display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.home-side-note {
+  align-self: stretch;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px
-}
-
-.crate-section-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   gap: 8px;
-  padding: 0 2px;
-  font-size: 8px;
-  color: var(--plum)
+  padding: 10px;
+  border: 2px dashed #c49ab9;
+  border-radius: 7px;
+  background: rgba(255,255,255,.48);
+  color: #98748f;
+  text-align: center
 }
-
-/* Responsive Large Clickable Vinyl Record Grid */
+.home-side-note strong {color:#a45f91;font:bold 8px/1.6 monospace}
+.home-side-note span {font:9px/1.6 monospace}
+.home-side-note .home-stats {display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+.home-stat {
+  padding: 5px 6px;
+  border: 1px solid #d9b8ce;
+  border-radius: 4px;
+  background: #fff7fc;
+  color: #956b8e;
+  font: bold 8px/1.4 monospace
+}
+.crate-section-label {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:2px 5px 0;
+  color:#98618f;
+  font-size:8px
+}
+.crate-section-label strong {color:#80557f;font-size:9px;letter-spacing:1px}
+.crate-section-label span:last-child {font:bold 8px/1.5 monospace;color:#ad83a1}
 .home {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 22px) clamp(10px, 1.8vw, 20px);
-  align-items: start;
-  justify-items: center;
-  padding: 4px 2px
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(15px,2.5vw,28px) clamp(10px,2vw,22px);
+  align-items:start;
+  justify-items:center;
+  padding:5px 2px 12px
 }
 .record-btn {
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  border: 0;
-  padding: 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-  width: 100%;
-  min-width: 0
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  background:transparent;
+  border:0;
+  padding:4px 3px 6px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  text-align:center;
+  width:100%;
+  min-width:0
 }
 .record-platter {
-  position: relative;
-  width: clamp(92px, min(22vw, 25vh), 196px);
-  height: clamp(92px, min(22vw, 25vh), 196px);
-  border-radius: 50%;
-  border: 3px solid var(--ink);
-  box-shadow: 4px 5px 0 var(--ink);
-  display: grid;
-  place-items: center;
-  transition: transform 0.1s ease, box-shadow 0.1s ease
+  position:relative;
+  width:clamp(112px,min(23vw,28vh),210px);
+  height:clamp(112px,min(23vw,28vh),210px);
+  border:4px solid #694254;
+  border-radius:50%;
+  background:repeating-radial-gradient(circle,#51263e 0 2px,#421d32 2px 4px,#351729 4px 6px);
+  box-shadow:4px 5px 0 #a17a9a,inset 0 0 0 5px rgba(255,255,255,.035);
+  display:grid;
+  place-items:center;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
 }
-/* Center rainbow-pastel label inside each dark vinyl record */
+.record-platter::before {
+  content:"";
+  position:absolute;
+  inset:8%;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:50%;
+  box-shadow:0 0 0 5px rgba(255,255,255,.025),0 0 0 10px rgba(0,0,0,.08)
+}
+.record-platter::after {
+  content:"✦";
+  position:absolute;
+  top:12%;
+  right:17%;
+  color:rgba(255,255,255,.82);
+  font:13px/1 monospace;
+  text-shadow:0 0 7px rgba(255,255,255,.55)
+}
 .record-label-sticker {
-  width: 48%;
-  height: 48%;
-  border-radius: 50%;
-  border: 2.5px solid var(--ink);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  gap: 3px
-}
-/* Spindle hole */
-.record-hole {
-  width: clamp(9px, 1.1vw, 13px);
-  height: clamp(9px, 1.1vw, 13px);
-  border-radius: 50%;
-  background: var(--cream);
-  border: 2px solid var(--ink)
+  position:relative;
+  z-index:1;
+  width:49%;
+  height:49%;
+  border:2.5px solid rgba(255,255,255,.72);
+  border-radius:50%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+  gap:4px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7)
 }
 .record-tag {
-  font: 7.5px/1.2 monospace;
-  font-weight: bold;
-  color: var(--ink);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#684b68;
+  font:bold clamp(6px,.7vw,8px)/1.25 monospace;
+  letter-spacing:.4px
+}
+.record-hole {
+  width:clamp(9px,1.1vw,13px);
+  height:clamp(9px,1.1vw,13px);
+  border:2px solid #805d7d;
+  border-radius:50%;
+  background:#fff8e8;
+  box-shadow:0 1px 2px rgba(0,0,0,.18)
 }
 .record-caption {
-  display: inline-block;
-  max-width: 100%;
-  padding: 5px 8px;
-  border: 2px solid var(--ink);
-  background: var(--cream);
-  box-shadow: 2px 2px 0 var(--ink);
-  font-size: clamp(7.5px, 1vw, 10px);
-  line-height: 1.45;
-  color: var(--ink);
-  overflow-wrap: anywhere
+  display:inline-block;
+  max-width:100%;
+  padding:6px 9px;
+  border:2px solid #a17a9a;
+  border-radius:5px 10px 5px 10px;
+  background:linear-gradient(100deg,#fff4fa,#fff9e9 45%,#f1fbf1);
+  box-shadow:2px 3px 0 #c39ab8;
+  color:#795778;
+  font-size:clamp(7px,.9vw,9px);
+  line-height:1.55;
+  overflow-wrap:anywhere
 }
-
-/* Very very dark vinyl discs + distinct rainbow-pastel labels */
-.record-btn:nth-child(1) .record-platter {
-  background: repeating-radial-gradient(circle, #140b11 0 5px, #080407 5px 10px)
-}
-.record-btn:nth-child(1) .record-label-sticker {
-  background: #ffc9e3
-}
-
-.record-btn:nth-child(2) .record-platter {
-  background: repeating-radial-gradient(circle, #170e09 0 5px, #090503 5px 10px)
-}
-.record-btn:nth-child(2) .record-label-sticker {
-  background: #ffd8b5
-}
-
-.record-btn:nth-child(3) .record-platter {
-  background: repeating-radial-gradient(circle, #161408 0 5px, #090802 5px 10px)
-}
-.record-btn:nth-child(3) .record-label-sticker {
-  background: #fff0a8
-}
-
-.record-btn:nth-child(4) .record-platter {
-  background: repeating-radial-gradient(circle, #08150e 0 5px, #030805 5px 10px)
-}
-.record-btn:nth-child(4) .record-label-sticker {
-  background: #c3f7d4
-}
-
-.record-btn:nth-child(5) .record-platter {
-  background: repeating-radial-gradient(circle, #081118 0 5px, #03060a 5px 10px)
-}
-.record-btn:nth-child(5) .record-label-sticker {
-  background: #c4e6ff
-}
-
-.record-btn:nth-child(6) .record-platter {
-  background: repeating-radial-gradient(circle, #100b18 0 5px, #06030a 5px 10px)
-}
-.record-btn:nth-child(6) .record-label-sticker {
-  background: #e2d1ff
-}
-
-/* Hover & tap states */
+.record-btn:nth-child(1) .record-label-sticker {background:linear-gradient(135deg,#ffd2e7,#f7c6d5 48%,#f9e5b1)}
+.record-btn:nth-child(2) .record-label-sticker {background:linear-gradient(135deg,#ffdbca,#f5d2e8 52%,#e9dcf7)}
+.record-btn:nth-child(3) .record-label-sticker {background:linear-gradient(135deg,#fff0ae,#c8e9d0 52%,#c6e2f5)}
+.record-btn:nth-child(4) .record-label-sticker {background:linear-gradient(135deg,#c7efd5,#bfe4ed 52%,#e3d4f3)}
+.record-btn:nth-child(5) .record-label-sticker {background:linear-gradient(135deg,#c8e4f6,#e1d2f4 52%,#f8cce1)}
+.record-btn:nth-child(6) .record-label-sticker {background:linear-gradient(135deg,#d9c9f1,#f3cbe4 52%,#f7e6a9)}
+.record-btn:nth-child(7) .record-label-sticker {background:linear-gradient(135deg,#f4c5df,#c9e7d2 36%,#c6def3 68%,#e7d5f4)}
+.record-btn:nth-child(1) .record-tag {color:#8b5578}
+.record-btn:nth-child(2) .record-tag {color:#946c63}
+.record-btn:nth-child(3) .record-tag {color:#777044}
+.record-btn:nth-child(4) .record-tag {color:#557c67}
+.record-btn:nth-child(5) .record-tag {color:#5b6d91}
+.record-btn:nth-child(6) .record-tag {color:#765f91}
+.record-btn:nth-child(7) .record-tag {color:#805d85}
 .record-btn:hover .record-platter,
 .record-btn:focus-visible .record-platter {
-  transform: translateY(-4px);
-  box-shadow: 5px 7px 0 var(--ink)
+  transform:translateY(-5px) rotate(-3deg);
+  box-shadow:5px 8px 0 #a17a9a,0 0 0 5px rgba(255,255,255,.62);
+  filter:saturate(1.12)
 }
 .record-btn:hover .record-caption,
 .record-btn:focus-visible .record-caption {
-  background: #b2f2bb
+  background:linear-gradient(90deg,#f8d8eb,#f8edbd,#d5efda,#d7eaf7,#e5d9f5)
 }
-.record-btn:focus-visible {
-  outline: none
-}
+.record-btn:focus-visible {outline:2px dashed #a66d9c;outline-offset:3px}
 .record-btn:active .record-platter {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink)
+  transform:translate(2px,2px) scale(.98);
+  box-shadow:1px 1px 0 #a17a9a
+}
+@media (prefers-reduced-motion: no-preference) {
+  .record-btn:hover .record-platter {animation:vinyl-wiggle .5s ease-in-out}
+  @keyframes vinyl-wiggle {
+    0%,100% {transform:translateY(-5px) rotate(-3deg)}
+    50% {transform:translateY(-7px) rotate(2deg)}
+  }
 }
 
 /* Year-End Spotify Wrapped: lightweight festival styling */
@@ -1199,14 +1274,19 @@ button {
   display: none
 }
 
+@media (max-width: 760px) {
+  .turntable-hero {grid-template-columns:auto minmax(0,1fr)}
+  .home-side-note {grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
+  .home-side-note .home-stats {justify-content:flex-end}
+}
 @media (max-width: 680px) {
   .home {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 10px
+    gap: 16px 10px
   }
   .record-platter {
-    width: clamp(92px, min(33vw, 22vh), 156px);
-    height: clamp(92px, min(33vw, 22vh), 156px)
+    width: clamp(104px, min(34vw, 24vh), 156px);
+    height: clamp(104px, min(34vw, 24vh), 156px)
   }
 }
 @media (max-width: 560px) {
@@ -1214,18 +1294,23 @@ button {
     padding: 6px;
     gap: 6px
   }
+  .home-masthead {padding:12px}
+  .home-masthead-sparkles {font-size:15px;letter-spacing:0}
+  .home-eyebrow {font-size:6.5px;letter-spacing:1px}
+  .home-title {font-size:clamp(12px,4vw,18px)}
+  .home-tagline {font-size:7px}
   .turntable-hero {
-    grid-template-columns: 50px minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px
   }
-  .vinyl-disc {
-    width: 50px;
-    height: 50px
-  }
+  .vinyl-disc {width:66px;height:66px}
+  .home-side-note {padding:7px;gap:5px}
+  .home-side-note strong {font-size:7px}
+  .home-side-note span {font-size:8px}
   .record-platter {
-    width: clamp(86px, 34vw, 126px);
-    height: clamp(86px, 34vw, 126px)
+    width: clamp(96px, 36vw, 132px);
+    height: clamp(96px, 36vw, 132px)
   }
   .record-caption {
     font-size: 7.5px;
@@ -1686,12 +1771,14 @@ button {
   }
   // --- Collection views and rendering ---
   function renderHome(){
-    var latest=S.recents&&S.recents[0]?S.recents[0]:null;
-    var deckStatus=S.musicPlaying?'DECK ACTIVE · SPINNING':'READY ON TURNTABLE';
-    var deckHeadline=latest?latest.title:'PICK A VINYL RECORD TO SPIN';
+    var latest=S.nowPlaying||((S.recents&&S.recents[0])?S.recents[0]:null);
+    var deckStatus=S.nowPlaying
+      ?(S.nowPlaying.playing?'NOW SPINNING · LIVE FROM YOUR ROOM':'ON PAUSE · YOUR TURNTABLE')
+      :'YOUR LITTLE MUSIC UNIVERSE';
+    var deckHeadline=latest?latest.title:'PICK A VINYL, ANY VINYL!';
     var deckSub=latest
-      ?(latest.uploader?latest.uploader+' · ':'')+'LAST SPUN · '+S.likes.length+' LIKES · '+S.recents.length+' RECENTS'
-      :S.likes.length+' LIKES · '+S.recents.length+' RECENTS · '+S.year+' WRAPPED';
+      ?(latest.uploader?latest.uploader+' · ':'')+'YOUR CURRENT OBSESSION'
+      :'SEVEN CRATES FULL OF FAVORITES, MEMORIES & HAPPY NOISE';
     var records=[
       {v:'wrapped',tag:'YEARLY',label:'YEARLY SPOTIFY WRAPPED'},
       {v:'albums',tag:S.albums.length?S.albums.length+' LPS':'LPS',label:'FAVORITE ALBUMS'},
@@ -1703,6 +1790,15 @@ button {
     ];
     content.innerHTML=
       '<div class="home-scroll">'+
+        '<header class="home-masthead">'+
+          '<div class="home-masthead-copy">'+
+            '<div class="home-eyebrow">✧ THE PERSONAL MUSIC ARCHIVE ✧</div>'+
+            '<h1 class="home-title">DANJOSHI\'S RAINBOW RECORD CLUB!</h1>'+
+            '<div class="home-tagline">A LITTLE BIT OF EVERYTHING. A WHOLE LOT OF LOVE. ♡</div>'+
+          '</div>'+
+          '<div class="home-masthead-sparkles" aria-hidden="true">✦ ♡ ✧</div>'+
+        '</header>'+
+        '<div class="home-rainbow" aria-hidden="true"></div>'+
         '<section class="turntable-hero">'+
           '<div class="vinyl-disc" aria-hidden="true"></div>'+
           '<div class="turntable-copy">'+
@@ -1715,11 +1811,19 @@ button {
               '<button class="px" data-a="play-recents" '+(S.recents.length?'':'disabled')+'>PLAY RECENTS</button>'+
             '</div>'+
           '</div>'+
+          '<aside class="home-side-note">'+
+            '<strong>♡ YOUR MUSIC, YOUR RULES ♡</strong>'+
+            '<span>NO SKIPS IN THIS HOUSE.</span>'+
+            '<div class="home-stats">'+
+              '<span class="home-stat">'+S.likes.length+' LIKES</span>'+
+              '<span class="home-stat">'+S.recents.length+' RECENTS</span>'+
+            '</div>'+
+          '</aside>'+
         '</section>'+
-        '<div class="crate-section-label"><span>VINYL CRATE</span><span>TAP DISC TO OPEN</span></div>'+
+        '<div class="crate-section-label"><strong>✦ PICK YOUR VINYL CRATE ✦</strong><span>7 COLLECTIONS · TAP A RECORD TO OPEN</span></div>'+
         '<div class="home">'+
           records.map(function(r){
-            return '<button type="button" class="record-btn" data-a="view" data-v="'+r.v+'">'+
+            return '<button type="button" class="record-btn" data-a="view" data-v="'+r.v+'" aria-label="Open '+esc(r.label)+'">'+
               '<span class="record-platter" aria-hidden="true">'+
                 '<span class="record-label-sticker">'+
                   '<span class="record-tag">'+esc(r.tag)+'</span>'+
@@ -1730,6 +1834,8 @@ button {
             '</button>';
           }).join('')+
         '</div>'+
+        '<div class="home-rainbow" aria-hidden="true"></div>'+
+        '<div class="home-tagline" style="text-align:center">✧ THANK YOU FOR VISITING MY LITTLE CORNER OF THE INTERNET ♡ ✧</div>'+
       '</div>';
   }
   function renderAlbums(){
