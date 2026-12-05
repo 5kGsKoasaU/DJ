@@ -9823,7 +9823,6 @@
     };
 
     // Focus Mode: silence gadgets, keep the desk/notebook station available, and send the robot to care for pets.
-    const focusModeButton = $('#focusModeBtn');
     function setFocusMode(active) {
       active = !!active;
       if (active === focusModeActive) return;
@@ -9854,7 +9853,6 @@
         focusRobotState.x = desk ? desk.x - 82 : MAIN_ROOM_CENTER;
         focusRobotState.y = desk ? desk.y + 3 : PROP_BASE_Y;
         ensureFocusRobot();
-        if (focusModeButton) { focusModeButton.classList.add('on'); focusModeButton.setAttribute('aria-pressed', 'true'); focusModeButton.title = 'Exit focus mode'; }
         say('Focus Mode is on. The care bot has everything else handled. Your desk is all yours.', 4200);
       } else {
         focusModeActive = false;
@@ -9866,7 +9864,6 @@
         delete world.dataset.focusMode;
         focusRobotState.task = null; focusRobotState.phase = 'idle';
         if (focusRobotState.el) { focusRobotState.el.remove(); focusRobotState.el = null; }
-        if (focusModeButton) { focusModeButton.classList.remove('on'); focusModeButton.setAttribute('aria-pressed', 'false'); focusModeButton.title = 'Focus mode'; }
         resumeBackgroundMedia(focusInterruptedMediaKeys);
         focusInterruptedMediaKeys = [];
         clearTimeout(focusBgmResumeTimer);
@@ -9877,10 +9874,6 @@
         say('Focus Mode off. Your room is yours again.', 2400);
       }
     }
-    if (focusModeButton) focusModeButton.addEventListener('click', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      setFocusMode(!focusModeActive);
-    });
 
     // Add a visual clock chime control and the new props to the world candidate list.
     // 10.12 Final world-action routing and presentation.
@@ -9976,7 +9969,6 @@
     .poster-preview-row { display:flex; align-items:center; gap:12px; margin:10px 0; padding:8px; border:2px dashed #c6b4d9; background:#fff7ed; font:6px 'Press Start 2P','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Segoe UI Symbol','Noto Sans Symbols 2',monospace; }
     .poster-preview { max-width:150px; max-height:110px; display:grid; place-items:center; margin-left:auto; overflow:hidden; }
     .poster-preview svg { max-width:100%; max-height:110px; width:auto; height:auto; image-rendering:pixelated; }
-    .focus-mode-button.on { background:#d8f8e1; box-shadow:0 0 0 2px #6ee7b7, 3px 3px 0 #2c3e50; }
     .focus-care-robot { position:absolute; z-index:2147483001; width:50px; display:flex; flex-direction:column; align-items:center; gap:1px; pointer-events:none; filter:drop-shadow(2px 3px 0 rgba(44,62,80,.25)); }
     .focus-care-bot { display:block; font:72.5px/1 sans-serif; animation:focusBotBob .55s steps(2,end) infinite alternate; }
     .focus-care-robot small { padding:2px 3px; border:1px solid #2c3e50; background:#e4f8ef; color:#2c3e50; font:5px 'Press Start 2P','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Segoe UI Symbol','Noto Sans Symbols 2',monospace; white-space:nowrap; }
@@ -10939,15 +10931,14 @@
   #bottomDrawerBar .character-quick-menu-title { padding:6px 3px 15px !important; font-size:27px !important; }
   #bottomDrawerBar .character-quick-menu .pxb { padding:21px 15px !important; font-size:36px !important; }
 
-  /* Build / Options / Focus: double the button, icon and spacing dimensions. */
+  /* Build / Options: enlarged HUD buttons and spacing. */
   .hud { gap:16px !important; }
-  .hud #buildBtn.sq, .hud #optionsBtn.sq, .hud #focusModeBtn.sq {
+  .hud #buildBtn.sq, .hud #optionsBtn.sq {
     width:76px !important; min-width:76px !important; height:76px !important; min-height:76px !important;
   }
   .hud #buildBtn.sq svg, .hud #optionsBtn.sq svg {
     width:132px !important; height:132px !important; max-width:none !important; max-height:none !important;
   }
-  .hud #focusModeBtn.sq { font-size:36px !important; line-height:1 !important; }
 
   /* Left / center / right camera shortcuts: 3x button footprint and glyph. */
   /* Place the camera shortcuts opposite the left-side HUD controls. */
