@@ -9856,7 +9856,6 @@
           closeInteractionChooser();
           // Pomodoro remains independent of the room's Focus Mode toggle.
           try { if (clockChimeOn) { clockChimeOn = false; localStorage.setItem(CLOCK_CHIME_KEY, 'false'); } } catch (_) { }
-          if (state.lampLit) { state.lampLit = false; renderProp(PROP_BY_ID.lamp); placeGlows(); save(); }
           clearTimeout(focusBgmResumeTimer); focusBgmResumeTimer = 0; fadeBgmTo(0, () => bgm.pause());
         } catch (error) {
           console.warn('Focus Mode activated, but some room cleanup did not complete:', error);
@@ -9886,7 +9885,7 @@
     // 10.12 Final world-action routing and presentation.
     const previousActivateForFeatures = activateWorldTarget;
     activateWorldTarget = function (target) {
-      if (focusModeActive && !(target?.type === 'prop' && ['desk', 'notebook'].includes(target.id))) return;
+      if (focusModeActive && !(target?.type === 'prop' && ['desk', 'notebook', 'alarmClock'].includes(target.id))) return;
       if (target?.type === 'prop') {
         if (target.id === 'desk') { setFocusMode(!focusModeActive); retroSfx.play('switch'); return; }
         if (target.id === 'television') { openTelevision(target.instanceId || null); return; }
@@ -9985,7 +9984,8 @@
     @keyframes focusBotWork { to { transform:rotate(8deg) translateY(-2px); } }
     #world[data-focus-mode="true"] .prop { pointer-events:none !important; cursor:default !important; }
     #world[data-focus-mode="true"] .prop[data-id="desk"],
-    #world[data-focus-mode="true"] .prop[data-id="notebook"] { pointer-events:auto !important; cursor:pointer !important; }
+    #world[data-focus-mode="true"] .prop[data-id="notebook"],
+    #world[data-focus-mode="true"] .prop[data-id="alarmClock"] { pointer-events:auto !important; cursor:pointer !important; }
     #world[data-focus-mode="true"] .npc,
     #world[data-focus-mode="true"] .claw,
     #world[data-focus-mode="true"] .tama-pet,
