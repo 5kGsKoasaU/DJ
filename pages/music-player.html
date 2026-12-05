@@ -20,7 +20,7 @@
   --lilac: #d3c5ee;
   --cream: #fff9f3;
   --panel: rgba(255, 249, 253, 0.96);
-  --wine: #421d32;
+  --wine: #6b2948;
   --shadow: 3px 3px 0 #8b6686;
   --shadow-lg: 4px 4px 0 #8b6686
 }
@@ -50,7 +50,12 @@ button {
   flex-direction: column;
   gap: 9px;
   padding: clamp(8px, 1.4vw, 15px);
-  background: #fff9f3
+  background:
+    radial-gradient(circle at 7% 9%, rgba(255, 191, 220, .82) 0, transparent 28%),
+    radial-gradient(circle at 92% 7%, rgba(199, 190, 239, .76) 0, transparent 30%),
+    radial-gradient(circle at 85% 88%, rgba(183, 226, 220, .72) 0, transparent 29%),
+    radial-gradient(circle at 12% 90%, rgba(249, 224, 166, .68) 0, transparent 28%),
+    linear-gradient(135deg, #fff4f8 0%, #fff8e9 26%, #effaf3 52%, #eff6ff 76%, #f8efff 100%)
 }
 
 #content {
@@ -227,11 +232,11 @@ button {
   width: clamp(82px, 11vw, 132px);
   height: clamp(82px, 11vw, 132px);
   flex: 0 0 auto;
-  border: 4px solid #654052;
+  border: 4px solid #8b4566;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #f5c4df 0 17%, #421d32 17.5% 20%, transparent 20.5%),
-    repeating-radial-gradient(circle, #51263e 0 2px, #421d32 2px 4px, #351729 4px 6px);
+    radial-gradient(circle, #f5c4df 0 17%, #6b2948 17.5% 20%, transparent 20.5%),
+    repeating-radial-gradient(circle, #7b3456 0 2px, #6b2948 2px 4px, #542039 4px 6px);
   box-shadow: 3px 4px 0 #9a7697, inset 0 0 0 5px rgba(255,255,255,.07)
 }
 .vinyl-disc::before {
@@ -335,9 +340,9 @@ button {
   position:relative;
   width:clamp(112px,min(23vw,28vh),210px);
   height:clamp(112px,min(23vw,28vh),210px);
-  border:4px solid #694254;
+  border:4px solid #8b4566;
   border-radius:50%;
-  background:repeating-radial-gradient(circle,#51263e 0 2px,#421d32 2px 4px,#351729 4px 6px);
+  background:repeating-radial-gradient(circle,#7b3456 0 2px,#6b2948 2px 4px,#542039 4px 6px);
   box-shadow:4px 5px 0 #a17a9a,inset 0 0 0 5px rgba(255,255,255,.035);
   display:grid;
   place-items:center;
