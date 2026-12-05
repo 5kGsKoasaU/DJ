@@ -1276,6 +1276,67 @@ button {
   display: none
 }
 
+/* More comfortable desktop reading and click targets; viewport remains full-size. */
+@media (min-width: 900px) {
+  #app { gap: 12px; padding: clamp(14px, 1.6vw, 24px) }
+  #nowPlayingBar { gap: 12px; padding: 11px 15px }
+  .now-playing-indicator { font-size: 9px; padding: 7px 9px }
+  .now-playing-copy { font-size: 13px }
+
+  .home-scroll { gap: 22px; padding: 5px 5px 18px }
+  .home-masthead { padding: clamp(20px, 2.2vw, 30px) }
+  .home-eyebrow { font-size: 11px }
+  .home-title { font-size: clamp(25px, 2.7vw, 34px) }
+  .home-tagline { font-size: 13px }
+  .home-masthead-sparkles { font-size: 34px }
+  .turntable-hero { gap: 30px; padding: 25px }
+  .vinyl-disc { width: 150px; height: 150px }
+  .deck-tag { font-size: 11px }
+  .deck-title { font-size: clamp(16px, 1.6vw, 20px) }
+  .deck-sub { font-size: 13px }
+  .home-side-note { gap: 11px; padding: 14px }
+  .home-side-note strong { font-size: 11px }
+  .home-side-note span { font-size: 12px }
+  .home-stat { font-size: 10px; padding: 7px 9px }
+  .crate-section-label { font-size: 10px }
+  .crate-section-label strong { font-size: 12px }
+  .crate-section-label span:last-child { font-size: 10px }
+  .home { gap: 30px 26px }
+  .record-platter { width: clamp(170px, 15vw, 230px); height: clamp(170px, 15vw, 230px) }
+  .record-tag { font-size: 10px }
+  .record-hole { width: 15px; height: 15px }
+  .record-caption { font-size: 11px; padding: 8px 12px }
+
+  .back { gap: 12px }
+  .back h2 { font-size: 17px }
+  .panel { gap: 12px; padding: 14px }
+  .note { font-size: 13px }
+  .status { font-size: 12px; padding: 9px 12px }
+  .list { gap: 8px }
+  .entry { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; min-height: 64px; padding: 7px 10px }
+  .entry img, .placeholder { width: 56px; height: 56px }
+  .copy { gap: 5px }
+  .copy strong { font-size: 13px }
+  .copy small { font-size: 11px }
+  .resolved-details { font-size: 10px }
+  .song-like { width: 42px; height: 42px; font-size: 30px }
+  .px { font-size: 10px; padding: 10px 12px }
+  .search { gap: 10px }
+  .search input { padding: 12px; font-size: 15px }
+  .pages span { font-size: 11px }
+  .album-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px }
+  .album-card { gap: 9px; padding: 10px }
+  .album-card strong { font-size: 13px }
+  .album-card small { font-size: 11px }
+  .album-detail img, .album-detail .album-art-placeholder { width: 84px; height: 84px; flex-basis: 84px }
+  .channels { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 11px }
+  .channel-card { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 9px }
+  .channel-card img, .channel-placeholder { width: 92px; height: 72px }
+  .channel-copy strong { font-size: 13px }
+  .channel-copy small, .channel-copy .romanized { font-size: 11px }
+  .player-notice { padding: 9px 13px; font-size: 11px }
+}
+ 
 @media (max-width: 760px) {
   .turntable-hero {grid-template-columns:auto minmax(0,1fr)}
   .home-side-note {grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
