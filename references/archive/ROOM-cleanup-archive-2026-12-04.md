@@ -337,3 +337,14 @@ No app launch handlers or global capture listeners were changed. The robot's exi
 The room HUD contains only the Build Mode and Options buttons; the old `#focusModeBtn` element had already been removed. The Focus Mode feature still queried that missing element, conditionally updated its active state, attempted to attach a click listener, and retained CSS rules for its appearance and size. Those references were inert because the query returned `null`, but they left the feature coupled to a control that no longer exists.
 
 Removed the unused button lookup, button-state updates, click-listener registration, and button-only CSS. The `setFocusMode()` function remains in place and is still called by the desk's dedicated world-click route. The desk trigger, Focus Mode state transitions, robot behavior, and intentional Build/Options disabling while Focus Mode is active were not changed.
+
+
+## 18. Commit Focus Mode state before cleanup
+
+**Original location:** `references/ROOM.html`, `setFocusMode(true)`.
+
+The activation path previously set `roomAudioBlocked = true` and then ran UFO, media, drawer, dialogue, lamp, and BGM cleanup before setting `focusModeActive`, applying the Focus Mode CSS state, creating the care robot, and displaying the activation dialogue. A synchronous failure in any intermediate cleanup step could therefore leave room audio blocked while the actual mode and all visible feedback remained inactive.
+
+The activation sequence now commits `focusModeActive`, the root/world state markers, the robot's initial position, and the activation dialogue immediately after blocking audio. The remaining cleanup runs afterward inside a guarded block. If a cleanup operation fails, the error is logged but the mode remains visibly and functionally active rather than silently stopping halfway through.
+
+No click handlers, prop dispatchers, app launch handlers, robot task logic, or Focus Mode exit behavior were changed.
