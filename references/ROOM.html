@@ -7838,12 +7838,16 @@
         return;
       }
       if (ufoOpen || e.target.closest('#interactionChooser')) return;
-      // Dedicated desk control; retain the regular world hit-testing for other props.
+      // The desk is a dedicated Focus Mode control. Toggle it directly rather
+      // than routing through the general prop dispatcher, whose wrappers are
+      // extended by several later feature bundles.
       const clickedDesk = e.target.closest('.prop[data-id="desk"]');
       if (clickedDesk) {
         e.preventDefault(); e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        activateWorldTarget({ id: 'desk', type: 'prop', label: 'DESK + CHAIR' });
+        startAudio();
+        setFocusMode(!focusModeActive);
+        retroSfx.play('switch');
         return;
       }
       const worldPosition = worldPoint(e.clientX, e.clientY);
