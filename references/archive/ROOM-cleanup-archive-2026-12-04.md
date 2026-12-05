@@ -367,3 +367,12 @@ if (state.lampLit) { state.lampLit = false; renderProp(PROP_BY_ID.lamp); placeGl
 ```
 
 The Focus Mode interaction allowlist now includes `desk`, `notebook`, and `alarmClock`. No Pomodoro timer logic, notebook data, or lamp click behavior was rewritten.
+
+
+## 20. Rebuild the Pomodoro menu panel before opening it
+
+**Original location:** `references/ROOM.html`, `buildPomodoroPropDrawer()`.
+
+The Pomodoro drawer replaces its contents with `innerHTML` each time it opens or refreshes. Standard room menus place their content inside a `.room-menu-panel`, maintained by a MutationObserver. Because that observer runs asynchronously, the first open could expose the rebuilt drawer before its panel structure had been restored.
+
+Added a synchronous `ensureRoomMenuPanel(timerDrawer)` call immediately after rebuilding the Pomodoro contents and before opening/styling the drawer. This keeps the shared overlay structure in place at the moment the clock is clicked. The Pomodoro controls and timer behavior are unchanged.
