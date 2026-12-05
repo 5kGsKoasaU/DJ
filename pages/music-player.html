@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink: #59364f;
+  --ink: #171717;
   --ink-soft: #866b87;
   --plum: #98618f;
   --pink: #f4a9d1;
@@ -20,9 +20,9 @@
   --lilac: #d3c5ee;
   --cream: #fff9f3;
   --panel: rgba(255, 249, 253, 0.96);
-  --wine: #6b2948;
-  --shadow: 3px 3px 0 #8b6686;
-  --shadow-lg: 4px 4px 0 #8b6686
+  --wine: #111111;
+  --shadow: 3px 3px 0 #171717;
+  --shadow-lg: 4px 4px 0 #171717
 }
 * {
   box-sizing: border-box
@@ -99,10 +99,10 @@ button {
   gap: 9px;
   min-width: 0;
   padding: 8px 11px;
-  border: 2px solid #9d7298;
+  border: 2px solid #171717;
   border-radius: 10px;
   background: linear-gradient(100deg, #ffe0ee, #fff0c8 25%, #e1f4df 50%, #dff0fc 75%, #eee3ff);
-  box-shadow: 2px 3px 0 #9d7298, inset 0 1px 0 #fff;
+  box-shadow: 2px 3px 0 #171717, inset 0 1px 0 #fff;
   overflow: hidden
 }
 #nowPlayingBar[hidden] {display:none}
@@ -172,13 +172,13 @@ button {
   justify-content: space-between;
   gap: 12px;
   padding: clamp(13px, 2vw, 22px);
-  border: 3px solid #956b91;
+  border: 3px solid #171717;
   border-radius: 13px 13px 5px 5px;
   background:
     radial-gradient(circle at 8% 25%, rgba(255,255,255,.85) 0 3px, transparent 4px),
     radial-gradient(circle at 91% 70%, rgba(255,255,255,.8) 0 4px, transparent 5px),
     linear-gradient(110deg, #f8c9df 0%, #f9dfb6 22%, #f7efb9 40%, #ccebd2 60%, #c8e3f4 79%, #d9c9ef 100%);
-  box-shadow: 4px 4px 0 #a17a9a
+  box-shadow: 4px 4px 0 #171717
 }
 .home-masthead-copy {min-width:0}
 .home-eyebrow {
@@ -222,24 +222,24 @@ button {
   align-items: center;
   gap: clamp(12px, 2vw, 24px);
   padding: clamp(13px, 2vw, 21px);
-  border: 3px solid #9a7697;
+  border: 3px solid #171717;
   border-radius: 8px 18px 8px 18px;
   background:
     radial-gradient(circle at 94% 12%, rgba(255,255,255,.9) 0 3px, transparent 4px),
     linear-gradient(115deg, #fff8fc 0%, #fff8e9 35%, #f0faef 68%, #f0f5ff 100%);
-  box-shadow: 4px 4px 0 #a17a9a
+  box-shadow: 4px 4px 0 #171717
 }
 .vinyl-disc {
   position: relative;
   width: clamp(82px, 11vw, 132px);
   height: clamp(82px, 11vw, 132px);
   flex: 0 0 auto;
-  border: 4px solid #8b4566;
+  border: 4px solid #171717;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #f5c4df 0 17%, #6b2948 17.5% 20%, transparent 20.5%),
-    repeating-radial-gradient(circle, #7b3456 0 2px, #6b2948 2px 4px, #542039 4px 6px);
-  box-shadow: 3px 4px 0 #9a7697, inset 0 0 0 5px rgba(255,255,255,.07)
+    radial-gradient(circle, #f5c4df 0 17%, #111111 17.5% 20%, transparent 20.5%),
+    repeating-radial-gradient(circle, #292929 0 2px, #111111 2px 4px, #080808 4px 6px);
+  box-shadow: 3px 4px 0 #171717, inset 0 0 0 5px rgba(255,255,255,.07)
 }
 .vinyl-disc::before {
   content: "✦";
@@ -259,7 +259,7 @@ button {
   margin: -4.5px 0 0 -4.5px;
   border-radius: 50%;
   background: #fff5dc;
-  border: 2px solid #6d4968
+  border: 2px solid #171717
 }
 .turntable-copy {min-width:0;display:flex;flex-direction:column;gap:6px}
 .deck-tag {
@@ -342,10 +342,10 @@ button {
   position:relative;
   width:clamp(112px,min(23vw,28vh),210px);
   height:clamp(112px,min(23vw,28vh),210px);
-  border:4px solid #8b4566;
+  border:4px solid #171717;
   border-radius:50%;
-  background:repeating-radial-gradient(circle,#7b3456 0 2px,#6b2948 2px 4px,#542039 4px 6px);
-  box-shadow:4px 5px 0 #a17a9a,inset 0 0 0 5px rgba(255,255,255,.035);
+  background:repeating-radial-gradient(circle,#292929 0 2px,#111111 2px 4px,#080808 4px 6px);
+  box-shadow:4px 5px 0 #171717,inset 0 0 0 5px rgba(255,255,255,.035);
   display:grid;
   place-items:center;
   transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
@@ -394,7 +394,7 @@ button {
 .record-hole {
   width:clamp(9px,1.1vw,13px);
   height:clamp(9px,1.1vw,13px);
-  border:2px solid #805d7d;
+  border:2px solid #171717;
   border-radius:50%;
   background:#fff8e8;
   box-shadow:0 1px 2px rgba(0,0,0,.18)
@@ -403,7 +403,7 @@ button {
   display:inline-block;
   max-width:100%;
   padding:6px 9px;
-  border:2px solid #a17a9a;
+  border:2px solid #171717;
   border-radius:5px 10px 5px 10px;
   background:linear-gradient(100deg,#fff4fa,#fff9e9 45%,#f1fbf1);
   box-shadow:2px 3px 0 #c39ab8;
@@ -429,7 +429,7 @@ button {
 .record-btn:hover .record-platter,
 .record-btn:focus-visible .record-platter {
   transform:translateY(-5px) rotate(-3deg);
-  box-shadow:5px 8px 0 #a17a9a,0 0 0 5px rgba(255,255,255,.62);
+  box-shadow:5px 8px 0 #171717,0 0 0 5px rgba(255,255,255,.62);
   filter:saturate(1.12)
 }
 .record-btn:hover .record-caption,
@@ -439,7 +439,7 @@ button {
 .record-btn:focus-visible {outline:2px dashed #a66d9c;outline-offset:3px}
 .record-btn:active .record-platter {
   transform:translate(2px,2px) scale(.98);
-  box-shadow:1px 1px 0 #a17a9a
+  box-shadow:1px 1px 0 #171717
 }
 @media (prefers-reduced-motion: no-preference) {
   .record-btn:hover .record-platter {animation:vinyl-wiggle .5s ease-in-out}
@@ -466,11 +466,11 @@ button {
   min-width: 44px;
   height: 44px;
   padding: 0;
-  border: 2px solid #68445f;
+  border: 2px solid #171717;
   border-radius: 50%;
   background: linear-gradient(145deg, #fffdf9, #ffd9eb);
-  box-shadow: 2px 3px 0 #68445f;
-  color: #68445f;
+  box-shadow: 2px 3px 0 #171717;
+  color: #171717;
   font: bold 23px/1 Arial, sans-serif;
   transition: transform .14s ease, box-shadow .14s ease, background .14s ease
 }
@@ -478,11 +478,11 @@ button {
 .wrapped-yearbar .px:focus-visible:not(:disabled) {
   background: linear-gradient(145deg, #fff0a8, #ffc4df);
   transform: translateY(-3px);
-  box-shadow: 2px 6px 0 #68445f
+  box-shadow: 2px 6px 0 #171717
 }
 .wrapped-yearbar .px:active:not(:disabled) {
   transform: translate(1px, 2px);
-  box-shadow: 1px 1px 0 #68445f
+  box-shadow: 1px 1px 0 #171717
 }
 .wrapped-yearbar .px:disabled {
   opacity: .3
@@ -495,15 +495,15 @@ button {
   min-width: clamp(132px, 24vw, 194px);
   min-height: 72px;
   padding: 9px 20px;
-  border: 3px solid #68445f;
+  border: 3px solid #171717;
   outline: 1px dashed rgba(255,255,255,.85);
   outline-offset: -7px;
   background:
     radial-gradient(circle at 15% 18%, rgba(255,255,255,.8) 0 2px, transparent 3px),
     radial-gradient(circle at 84% 78%, rgba(255,255,255,.7) 0 2px, transparent 3px),
     linear-gradient(135deg, #ffacd2 0%, #ffe6a3 48%, #b9efd0 100%);
-  box-shadow: 4px 5px 0 #68445f;
-  color: #56334f;
+  box-shadow: 4px 5px 0 #171717;
+  color: #171717;
   font: 900 clamp(25px, 5vw, 39px)/1.1 'Press Start 2P', monospace;
   text-align: center;
   letter-spacing: -2px;
@@ -566,7 +566,7 @@ button {
   position: relative;
   z-index: 1;
   margin: 0 auto;
-  color: #553e5c;
+  color: #171717;
   font: bold 11px/1.6 monospace;
   text-align: center
 }
@@ -646,7 +646,7 @@ button {
 }
 .wrapped-top-row .wrapped-crown {
   background: #ffe066;
-  color: #55334c;
+  color: #171717;
   border-color: var(--ink)
 }
 .wrapped-crown {
@@ -739,7 +739,7 @@ button {
   max-height: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border: 2px solid #68445f;
+  border: 2px solid #171717;
   border-radius: 3px
 }
 .wrapped-list .wrapped-card .copy {
