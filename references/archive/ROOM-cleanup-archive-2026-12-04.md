@@ -318,3 +318,13 @@ The previous rollback removed the desk's pointer-event exception along with the 
 The correction restores pointer events only to the desk and notebook while Focus Mode is active. The existing world-level desk click route remains in place; the document-level click listener remains sound-only. All other props, the NPC, claw, pets, and pet cleanup remain non-interactive during Focus Mode as intended. Exiting through the desk restores normal room interactions, including UFO catcher, dress-up, and music.
 
 No interaction handlers were moved or removed.
+
+## 16. Make the desk Focus Mode trigger independent of the prop dispatcher
+
+**Original location:** `references/ROOM.html`, the world-level click handler for `.prop[data-id="desk"]`.
+
+The desk's dedicated click route previously passed its action through the general `activateWorldTarget()` dispatcher. That dispatcher is extended by multiple feature bundles, while Focus Mode itself is owned by the room extension bundle. This added an unnecessary dependency to the one control that must always remain available to enter and exit Focus Mode.
+
+The desk click now calls `setFocusMode(!focusModeActive)` directly, after starting audio and before playing its switch sound. It no longer depends on the prop dispatcher or its wrapper order. The regular dispatcher remains unchanged for all other props, and the existing Focus Mode restrictions on the other apps remain intentional while the mode is active.
+
+No app launch handlers or global capture listeners were changed. The robot's existing animation loop and creation logic were also left intact; this change isolates the desk trigger first so its activation can be verified without introducing another app-startup regression.
