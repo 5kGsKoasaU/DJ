@@ -1409,6 +1409,126 @@ button {
     font-size: 11px
   }
 }
+/* Unified homepage layout: consistent widths, alignment, and collection rhythm. */
+.home-scroll {
+  align-items: center;
+  gap: clamp(14px, 2.2vh, 22px);
+}
+.home-masthead,
+.home-rainbow,
+.turntable-hero,
+.crate-section-label,
+.home {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.home-masthead {
+  min-height: 112px;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 64px;
+}
+.home-masthead-copy {
+  width: 100%;
+}
+.home-masthead-sparkles {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%) rotate(7deg);
+}
+.home-rainbow {
+  height: 7px;
+}
+.turntable-hero {
+  grid-template-columns: 148px minmax(0, 1fr) 220px;
+  gap: 22px;
+  min-height: 190px;
+  padding: 20px 24px;
+}
+.vinyl-disc {
+  width: 140px;
+  height: 140px;
+  justify-self: center;
+}
+.turntable-copy {
+  min-width: 0;
+}
+.home-side-note {
+  min-width: 0;
+}
+.crate-section-label {
+  padding: 0 4px;
+  min-height: 28px;
+}
+.home {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 28px 22px;
+  padding: 6px 0 14px;
+}
+.record-btn {
+  flex: 0 1 calc(25% - 18px);
+  max-width: 260px;
+  min-width: 0;
+  gap: 12px;
+  padding: 6px 5px 8px;
+}
+.record-platter {
+  width: clamp(150px, 13vw, 190px);
+  height: clamp(150px, 13vw, 190px);
+}
+.record-caption {
+  min-height: 38px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 9px;
+}
+.home-scroll > .home-tagline:last-child {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2px 8px 8px;
+}
+@media (max-width: 900px) {
+  .turntable-hero {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .vinyl-disc { width: 108px; height: 108px }
+  .home-side-note {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .home-side-note .home-stats { justify-content: flex-end }
+  .record-btn { flex-basis: calc(33.333% - 16px) }
+  .record-platter { width: clamp(132px, 18vw, 174px); height: clamp(132px, 18vw, 174px) }
+}
+@media (max-width: 680px) {
+  .home-masthead { min-height: 0; padding: 15px 42px 15px 14px }
+  .home-masthead-sparkles { right: 10px; font-size: 17px }
+  .turntable-hero { grid-template-columns: 66px minmax(0, 1fr); gap: 10px; padding: 12px }
+  .vinyl-disc { width: 64px; height: 64px }
+  .home-side-note { grid-column: 1 / -1; flex-wrap: wrap }
+  .record-btn { flex-basis: calc(50% - 8px); max-width: 220px; gap: 9px }
+  .record-platter { width: clamp(108px, 31vw, 148px); height: clamp(108px, 31vw, 148px) }
+  .record-caption { min-height: 36px; font-size: 7px }
+  .crate-section-label { align-items: flex-start; flex-direction: column; gap: 4px }
+}
+@media (max-width: 380px) {
+  .home { gap: 14px 6px }
+  .record-btn { flex-basis: calc(50% - 4px); padding-left: 1px; padding-right: 1px }
+  .record-platter { width: 106px; height: 106px }
+}
+
 /* Keep the pastel artwork, but make every interface text tone grayscale. */
 body, body * {
   color: #292929 !important
