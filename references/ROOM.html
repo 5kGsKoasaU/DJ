@@ -9667,6 +9667,9 @@
           </div>
           <p class="dr-hint">Focus and break sessions switch automatically. Your cycle count stays visible here.</p>
         </section>`;
+      // Rebuild the shared menu panel synchronously before opening the drawer.
+      // The MutationObserver is asynchronous and can leave the first open unwrapped.
+      ensureRoomMenuPanel(timerDrawer);
       decorateRetroIcons(timerDrawer);
       updatePomoUi();
     }
