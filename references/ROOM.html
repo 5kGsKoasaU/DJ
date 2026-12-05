@@ -7855,7 +7855,7 @@
         // In Focus Mode, only the desk/chair toggle and personal notebook remain interactive.
         e.preventDefault(); e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        const focusTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && ['desk', 'notebook'].includes(item.id));
+        const focusTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && ['desk', 'notebook', 'alarmClock'].includes(item.id));
         if (focusTarget) activateWorldTarget(focusTarget);
         return;
       }
