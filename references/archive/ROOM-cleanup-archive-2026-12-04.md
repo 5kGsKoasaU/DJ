@@ -307,3 +307,14 @@ No existing feature behavior was intentionally removed. The ordinary world hit-t
 ## 14. Roll back the document-capture desk click experiment
 
 The document-level capture-handler experiment in section 13 was reverted after it caused regressions in other room apps (UFO catcher, dress-up, and music). The desk-specific routing has been returned to the world click handler, and the document-level click listener is back to its original sound-only responsibility. The desk pointer-event exception added for this experiment was also removed. Section 13 is retained as a record of the attempted approach, not as current implementation guidance.
+
+
+## 15. Restore the desk as the Focus Mode exit control
+
+**Original location:** `references/ROOM.html`, Focus Mode CSS in the runtime feature stylesheet.
+
+The previous rollback removed the desk's pointer-event exception along with the document-capture experiment. That left a mismatch: the world click handler still had a direct `.prop[data-id="desk"]` route and the Focus Mode action wrapper still allowed the desk, but CSS made every prop—including the desk—ignore pointer input. As a result, Focus Mode could be entered but not exited by clicking the desk. Since Focus Mode intentionally disables other room props, this also made the UFO catcher, closet/dress-up, and record-player/music controls appear unavailable until Focus Mode was exited.
+
+The correction restores pointer events only to the desk and notebook while Focus Mode is active. The existing world-level desk click route remains in place; the document-level click listener remains sound-only. All other props, the NPC, claw, pets, and pet cleanup remain non-interactive during Focus Mode as intended. Exiting through the desk restores normal room interactions, including UFO catcher, dress-up, and music.
+
+No interaction handlers were moved or removed.
