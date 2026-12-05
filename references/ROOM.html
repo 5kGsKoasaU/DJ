@@ -9832,19 +9832,9 @@
         const ufoBgmWasPlaying = ufoShouldResumeBgm;
         const wasUfoOpen = ufoOpen;
         const interruptedByUfo = ufoInterruptedMediaKeys.slice();
+        // Commit the active state and visible feedback before running cleanup.
+        // If a drawer/media cleanup fails, Focus Mode must not be left half-active.
         roomAudioBlocked = true;
-        if (ufoOpen) closeUfo();
-        if (roomPrizeOverlay && roomPrizeOverlay.classList.contains('show')) closeRoomPrizeAlbum();
-        focusInterruptedMediaKeys = interruptedByUfo.length ? interruptedByUfo : pauseBackgroundMedia();
-        focusShouldResumeBgm = audioWanted && !audioPrefs.muted &&
-          (wasUfoOpen ? ufoBgmWasPlaying : !bgm.paused);
-        closeAllDrawers();
-        if (dialogueOpen) endDialogue();
-        closeInteractionChooser();
-        // Pomodoro remains independent of the room's Focus Mode toggle.
-        try { if (clockChimeOn) { clockChimeOn = false; localStorage.setItem(CLOCK_CHIME_KEY, 'false'); } } catch (_) { }
-        if (state.lampLit) { state.lampLit = false; renderProp(PROP_BY_ID.lamp); placeGlows(); save(); }
-        clearTimeout(focusBgmResumeTimer); focusBgmResumeTimer = 0; fadeBgmTo(0, () => bgm.pause());
         focusModeActive = true;
         document.documentElement.classList.add('room-focus-active');
         world.dataset.focusMode = 'true';
@@ -9854,6 +9844,23 @@
         focusRobotState.y = desk ? desk.y + 3 : PROP_BASE_Y;
         ensureFocusRobot();
         say('Focus Mode is on. The care bot has everything else handled. Your desk is all yours.', 4200);
+
+        try {
+          if (ufoOpen) closeUfo();
+          if (roomPrizeOverlay && roomPrizeOverlay.classList.contains('show')) closeRoomPrizeAlbum();
+          focusInterruptedMediaKeys = interruptedByUfo.length ? interruptedByUfo : pauseBackgroundMedia();
+          focusShouldResumeBgm = audioWanted && !audioPrefs.muted &&
+            (wasUfoOpen ? ufoBgmWasPlaying : !bgm.paused);
+          closeAllDrawers();
+          if (dialogueOpen) endDialogue();
+          closeInteractionChooser();
+          // Pomodoro remains independent of the room's Focus Mode toggle.
+          try { if (clockChimeOn) { clockChimeOn = false; localStorage.setItem(CLOCK_CHIME_KEY, 'false'); } } catch (_) { }
+          if (state.lampLit) { state.lampLit = false; renderProp(PROP_BY_ID.lamp); placeGlows(); save(); }
+          clearTimeout(focusBgmResumeTimer); focusBgmResumeTimer = 0; fadeBgmTo(0, () => bgm.pause());
+        } catch (error) {
+          console.warn('Focus Mode activated, but some room cleanup did not complete:', error);
+        }
       } else {
         focusModeActive = false;
         roomAudioBlocked = false;
