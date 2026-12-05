@@ -328,3 +328,12 @@ The desk's dedicated click route previously passed its action through the genera
 The desk click now calls `setFocusMode(!focusModeActive)` directly, after starting audio and before playing its switch sound. It no longer depends on the prop dispatcher or its wrapper order. The regular dispatcher remains unchanged for all other props, and the existing Focus Mode restrictions on the other apps remain intentional while the mode is active.
 
 No app launch handlers or global capture listeners were changed. The robot's existing animation loop and creation logic were also left intact; this change isolates the desk trigger first so its activation can be verified without introducing another app-startup regression.
+
+
+## 17. Remove orphaned Focus Mode HUD-button references
+
+**Original location:** `references/ROOM.html`, the Focus Mode extension and its late feature stylesheet.
+
+The room HUD contains only the Build Mode and Options buttons; the old `#focusModeBtn` element had already been removed. The Focus Mode feature still queried that missing element, conditionally updated its active state, attempted to attach a click listener, and retained CSS rules for its appearance and size. Those references were inert because the query returned `null`, but they left the feature coupled to a control that no longer exists.
+
+Removed the unused button lookup, button-state updates, click-listener registration, and button-only CSS. The `setFocusMode()` function remains in place and is still called by the desk's dedicated world-click route. The desk trigger, Focus Mode state transitions, robot behavior, and intentional Build/Options disabling while Focus Mode is active were not changed.
