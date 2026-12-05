@@ -348,3 +348,22 @@ The activation path previously set `roomAudioBlocked = true` and then ran UFO, m
 The activation sequence now commits `focusModeActive`, the root/world state markers, the robot's initial position, and the activation dialogue immediately after blocking audio. The remaining cleanup runs afterward inside a guarded block. If a cleanup operation fails, the error is logged but the mode remains visibly and functionally active rather than silently stopping halfway through.
 
 No click handlers, prop dispatchers, app launch handlers, robot task logic, or Focus Mode exit behavior were changed.
+
+
+## 19. Keep the lamp independent and preserve desk tools during Focus Mode
+
+**Original location:** `references/ROOM.html`, `setFocusMode()`, the final prop-action wrapper, and Focus Mode pointer-event rules.
+
+Three Focus Mode interaction issues were corrected:
+
+- Focus Mode no longer changes `state.lampLit`, redraws the lamp, or saves a lamp-state change. The lamp's saved on/off state is now changed only by clicking the lamp itself (apart from loading its saved state).
+- The alarm-clock prop is now an allowed Focus Mode interaction, so its existing Pomodoro drawer and controls remain usable while Focus Mode is active.
+- The notebook remains an allowed Focus Mode interaction, with pointer events explicitly enabled alongside the desk and alarm clock. Its existing notes and task-list actions remain unchanged.
+
+The previous Focus Mode cleanup line that switched the lamp off was removed:
+
+```js
+if (state.lampLit) { state.lampLit = false; renderProp(PROP_BY_ID.lamp); placeGlows(); save(); }
+```
+
+The Focus Mode interaction allowlist now includes `desk`, `notebook`, and `alarmClock`. No Pomodoro timer logic, notebook data, or lamp click behavior was rewritten.
