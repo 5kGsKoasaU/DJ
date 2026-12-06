@@ -45,6 +45,7 @@ Important relationships:
 - Prop definitions are resolved through shared catalogue/lookup structures. Extension props must become visible to the same placement, rendering and inventory paths as base props.
 - Placed furniture is represented by instance records as well as prop IDs. Instance identity matters for multiple copies and for interfaces attached to a particular furniture instance.
 - Placement depends on prop kind, world bounds, support surfaces and the placement resolver. A prop's visual position alone does not describe its full placement behaviour.
+- Variant metadata is optional. Persistence, instance normalization, rendering and Build Mode must use the shared variant helpers rather than reading `prop.variants.length` directly. Props with `preserveColors: true` use fixed-color artwork: they retain their authored SVG colors, expose no variant swatches and normalize saved variants to `0`. Props without a `variants` array and without `preserveColors` retain the generic hue-filter variants.
 - Decorations can be attached to furniture/support surfaces and must be considered when moving, replacing or discarding their parent.
 - Build mode interacts with persistence, inventory, undo/redo, drag state, NPC sleeping/furniture relationships and attached interfaces.
 - The room preserves raw saved prop-instance records during load because extension props may be registered later in startup. The extension bundle then contributes additional definitions and reconciles the shared state.
