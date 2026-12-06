@@ -5656,9 +5656,9 @@
     // 10.1 Additional furniture and prop catalog.
     const EXTRA_PROPS = [
       {
-        id: 'bed', label: 'COUCH', kind: 'floor', w: 128, h: 108, y: PROP_BASE_Y, x: 642, z: 3, on: true,
+        id: 'bed', label: 'COUCH', kind: 'floor', w: 128, h: 92, y: PROP_BASE_Y, x: 642, z: 3, on: true,
         preserveColors: true,
-        draw: () => svg(128, 108, PROP_ART.couch.replace('<svg ', '<svg width="128" height="128" '))
+        draw: () => svg(128, 92, PROP_ART.couch.replace('<svg ', '<svg x="0" y="-16" width="128" height="128" '))
       },
       {
         id: 'displayShelf', label: 'DISPLAY SHELF', kind: 'wall', w: 112, h: 48, top: 158, y: 158, x: 520, z: 2, on: true,
@@ -5722,9 +5722,9 @@
         }
       },
       {
-        id: 'television', label: 'LIVESTREAM TELEVISION', kind: 'floor', w: 104, h: 104, y: PROP_BASE_Y, x: 790, z: 4, on: true,
+        id: 'television', label: 'LIVESTREAM TELEVISION', kind: 'floor', w: 142, h: 104, y: PROP_BASE_Y, x: 790, z: 4, on: true,
         preserveColors: true,
-        draw: () => PROP_ART.television.replace('<svg ', '<svg width="104" height="104" ')
+        draw: () => svg(142, 104, PROP_ART.television.replace('<svg ', '<svg x="19" y="0" width="104" height="104" '))
       },
       {
         id: 'artFrame', label: 'ART PICTURE FRAME', kind: 'wall', w: 108, h: 126, top: 72, y: 72, x: 690, z: 3, on: true,
@@ -9437,9 +9437,9 @@
         }
       },
       {
-        id: 'coffeeMachine', label: 'COFFEE MACHINE', kind: 'floor', w: 100, h: 100, y: PROP_BASE_Y, x: 340, z: 4, on: true,
+        id: 'coffeeMachine', label: 'COFFEE MACHINE', kind: 'floor', w: 76, h: 100, y: PROP_BASE_Y, x: 340, z: 4, on: true,
         preserveColors: true,
-        draw: () => PROP_ART.coffeeMachine.replace('<svg ', '<svg width="100" height="100" ')
+        draw: () => svg(76, 100, PROP_ART.coffeeMachine.replace('<svg ', '<svg x="0" y="24" width="76" height="76" '))
       },
       {
         id: 'radio', label: 'OPM BOOMBOX', kind: 'floor', w: 166, h: 92, y: 185, x: 100, z: 32, on: true,
