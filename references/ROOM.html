@@ -7852,11 +7852,14 @@
       }
       const worldPosition = worldPoint(e.clientX, e.clientY);
       if (focusModeActive) {
-        // In Focus Mode, only the desk/chair toggle and personal notebook remain interactive.
+        // Keep Focus Mode limited to its quiet-work props, but retain the same
+        // overlap-aware target picker used in the normal room.
         e.preventDefault(); e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        const focusTarget = getWorldCandidates(worldPosition.x, worldPosition.y).find(item => item.type === 'prop' && ['desk', 'notebook', 'alarmClock'].includes(item.id));
-        if (focusTarget) activateWorldTarget(focusTarget);
+        const focusTargets = getWorldCandidates(worldPosition.x, worldPosition.y)
+          .filter(item => item.type === 'prop' && ['desk', 'notebook', 'alarmClock'].includes(item.id));
+        if (focusTargets.length > 1) showInteractionChooser(focusTargets, e.clientX, e.clientY);
+        else if (focusTargets.length === 1) activateWorldTarget(focusTargets[0]);
         return;
       }
       // A nearby poop takes priority over overlapping pets/furniture so the
@@ -9994,6 +9997,7 @@
     #world[data-focus-mode="true"] .tama-pet,
     #world[data-focus-mode="true"] .tama-rainbow-poop,
     #world[data-focus-mode="true"] #interactionChooser { pointer-events:none !important; }
+    html.room-focus-active #interactionChooser { pointer-events:auto !important; }
     html.room-focus-active #buildBtn,
     html.room-focus-active #optionsBtn,
     html.room-focus-active #bottomDrawerBar { pointer-events:none !important; opacity:.35 !important; filter:grayscale(1); }
