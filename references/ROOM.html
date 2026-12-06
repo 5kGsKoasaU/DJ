@@ -7042,7 +7042,7 @@
       const ss = String(now.getSeconds()).padStart(2, '0');
       const str = `${hh}:${mm}:${ss}`;
       document.querySelectorAll('.live-clock-readout').forEach((n) => { n.textContent = str; });
-      const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
+      const seconds = now.getSeconds();
       const minutes = now.getMinutes() + seconds / 60;
       const hours = (now.getHours() % 12) + minutes / 60;
       const rotations = {
@@ -7057,7 +7057,7 @@
         });
       });
     }
-    setInterval(updateClocks, 250);
+    setInterval(updateClocks, 1000);
     updateClocks();
 
     // Time-of-day sky + Jakarta weather sync.
