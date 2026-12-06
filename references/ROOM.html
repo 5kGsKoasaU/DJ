@@ -3017,7 +3017,7 @@
   }
 
   function stepNpc(dt) {
-    if (buildOpen) return;
+    if (buildOpen || npc.mode === 'sit') return;
     if (characterCall?.who === 'npc') return;
     if (talking) return;
     if (npc.mode === 'walk') {
@@ -9864,6 +9864,20 @@
         world.dataset.focusMode = 'true';
         focusRobotState.task = null; focusRobotState.phase = 'idle';
         const desk = state.props.desk;
+        if (desk?.on) {
+          // Seat Danjoshi on the chair attached to the desk while Focus Mode is active.
+          npc.x = npc.tx = desk.x + 50;
+          npc.y = npc.ty = clampNpcY(desk.y);
+          npc.mode = 'sit';
+          npc.t = 0;
+          npc.ponder = false;
+          npc.faceAfter = undefined;
+          setWalking(false);
+          setDir(-1);
+          setFacing('front');
+          npcEl.classList.add('focus-sitting');
+          placeNpc();
+        }
         focusRobotState.x = desk ? desk.x - 82 : MAIN_ROOM_CENTER;
         focusRobotState.y = desk ? desk.y + 3 : PROP_BASE_Y;
         ensureFocusRobot();
@@ -9894,6 +9908,11 @@
         delete world.dataset.focusMode;
         focusRobotState.task = null; focusRobotState.phase = 'idle';
         if (focusRobotState.el) { focusRobotState.el.remove(); focusRobotState.el = null; }
+        if (npc.mode === 'sit') {
+          npcEl.classList.remove('focus-sitting');
+          startIdle();
+          placeNpc();
+        }
         resumeBackgroundMedia(focusInterruptedMediaKeys);
         focusInterruptedMediaKeys = [];
         clearTimeout(focusBgmResumeTimer);
@@ -9942,6 +9961,13 @@
 
     // Retro skin for the wellness and alarm panels.
     extraStyle.textContent += `
+    /* Danjoshi sits in the desk chair for the duration of Focus Mode. */
+    .npc.focus-sitting .npc-body {
+      top: 20px !important;
+      height: 83px !important;
+      transform-origin: 50% 100% !important;
+    }
+
     /* Livestream television and editable poster controls */
     /* Lightweight television: live video appears directly inside the prop's screen. */
     .tv-inline-screen { position:absolute !important; left:16px !important; top:15px !important; right:auto !important; bottom:auto !important; width:110px !important; height:58px !important; max-width:none !important; max-height:none !important; display:none; overflow:hidden; box-sizing:border-box; z-index:50; background:#101722; border:1px solid rgba(255,255,255,.65); box-shadow:0 0 0 1px rgba(12,20,30,.9); pointer-events:auto; }
