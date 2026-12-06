@@ -1828,10 +1828,39 @@
       id: 'desk', label: 'DESK + CHAIR', kind: 'floor', w: 150, h: 106, y: PROP_BASE_Y, x: 232, z: 3, on: true,
       variants: ['HONEY', 'WALNUT', 'CREAM'],
       draw: (v) => {
-        const w = ['#d9a066', '#a8724a', '#f3e3c3'][v], ch = ['#ffb6c1', '#b0e0e6', '#caffbf'][v];
-        return svg(150, 106, svgRect(6, 36, 96, 10, w) + svgRect(12, 46, 8, 58, w) + svgRect(88, 46, 8, 58, w) + svgRect(30, 46, 48, 20, '#00000022') +
-          svgRect(14, 32, 30, 4, '#cfd8dc') + svgRect(18, 12, 22, 20, INK) + svgRect(21, 15, 16, 14, '#bde0fe', false) + svgRect(70, 22, 10, 14, '#fffdf9') +
-          svgRect(108, 66, 34, 8, ch) + svgRect(134, 32, 8, 42, ch) + svgRect(110, 74, 6, 30, INK) + svgRect(134, 74, 6, 30, INK));
+        const wood = ['#d9a066', '#a8724a', '#f3e3c3'][v];
+        const chair = ['#ffb6c1', '#b0e0e6', '#caffbf'][v];
+        const darkWood = ['#a8724a', '#70472f', '#c4a879'][v];
+        const outline = INK;
+        return svg(150, 106,
+          // Solid wooden desk: top, front apron, side legs, and filled modesty panel.
+          svgRect(4, 35, 101, 11, wood) +
+          svgRect(8, 46, 93, 7, darkWood) +
+          svgRect(11, 53, 9, 51, wood) +
+          svgRect(89, 53, 9, 51, wood) +
+          svgRect(25, 53, 59, 27, darkWood) +
+          svgRect(29, 57, 51, 19, wood, false) +
+          // Desktop details: a filled monitor, stand, and a small stack of books.
+          svgRect(17, 12, 30, 21, outline) +
+          svgRect(20, 15, 24, 15, '#bde0fe', false) +
+          svgRect(29, 33, 6, 3, '#cfd8dc') +
+          svgRect(23, 36, 18, 3, '#cfd8dc') +
+          svgRect(68, 25, 23, 10, '#fffdf9') +
+          svgRect(70, 21, 19, 4, '#ffcf70') +
+          // Fully filled chair back and seat, with sturdy legs and a wheeled base.
+          svgRect(113, 15, 25, 43, outline) +
+          svgRect(116, 18, 19, 37, chair, false) +
+          svgRect(119, 23, 13, 27, chair) +
+          svgRect(108, 59, 37, 11, outline) +
+          svgRect(111, 61, 31, 7, chair, false) +
+          svgRect(124, 70, 7, 13, outline) +
+          svgRect(126, 82, 3, 9, outline) +
+          svgRect(113, 89, 29, 5, outline) +
+          svgRect(110, 93, 8, 7, outline) +
+          svgRect(135, 93, 8, 7, outline) +
+          svgRect(108, 99, 12, 5, chair) +
+          svgRect(133, 99, 12, 5, chair)
+        );
       }
     },
 
