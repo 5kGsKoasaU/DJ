@@ -9516,7 +9516,7 @@
         state.props[p.id] = { on: p.on, variant: 0, x: p.x, y: p.y };
         try {
           const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); const old = saved?.props?.[p.id];
-          if (old) state.props[p.id] = { on: !!old.on, variant: clamp(Math.floor(+old.variant || 0), 0, p.variants.length - 1), x: Math.round(clampPropX(p.w, typeof old.x === 'number' ? old.x + (needsLegacyWorldOffset ? ROOM_WORLD_OFFSET : 0) : p.x, p.kind, 1, p.id)), y: Math.round(clampPropY(p, typeof old.y === 'number' ? old.y : p.y)) };
+          if (old) state.props[p.id] = { on: !!old.on, variant: normalizePropVariant(p, old.variant), x: Math.round(clampPropX(p.w, typeof old.x === 'number' ? old.x + (needsLegacyWorldOffset ? ROOM_WORLD_OFFSET : 0) : p.x, p.kind, 1, p.id)), y: Math.round(clampPropY(p, typeof old.y === 'number' ? old.y : p.y)) };
         } catch (_) { }
       }
     });
