@@ -7693,6 +7693,17 @@
 
     }
     interactionChooser.addEventListener('click', (e) => {
+      const focusChoice = e.target.closest('[data-focus-choice]');
+      if (focusChoice) {
+        const choice = focusChoice.dataset.focusChoice;
+        closeInteractionChooser();
+        if (choice === 'yes') {
+          startAudio();
+          setFocusMode(!focusModeActive);
+          retroSfx.play('switch');
+        } else retroSfx.play('close');
+        return;
+      }
       const wakeChoice = e.target.closest('[data-wake-choice]');
       if (wakeChoice) {
         const choice = wakeChoice.dataset.wakeChoice;
@@ -7794,6 +7805,15 @@
       interactionChooser.classList.add('open');
       retroSfx.play('blip');
     }
+    function showFocusModeConfirmation(activating) {
+      closeInteractionChooser();
+      interactionChooser.innerHTML = `<div class="interaction-title">${activating ? 'ACTIVATE FOCUS MODE?' : 'LEAVE FOCUS MODE?'}</div><div class="interaction-options"><button type="button" class="interaction-option" data-focus-choice="yes"><i>✓</i><span>YES</span></button><button type="button" class="interaction-option" data-focus-choice="no"><i>×</i><span>NO</span></button></div>`;
+      interactionChooser.style.left = '50%';
+      interactionChooser.style.top = '50%';
+      interactionChooser.style.transform = 'translate(-50%, -50%)';
+      interactionChooser.classList.add('open');
+      retroSfx.play('blip');
+    }
     world.addEventListener('click', (e) => {
       if (sleepState.active) {
         e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -7845,9 +7865,7 @@
       if (clickedDesk) {
         e.preventDefault(); e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        startAudio();
-        setFocusMode(!focusModeActive);
-        retroSfx.play('switch');
+        showFocusModeConfirmation(!focusModeActive);
         return;
       }
       const worldPosition = worldPoint(e.clientX, e.clientY);
@@ -9893,7 +9911,7 @@
     activateWorldTarget = function (target) {
       if (focusModeActive && !(target?.type === 'prop' && ['desk', 'notebook', 'alarmClock'].includes(target.id))) return;
       if (target?.type === 'prop') {
-        if (target.id === 'desk') { setFocusMode(!focusModeActive); retroSfx.play('switch'); return; }
+        if (target.id === 'desk') { showFocusModeConfirmation(!focusModeActive); return; }
         if (target.id === 'television') { openTelevision(target.instanceId || null); return; }
         if (target.id === 'wallPoster') {
           if (buildOpen) openPosterCustomizer('wallPoster', target.instanceId || null);
