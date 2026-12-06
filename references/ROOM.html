@@ -1857,7 +1857,7 @@
       id: 'plant', label: 'SUNFLOWER', kind: 'floor', w: 60, h: 92, y: PROP_BASE_Y, x: 650, z: 3, on: true,
       preserveColors: true,
       draw: () => {
-        const flower = PROP_ART.sunflower.replace('<svg ', '<svg x="-14" y="-4" width="88" height="88" ');
+        const flower = PROP_ART.sunflower.replace('<svg ', '<svg x="-14" y="-25" width="88" height="88" ');
         const pot = poly('16,70 44,70 40,90 20,90', '#e8a58c') + svgRect(12, 64, 36, 8, '#f4b9a0');
         return svg(60, 92, flower + pot);
       }
