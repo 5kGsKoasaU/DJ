@@ -1826,6 +1826,7 @@
     },
     {
       id: 'desk', label: 'DESK + CHAIR', kind: 'floor', w: 150, h: 150, y: PROP_BASE_Y, x: 232, z: 3, on: true,
+      preserveColors: true,
       draw: () => svg(150, 150,
         '<g transform="scale(2.5423728814)">' +
         '<g>' +
@@ -1865,6 +1866,19 @@
     }
   ];
   const PROP_BY_ID = Object.fromEntries(PROPS.map((p) => [p.id, p]));
+  const DEFAULT_PROP_VARIANTS = ['ORIGINAL', 'ROSE', 'MINT', 'LILAC'];
+  const PROP_COLOR_FILTERS = ['', 'hue-rotate(55deg) saturate(1.12)', 'hue-rotate(145deg) saturate(1.08)', 'hue-rotate(235deg) saturate(1.1)'];
+  function propVariantCount(prop) {
+    if (prop?.preserveColors) return 1;
+    return Array.isArray(prop?.variants) && prop.variants.length ? prop.variants.length : DEFAULT_PROP_VARIANTS.length;
+  }
+  function normalizePropVariant(prop, value) {
+    return clamp(Math.floor(Number(value) || 0), 0, propVariantCount(prop) - 1);
+  }
+  function propVariantFilter(prop, value) {
+    if (prop?.preserveColors || prop?.variants?.length) return '';
+    return PROP_COLOR_FILTERS[normalizePropVariant(prop, value)];
+  }
 
   const CLAW_SVG = (() => {
     let eggs = '';
@@ -2393,7 +2407,7 @@
         const fallbackY = typeof s.top === 'number' && isWallMountedProp(p) ? s.top : p.y;
         base.props[p.id] = {
           on: !!s.on,
-          variant: clamp(Math.floor(+s.variant || 0), 0, p.variants.length - 1),
+          variant: normalizePropVariant(p, s.variant),
           x: Math.round(clampPropX(p.w, typeof s.x === 'number' ? s.x + (needsLegacyWorldOffset ? ROOM_WORLD_OFFSET : 0) : p.x, p.kind, 1, p.id)),
           y: Math.round(clampPropY(p, typeof s.y === 'number' ? s.y : fallbackY)),
           support: normalizeDecorSupport(s.support, p.id)
@@ -2537,7 +2551,7 @@
     el.classList.toggle('has-artwork', p.id === 'artFrame' && !!copy.imageUrl);
     el.classList.toggle('interactive', p.kind !== 'rug' && !buildOpen);
     el.classList.toggle('lamp-unlit', p.id === 'lamp' && !state.lampLit);
-    el.style.filter = p.variants?.length ? '' : (['none','hue-rotate(55deg) saturate(1.12)','hue-rotate(145deg) saturate(1.08)','hue-rotate(235deg) saturate(1.1)'][Number(copy.variant||0)%4]);
+    el.style.filter = propVariantFilter(p, copy.variant);
     const retainedTvScreen = copy.id === 'television' ? el.querySelector('#tvDrawer') : null;
     const retainedRadioScreen = copy.id === 'radio' ? el.querySelector('.radio-inline-screen') : null;
     const retainedMusicInterface = copy.id === 'recordPlayer' ? [roomMusicWindow, roomMusicControls, roomMusicQueueDrawer, roomMusicInfoDrawer].filter(node => node && el.contains(node)) : [];
@@ -2655,7 +2669,7 @@
     el.hidden = !st.on;
     el.classList.toggle('lamp-unlit', p.id === 'lamp' && !state.lampLit);
     el.classList.toggle('interactive', p.kind !== 'rug' && !buildOpen);
-    el.style.filter = p.variants?.length ? '' : (['none','hue-rotate(55deg) saturate(1.12)','hue-rotate(145deg) saturate(1.08)','hue-rotate(235deg) saturate(1.1)'][Number(st.variant||0)%4]);
+    el.style.filter = propVariantFilter(p, st.variant);
     el.innerHTML = p.draw(st.variant) + (p.id === 'closet' ? '<span class="hint">CLOSET \u2022 DRESS UP</span>' : '');
     if (retainedTvScreen) el.appendChild(retainedTvScreen);
     if (retainedRadioScreen) el.appendChild(retainedRadioScreen);
@@ -3500,8 +3514,8 @@
   }
 
   function buildVariantSwatches(p, variant, uid='') {
-    if(!p)return '';
-    const names=p.variants?.length?p.variants:['ORIGINAL','ROSE','MINT','LILAC'];
+    if(!p || p.preserveColors)return '';
+    const names=p.variants?.length?p.variants:DEFAULT_PROP_VARIANTS;
     const palette=['#ffb6c1','#bdebd0','#d8c4f1','#ffe7a8','#a9d8f5','#f7b7a5'];
     return `<div class="build-variant-swatches">${names.map((name,i)=>`<button type="button" class="build-color-swatch ${i===variant?'selected':''}" style="--swatch:${palette[i%palette.length]}" title="${escapeUiText(name)}" aria-label="${escapeUiText(name)} color" data-act="${uid?'instance-variant':'base-variant'}" data-v="${uid||p.id}" data-index="${i}"></button>`).join('')}</div>`;
   }
@@ -3735,7 +3749,7 @@
       case 'prop-toggle': state.props[v].on = !state.props[v].on; if (!state.props[v].on && !state.inventory.includes(v)) state.inventory.push(v); else if (state.props[v].on) state.inventory = state.inventory.filter(id => id !== v); renderProp(PROP_BY_ID[v]); updateInventoryDock(); break;
       case 'prop-store': storePropInInventory(v); break;
       case 'prop-restore': restorePropFromInventory(v); break;
-      case 'prop-variant': { const p = PROP_BY_ID[v]; state.props[v].variant = (state.props[v].variant + 1) % p.variants.length; renderProp(p); break; }
+      case 'prop-variant': { const p = PROP_BY_ID[v]; state.props[v].variant = (state.props[v].variant + 1) % propVariantCount(p); renderProp(p); break; }
       case 'reset':
         if (!resetArm) { resetArm = setTimeout(() => { resetArm = 0; const r = $('#resetBtn', buildDrawerEl); if (r) { r.textContent = 'RESET ROOM'; r.classList.remove('arm'); } }, 3000); b.textContent = 'TAP AGAIN TO CONFIRM'; b.classList.add('arm'); return; }
         clearTimeout(resetArm); resetArm = 0;
@@ -5763,7 +5777,7 @@
         try {
           const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
           const old = saved?.props?.[ep.id];
-          if (old) state.props[ep.id] = { on: !!old.on, variant: clamp(Math.floor(+old.variant || 0), 0, ep.variants.length - 1), x: Math.round(clampPropX(ep.w, typeof old.x === 'number' ? old.x + (needsLegacyWorldOffset ? ROOM_WORLD_OFFSET : 0) : ep.x, ep.kind, 1, ep.id)), y: Math.round(clampPropY(ep, typeof old.y === 'number' ? old.y : ep.y)) };
+          if (old) state.props[ep.id] = { on: !!old.on, variant: normalizePropVariant(ep, old.variant), x: Math.round(clampPropX(ep.w, typeof old.x === 'number' ? old.x + (needsLegacyWorldOffset ? ROOM_WORLD_OFFSET : 0) : ep.x, ep.kind, 1, ep.id)), y: Math.round(clampPropY(ep, typeof old.y === 'number' ? old.y : ep.y)) };
         } catch (_) { }
       }
     });
@@ -9518,7 +9532,7 @@
       const copy = { uid, id: raw.id, on: stored ? false : raw.on !== false,
         x: Math.round(clampPropX(p.w, Number.isFinite(+raw.x) ? +raw.x : p.x, p.kind, raw.scale, p.id)),
         y: Math.round(clampPropY(p, Number.isFinite(+raw.y) ? +raw.y : p.y, raw.scale)),
-        variant: clamp(Math.floor(+raw.variant || 0), 0, p.variants.length - 1),
+        variant: normalizePropVariant(p, raw.variant),
         support: normalizeDecorSupport(raw.support, raw.id) };
       if (raw.id === 'wallPoster') {
         const allowed = ['midnight','cotton','matcha','sunset','ocean'];
