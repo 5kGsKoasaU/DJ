@@ -7042,13 +7042,10 @@
         '.analog-clock-minute': minutes * 6,
         '.analog-clock-second': seconds * 6
       };
-      document.querySelectorAll('.prop[data-id="analogClock"] svg, .prop[data-id="alarmClock"] svg').forEach((face) => {
-        const isPomodoroClock = face.closest('.prop')?.dataset.id === 'alarmClock';
-        const cx = isPomodoroClock ? 26 : 37;
-        const cy = isPomodoroClock ? 20 : 35;
+      document.querySelectorAll('.prop[data-id="analogClock"] svg').forEach((face) => {
         Object.entries(rotations).forEach(([selector, degrees]) => {
           const hand = face.querySelector(selector);
-          if (hand) hand.setAttribute('transform', `rotate(${degrees} ${cx} ${cy})`);
+          if (hand) hand.setAttribute('transform', `rotate(${degrees} 37 35)`);
         });
       });
     }
@@ -9425,11 +9422,32 @@
 
     const FEATURE_PROPS = [
       {
-        id: 'alarmClock', label: 'POMODORO CLOCK', kind: 'floor', w: 52, h: 42, y: 185, x: 102, z: 30, on: true,
-        variants: ['PINK', 'MINT', 'LILAC'], draw: (v) => {
-          const c = ['#ff9ebb', '#8bc9a8', '#bda2e8'][v % 3];
-          return svg(52, 42, svgRect(5, 5, 42, 32, '#2c3e50') + svgRect(8, 8, 36, 25, c) + svgRect(12, 12, 28, 17, '#fff7ed') + '<path d="M19 3 L16 0 M33 3 L36 0" stroke="#2c3e50" stroke-width="3"/>' + circ(26, 20, 7, '#fff7ed', 1) + '<path class="analog-clock-hand analog-clock-hour" d="M26 20 L26 17" stroke="#263746" stroke-width="1.3" stroke-linecap="round"/>' + '<path class="analog-clock-hand analog-clock-minute" d="M26 20 L26 14.5" stroke="#263746" stroke-width="1" stroke-linecap="round"/>' + '<path class="analog-clock-hand analog-clock-second" d="M26 22 L26 13.5" stroke="#e45b62" stroke-width=".55" stroke-linecap="round"/>' + circ(26, 20, 0.8, INK) + svgRect(13, 34, 7, 4, '#2c3e50') + svgRect(32, 34, 7, 4, '#2c3e50'));
-        }
+        id: 'alarmClock', label: 'POMODORO CLOCK', kind: 'floor', w: 68, h: 68, y: 185, x: 102, z: 30, on: true,
+        preserveColors: true,
+        draw: () => svg(68, 68, `
+          <g transform="scale(0.53125)">
+            <path d="M32.04 123.67a3.119 3.119 0 0 1-1.55-3.8l4.02-11.77l7.87 5.31l-6.36 9.24a3.133 3.133 0 0 1-3.98 1.02z" fill="#82aec0"/>
+            <path d="M95.36 123.67c1.39-.7 2.06-2.32 1.55-3.8l-4.07-11.91l-8.29 4.77l6.83 9.92a3.133 3.133 0 0 0 3.98 1.02z" fill="#82aec0"/>
+            <path d="M34.51 108.1l-2.05 6c1.27-.73 2.93-.66 4.25-.01c1.32.65 2.33 1.79 3.1 3.05l2.33-3.38c0-.14-7.63-5.66-7.63-5.66z" fill="#2f7889"/>
+            <path d="M92.87 107.95l2.22 6.6c-1.27-.73-2.79-.71-4.12-.06c-1.32.65-2.33 1.79-3.1 3.05l-3.05-4.43l8.05-5.16z" fill="#2f7889"/>
+            <circle cx="63.7" cy="73.93" r="42.01" fill="#ffefa1"/>
+            <circle cx="63.7" cy="70.22" r="49.36" fill="#cc2929"/>
+            <circle cx="63.7" cy="72.7" r="46.4" fill="#ff4638"/>
+            <circle cx="63.7" cy="72.7" r="40.03" fill="#fafafa"/>
+            <rect x="31" y="57" width="66" height="31" rx="5" fill="#263746" stroke="#563428" stroke-width="2"/>
+            <rect x="34" y="60" width="60" height="25" rx="2" fill="#142b34"/>
+            <text class="pomo-prop-digital-display" x="64" y="79" text-anchor="middle" fill="#d9f7e8" font-family="monospace" font-size="19" font-weight="bold" letter-spacing="1">25:00</text>
+            <text class="pomo-prop-phase" x="64" y="94" text-anchor="middle" fill="#563428" font-family="monospace" font-size="7" font-weight="bold" letter-spacing="1">POMO</text>
+            <path fill="#82aec0" d="M91.99 32.49l-4.14-2.71l14.09-24.96l4.3 2.43z"/>
+            <path d="M111.17 35.21c1.23.36 2.55-.32 2.93-1.54c3.24-10.35-.96-21.61-11.12-26.84c-10.23-5.27-21.34-1.81-27.81 7.02c-.73.99-.56 2.38.36 3.19c2.09 1.85 6.73 5.33 15.98 10.01c9.77 4.94 16.47 7.22 19.66 8.16z" fill="#cc2929"/>
+            <path d="M105.85 10.3s2.61-3.33-1.18-5.44c-2.95-1.64-4.82 1.95-4.82 1.95c-.65 1.19 5.55 4.31 6 3.49z" fill="#82aec0"/>
+            <path fill="#82aec0" d="M35.63 32.52L21.36 7.25l4.31-2.43l13.86 24.56z"/>
+            <path d="M16.83 35.21c-1.23.36-2.55-.32-2.93-1.54c-3.24-10.35.96-21.61 11.12-26.84c10.23-5.27 21.34-1.81 27.81 7.02c.73.99.56 2.38-.36 3.19c-2.09 1.85-6.73 5.33-15.98 10.01c-9.77 4.94-16.47 7.22-19.66 8.16z" fill="#cc2929"/>
+            <path d="M22.15 10.3s-2.61-3.33 1.18-5.44c2.95-1.64 4.82 1.95 4.82 1.95c.65 1.19-5.55 4.31-6 3.49z" fill="#82aec0"/>
+            <path fill="none" stroke="#82aec0" stroke-width="3.706" stroke-miterlimit="10" d="M63.7 23.22V9.5"/>
+            <path d="M63.76 14.38c-3.92 0-7.85-1.5-7.85-1.5V9.91s3.65-1.63 8.04-1.63s7.65 1.63 7.65 1.63v2.97c.01.01-3.91 1.5-7.84 1.5z" fill="#82aec0"/>
+            <path d="M56.9 9.79c-.43.16-.47.75-.07.98c.58.33 1.27.67 1.51.63c3.3-.51 8.09-.26 11.4.24c.23.04.89-.52 1.36-.94c.26-.24.2-.65-.12-.8c-1.04-.47-3.39-1.31-7.03-1.31c-3.36 0-5.79.71-7.05 1.2z" fill="#94d1e0"/>
+          </g>`);
       },
       {
         id: 'coffeeMachine', label: 'COFFEE MACHINE', kind: 'floor', w: 76, h: 100, y: PROP_BASE_Y, x: 340, z: 4, on: true,
@@ -9698,8 +9716,15 @@
       if (phaseEl) phaseEl.textContent = pomo.phase.toUpperCase() + ' MODE';
       if (clockEl) clockEl.textContent = formatClock(pomo.remainingSec);
       if (metaEl) metaEl.textContent = `CYCLES: ${pomo.completedCycles}  WORK ${pomo.focusMins}M / BREAK ${pomo.breakMins}M`;
+      document.querySelectorAll('.prop[data-id="alarmClock"] .pomo-prop-digital-display').forEach((display) => {
+        display.textContent = formatClock(pomo.remainingSec);
+      });
+      document.querySelectorAll('.prop[data-id="alarmClock"] .pomo-prop-phase').forEach((display) => {
+        display.textContent = pomo.phase === 'focus' ? 'FOCUS' : pomo.phase === 'break' ? 'BREAK' : pomo.phase === 'paused' ? 'PAUSED' : 'POMO';
+      });
     }
     updatePomodoroPropUiHook = updatePomodoroPropReadouts;
+    updatePomodoroPropReadouts();
 
     function openPomodoroProp() {
       buildPomodoroPropDrawer();
