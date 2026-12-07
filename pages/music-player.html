@@ -1559,12 +1559,16 @@ body .crate-section-label span:last-child {
 (function(){'use strict';
   // --- Shared state and DOM references ---
   var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
-  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
+  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},albumImages:{},albumImageRequests:{},albumImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
   var activeVinyl='wrapped';
-  var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1';
+  var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1',WRAPPED_ALBUM_IMAGE_KEY='danjoshiWrappedAlbumImagesV1';
   try{
     var savedArtistImages=JSON.parse(localStorage.getItem(WRAPPED_ARTIST_IMAGE_KEY)||'{}');
     if(savedArtistImages&&typeof savedArtistImages==='object'&&!Array.isArray(savedArtistImages))S.artistImages=savedArtistImages;
+  }catch(_){}
+  try{
+    var savedAlbumImages=JSON.parse(localStorage.getItem(WRAPPED_ALBUM_IMAGE_KEY)||'{}');
+    if(savedAlbumImages&&typeof savedAlbumImages==='object'&&!Array.isArray(savedAlbumImages))S.albumImages=savedAlbumImages;
   }catch(_){}
 
   function status(message){var notice=$('playerNotice');if(!notice)return;notice.textContent=String(message||'');notice.hidden=!notice.textContent;}
@@ -2146,6 +2150,30 @@ body .crate-section-label span:last-child {
       });
     });
   }
+  function loadWrappedAlbumImages(list,year){
+    if(S.view!=='wrapped'||S.category!=='albums')return;
+    list.forEach(function(item){
+      var album=String(item.title||'').trim();
+      var artist=String(item.artist||'').trim();
+      var key=wrappedArtistKey(artist)+'|'+wrappedArtistKey(album);
+      if(!album||!artist||item.image||Object.prototype.hasOwnProperty.call(S.albumImages,key)||S.albumImageAttempted[key]||S.albumImageRequests[key])return;
+      S.albumImageAttempted[key]=true;
+      var url='https://www.theaudiodb.com/api/v1/json/123/searchalbum.php?s='+encodeURIComponent(artist)+'&a='+encodeURIComponent(album);
+      S.albumImageRequests[key]=fetch(url).then(function(response){
+        if(!response.ok)throw Error('Album artwork lookup failed ('+response.status+').');
+        return response.json();
+      }).then(function(data){
+        var matches=Array.isArray(data&&data.album)?data.album:[];
+        var match=matches.find(function(entry){
+          return wrappedArtistKey(entry&&entry.strArtist)===wrappedArtistKey(artist)&&
+            wrappedArtistKey(entry&&entry.strAlbum)===wrappedArtistKey(album);
+        });
+        S.albumImages[key]=match?(match.strAlbumThumbHQ||match.strAlbumThumb||''):'';
+        try{localStorage.setItem(WRAPPED_ALBUM_IMAGE_KEY,JSON.stringify(S.albumImages));}catch(_){}
+        if(S.view==='wrapped'&&S.category==='albums'&&S.year===year)wrapped();
+      }).catch(function(){}).then(function(){delete S.albumImageRequests[key];});
+    });
+  }
   async function loadWrapped(){if(S.archiveLoaded||S.archiveLoading)return;
     S.archiveLoading=true;
     S.archiveError='';
@@ -2179,7 +2207,7 @@ body .crate-section-label span:last-child {
       return songRow({
         title:item.title,
         artist:item.artist,
-        image:item.image||(S.category==='artists'?S.artistImages[wrappedArtistKey(item.title)]||'':''),
+        image:item.image||(S.category==='artists'?S.artistImages[wrappedArtistKey(item.title)]||'':S.category==='albums'?S.albumImages[wrappedArtistKey(item.artist)+'|'+wrappedArtistKey(item.title)]||'':''),
         videoId:vid(item.url)
       },{
         index:index,
@@ -2199,6 +2227,7 @@ body .crate-section-label span:last-child {
         '<div class="actions"><button class="px wrapped-play" data-a="playwrapped" '+(!canPlay?'disabled':'')+'>♫ PLAY '+esc(S.year)+' TOP SONGS ♫</button></div>'+
       '</section>';
     if(S.category==='artists')loadWrappedArtistImages(list,S.year);
+    if(S.category==='albums')loadWrappedAlbumImages(list,S.year);
   }
   async function loadJp(){if(S.jpLoaded||S.jpLoading)return;
     S.jpLoading=true;
