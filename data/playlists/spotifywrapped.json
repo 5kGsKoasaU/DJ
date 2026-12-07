@@ -757,32 +757,32 @@
       "albums": [
         {
           "rank": 1,
-          "title": "",
-          "artist": "",
+          "title": "Hozier",
+          "artist": "Hozier",
           "image": ""
         },
         {
           "rank": 2,
-          "title": "",
-          "artist": "",
+          "title": "Unreal Unearth",
+          "artist": "Hozier",
           "image": ""
         },
         {
           "rank": 3,
-          "title": "",
-          "artist": "",
+          "title": "Blue Weekend",
+          "artist": "Wolf Alice",
           "image": ""
         },
         {
           "rank": 4,
-          "title": "",
-          "artist": "",
+          "title": "Wasteland, Baby!",
+          "artist": "Hozier",
           "image": ""
         },
         {
           "rank": 5,
-          "title": "",
-          "artist": "",
+          "title": "OK Computer",
+          "artist": "Radiohead",
           "image": ""
         }
       ]
