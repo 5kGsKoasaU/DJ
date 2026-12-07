@@ -2533,7 +2533,6 @@
     if (copy.id === 'artFrame' && copy.imageUrl) markup += `<div class="art-frame-artwork"><img class="art-frame-image" src="${escapeUiText(copy.imageUrl)}" alt="Personal artwork" loading="lazy" decoding="async"><span class="art-frame-vignette" aria-hidden="true"></span></div>`;
     if (copy.id === 'oshiStandees' && copy.avatarUrl) markup += `<img class="oshi-standee-avatar instance-avatar" src="${escapeUiText(copy.avatarUrl)}" alt="Personal oshi standee" loading="lazy" decoding="async">`;
     if (copy.id === 'digitalClock') markup += '<span class="live-clock-badge live-clock-readout wall-clock-readout" style="top:15px;left:50%;right:auto;transform:translateX(-50%);text-align:center"></span>';
-    if (copy.id === 'desk') markup += '<span class="live-clock-badge live-clock-readout" style="top:18px;right:52px"></span>';
     if (copy.id === 'window') {
       let drops = ''; for (let i = 0; i < 16; i++) drops += `<i class="jkt-drop" style="left:${(i * 7 + 4) % 94}%;animation-delay:${(i * 0.07) % 0.65}s"></i>`;
       markup += `<div class="jkt-rain-layer">${drops}</div>`;
@@ -6998,13 +6997,6 @@
           badge.style.top = '15px'; badge.style.left = '50%'; badge.style.right = 'auto'; badge.style.transform = 'translateX(-50%)'; badge.style.textAlign = 'center';
           el.appendChild(badge);
         }
-        if (p.id === 'desk') {
-          const badge = document.createElement('span');
-          badge.className = 'live-clock-badge live-clock-readout';
-          badge.style.top = '18px';
-          badge.style.right = '52px';
-          el.appendChild(badge);
-        }
         if (p.id === 'window') {
           const rainWrap = document.createElement('div');
           rainWrap.className = 'jkt-rain-layer';
@@ -7050,10 +7042,13 @@
         '.analog-clock-minute': minutes * 6,
         '.analog-clock-second': seconds * 6
       };
-      document.querySelectorAll('.prop[data-id="analogClock"] svg').forEach((face) => {
+      document.querySelectorAll('.prop[data-id="analogClock"] svg, .prop[data-id="alarmClock"] svg').forEach((face) => {
+        const isPomodoroClock = face.closest('.prop')?.dataset.id === 'alarmClock';
+        const cx = isPomodoroClock ? 26 : 37;
+        const cy = isPomodoroClock ? 20 : 35;
         Object.entries(rotations).forEach(([selector, degrees]) => {
           const hand = face.querySelector(selector);
-          if (hand) hand.setAttribute('transform', `rotate(${degrees} 37 35)`);
+          if (hand) hand.setAttribute('transform', `rotate(${degrees} ${cx} ${cy})`);
         });
       });
     }
@@ -9433,7 +9428,7 @@
         id: 'alarmClock', label: 'POMODORO CLOCK', kind: 'floor', w: 52, h: 42, y: 185, x: 102, z: 30, on: true,
         variants: ['PINK', 'MINT', 'LILAC'], draw: (v) => {
           const c = ['#ff9ebb', '#8bc9a8', '#bda2e8'][v % 3];
-          return svg(52, 42, svgRect(5, 5, 42, 32, '#2c3e50') + svgRect(8, 8, 36, 25, c) + svgRect(12, 12, 28, 17, '#fff7ed') + '<path d="M19 3 L16 0 M33 3 L36 0" stroke="#2c3e50" stroke-width="3"/>' + circ(26, 20, 7, '#fff7ed', 1) + '<path d="M26 20 L26 15 M26 20 L30 22" stroke="#2c3e50" stroke-width="1.8" fill="none"/>' + svgRect(13, 34, 7, 4, '#2c3e50') + svgRect(32, 34, 7, 4, '#2c3e50'));
+          return svg(52, 42, svgRect(5, 5, 42, 32, '#2c3e50') + svgRect(8, 8, 36, 25, c) + svgRect(12, 12, 28, 17, '#fff7ed') + '<path d="M19 3 L16 0 M33 3 L36 0" stroke="#2c3e50" stroke-width="3"/>' + circ(26, 20, 7, '#fff7ed', 1) + '<path class="analog-clock-hand analog-clock-hour" d="M26 20 L26 17" stroke="#263746" stroke-width="1.3" stroke-linecap="round"/>' + '<path class="analog-clock-hand analog-clock-minute" d="M26 20 L26 14.5" stroke="#263746" stroke-width="1" stroke-linecap="round"/>' + '<path class="analog-clock-hand analog-clock-second" d="M26 22 L26 13.5" stroke="#e45b62" stroke-width=".55" stroke-linecap="round"/>' + circ(26, 20, 0.8, INK) + svgRect(13, 34, 7, 4, '#2c3e50') + svgRect(32, 34, 7, 4, '#2c3e50'));
         }
       },
       {
