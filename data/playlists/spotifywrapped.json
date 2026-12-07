@@ -247,8 +247,8 @@
         {
           "rank": 2,
           "name": "Ado",
-          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Fan_art_Ado.png",
-          "imageCredit": "Paouis — Wikimedia Commons, CC0 1.0 (fan illustration; not a photograph)"
+          "image": "https://contents.oricon.co.jp/upimg/news/2396000/2395098/20250710_162634_p_o_50700231.jpg",
+          "imageCredit": "ORIHARA / ORICON News — official Ado artist visual"
         },
         {
           "rank": 3,
@@ -256,13 +256,15 @@
         },
         {
           "rank": 4,
-          "name": "Mitski"
+          "name": "Mitski",
+          "image": "https://ichef.bbci.co.uk/news/976/cpsprodpb/10F64/production/_123067496_mitski-by-ebru-yildiz-1bbc.jpg",
+          "imageCredit": "Ebru Yıldız / BBC News"
         },
         {
           "rank": 5,
           "name": "yung kai",
-          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Yungkaipelupo.jpg",
-          "imageCredit": "Molangboi — Wikimedia Commons, CC BY-SA 4.0"
+          "image": "https://topmusic.jp/artists/5460/main/main.jpg",
+          "imageCredit": "MUSIC PR / Top Music — artist profile portrait"
         }
       ],
       "songs": [
