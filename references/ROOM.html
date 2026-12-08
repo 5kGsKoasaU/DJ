@@ -4739,10 +4739,23 @@
   function clearRoomMusicInterfaceForRemovedProp(id, instanceId = null) {
     if (id !== 'recordPlayer' || !roomMusicAnchor ||
         (roomMusicAnchor.instanceId || null) !== (instanceId || null)) return;
-    if (roomMusicTransitionTimer) { clearTimeout(roomMusicTransitionTimer); roomMusicTransitionTimer = null; }
-    if (roomMusicQueueIdleTimer) { clearTimeout(roomMusicQueueIdleTimer); roomMusicQueueIdleTimer = null; }
-    roomMusicTransitionPending = false;
-    roomMusicTransitionOverlay = null;
+
+    // Removing the physical player must also end its media session. Otherwise
+    // the detached YouTube iframe can keep playing after its interface is gone.
+    roomMusicInterrupted = false;
+    roomMusicPlaying = false;
+    releaseBackgroundMedia('record');
+    clearRoomMusicVideoTransition();
+    destroyRoomMusicPlayer();
+    roomMusicQueue = [];
+    roomMusicTitles = [];
+    roomMusicUploaders = [];
+    roomMusicIndex = 0;
+
+    if (roomMusicQueueIdleTimer) {
+      clearTimeout(roomMusicQueueIdleTimer);
+      roomMusicQueueIdleTimer = null;
+    }
     [roomMusicWindow, roomMusicControls, roomMusicQueueDrawer, roomMusicInfoDrawer].forEach(el => el?.remove());
     roomMusicWindow = null;
     roomMusicVideoStage = null;
