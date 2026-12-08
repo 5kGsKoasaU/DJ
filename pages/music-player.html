@@ -1550,7 +1550,106 @@ body .pages span,
 body .crate-section-label span:last-child {
   color: #666666 !important
 }
- 
+
+
+/* Shared interaction finish: one tactile button language across every collection. */
+button.px {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: linear-gradient(135deg, #fffdfb 0%, #fff0f7 52%, #f1f8ff 100%);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: bold 8px/1.45 monospace;
+  letter-spacing: .15px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+}
+button.px:hover:not(:disabled) {
+  background: linear-gradient(110deg, #ffe4f0, #fff2c9 52%, #e7f7ed);
+  transform: translateY(-1px);
+  box-shadow: 2px 3px 0 var(--ink);
+}
+button.px:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+button.px:focus-visible,
+button.song-like:focus-visible,
+button.smule-hq-button:focus-visible,
+button.smule-singer-popover-close:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px dashed #8b6384;
+  outline-offset: 3px;
+}
+button.px:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  box-shadow: 1px 1px 0 rgba(23,23,23,.45);
+  transform: none;
+}
+.song-row[data-row-playable] {
+  border-color: #cbbbc9;
+  background: linear-gradient(105deg, #fff 0%, #fffafd 58%, #f8fbff 100%);
+  transition: background .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.song-row[data-row-playable]:hover {
+  border-color: #bd8eae;
+  background: linear-gradient(105deg, #fff0f7, #fff9e9 58%, #eff9f2);
+  box-shadow: 2px 2px 0 rgba(23,23,23,.16);
+}
+.album-card,
+.channel-card {
+  transition: background .14s ease, border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+}
+.album-card:hover,
+.channel-card:hover {
+  box-shadow: 2px 3px 0 rgba(23,23,23,.18);
+  transform: translateY(-1px);
+}
+.panel {
+  border-radius: 5px;
+}
+.search input,
+.unavailable-field {
+  border-radius: 3px;
+  transition: border-color .14s ease, box-shadow .14s ease;
+}
+.search input:focus,
+.unavailable-field:focus {
+  border-color: #9b7192;
+  box-shadow: 0 0 0 3px rgba(197, 151, 184, .2);
+  outline: none;
+}
+@media (max-width: 560px) {
+  button.px {
+    min-height: 32px;
+    padding: 7px 8px;
+    font-size: 7.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
