@@ -5,7 +5,7 @@ Track rows use:
     video_id|song_title|album|artist
 
 An album can be excluded from favourites with one album-level directive:
-    # nonfavorite|Album Title|Artist
+    # nonfavorite|Album Title|Album Artist
 
 Albums are favourites by default. Playlist order determines track order and
 track numbers. Non-favourite albums remain in the full album catalogue.
@@ -45,7 +45,7 @@ def build_albums(path):
                 columns = line[1:].split("|")
                 if len(columns) != 3:
                     raise ValueError(
-                        f"{path.name}:{line_number}: expected # nonfavorite|Album Title|Artist"
+                        f"{path.name}:{line_number}: expected # nonfavorite|Album Title|Album Artist"
                     )
                 tag, album_title, artist = (column.strip() for column in columns)
                 if tag.casefold() != "nonfavorite" or not album_title or not artist:
@@ -76,9 +76,8 @@ def build_albums(path):
             raise ValueError(f"{path.name}:{line_number}: duplicate video ID: {video_id}")
         seen_ids.add(video_id)
 
-        key = album_key(album_title, artist)
-        if key not in albums:
-            albums[key] = {
+        if album_title not in albums:
+            albums[album_title] = {
                 "title": album_title,
                 "artist": artist,
                 "image": f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg",
@@ -86,7 +85,7 @@ def build_albums(path):
                 "songs": [],
             }
 
-        songs = albums[key]["songs"]
+        songs = albums[album_title]["songs"]
         songs.append({
             "videoId": video_id,
             "title": title,
@@ -97,7 +96,11 @@ def build_albums(path):
     if not albums:
         raise ValueError(f"No album entries found in {path}")
 
-    unknown_tags = nonfavorites.difference(albums)
+    album_keys = {
+        album_key(album["title"], album["artist"]): title
+        for title, album in albums.items()
+    }
+    unknown_tags = nonfavorites.difference(album_keys)
     if unknown_tags:
         title, artist = sorted(unknown_tags)[0]
         raise ValueError(
@@ -105,15 +108,13 @@ def build_albums(path):
         )
 
     for key in nonfavorites:
-        albums[key]["favorite"] = False
+        albums[album_keys[key]]["favorite"] = False
 
     return {"albums": list(albums.values())}
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Convert albums.txt into albums.json."
-    )
+    parser = argparse.ArgumentParser(description="Convert albums.txt into albums.json.")
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="album track text file")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="output JSON file")
     args = parser.parse_args()
