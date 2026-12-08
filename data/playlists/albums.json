@@ -1,0 +1,4086 @@
+{
+  "albums": [
+    {
+      "title": "The 1975",
+      "artist": "The 1975",
+      "image": "https://i.ytimg.com/vi/ei0PTLzdnWw/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "ei0PTLzdnWw",
+          "title": "The 1975",
+          "artist": "The 1975",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "CykdA5_Ve10",
+          "title": "The City",
+          "artist": "The 1975",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "NTO3cMfHSeQ",
+          "title": "M.O.N.E.Y.",
+          "artist": "The 1975",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "gSy0ExnCC_M",
+          "title": "Chocolate",
+          "artist": "The 1975",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "dK7hXsBdn1M",
+          "title": "Sex",
+          "artist": "The 1975",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "oU_BtKsDTr0",
+          "title": "Talk!",
+          "artist": "The 1975",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "4SDmBiXIPLA",
+          "title": "An Encounter",
+          "artist": "The 1975",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "pDEvzSgfqxM",
+          "title": "Heart Out",
+          "artist": "The 1975",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "l5ETja96tng",
+          "title": "Settle Down",
+          "artist": "The 1975",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "X9c8momlvA8",
+          "title": "Robbers",
+          "artist": "The 1975",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "BJlOVulswvA",
+          "title": "Girls",
+          "artist": "The 1975",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "BYLHLNE4XcU",
+          "title": "12",
+          "artist": "The 1975",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "W0RkSWnn1Hg",
+          "title": "She Way Out",
+          "artist": "The 1975",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "GSdQRqjUFLM",
+          "title": "Menswear",
+          "artist": "The 1975",
+          "trackNumber": 14
+        },
+        {
+          "videoId": "p8X84gUqMKs",
+          "title": "Pressure",
+          "artist": "The 1975",
+          "trackNumber": 15
+        },
+        {
+          "videoId": "NWXOHh4sbPU",
+          "title": "Is There Somebody Who Can Watch You",
+          "artist": "The 1975",
+          "trackNumber": 16
+        }
+      ]
+    },
+    {
+      "title": "Hozier",
+      "artist": "Hozier",
+      "image": "https://i.ytimg.com/vi/JKlYOUfviXM/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "JKlYOUfviXM",
+          "title": "Take Me To Church",
+          "artist": "Hozier",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "lMzS0W3bmJs",
+          "title": "Angel Of Small Death & The Codeine Scene",
+          "artist": "Hozier",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "EXvIWkYkhTY",
+          "title": "Jackie And Wilson",
+          "artist": "Hozier",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "Sy6-NuS-zp4",
+          "title": "Someone New",
+          "artist": "Hozier",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "-h7rTyHDeIY",
+          "title": "To Be Alone",
+          "artist": "Hozier",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "0EWChIYUm2c",
+          "title": "From Eden",
+          "artist": "Hozier",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "EAOFT42SUbc",
+          "title": "Sedated",
+          "artist": "Hozier",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "0i4-xhi0Tns",
+          "title": "Work Song",
+          "artist": "Hozier",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "uPxvvmlkNHw",
+          "title": "Like Real People Do",
+          "artist": "Hozier",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "PKp121E9E2A",
+          "title": "It Will Come Back",
+          "artist": "Hozier",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "4bSPI260R0c",
+          "title": "Foreigner's God",
+          "artist": "Hozier",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "-Eg8sUe5NYU",
+          "title": "Cherry Wine (Live)",
+          "artist": "Hozier",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "Hozier",
+      "artist": "Hozier, Karen Cowley",
+      "image": "https://i.ytimg.com/vi/kzQETV5SGzc/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "kzQETV5SGzc",
+          "title": "In A Week",
+          "artist": "Hozier, Karen Cowley",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "AM",
+      "artist": "Arctic Monkeys",
+      "image": "https://i.ytimg.com/vi/pqrUQrAcfo4/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "pqrUQrAcfo4",
+          "title": "Do I Wanna Know?",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "giLpYG11qxQ",
+          "title": "R U Mine?",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "C4qJ4y-rDgs",
+          "title": "One For The Road",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "80oOFk5tYps",
+          "title": "Arabella",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "aNNExOnxxWA",
+          "title": "I Want It All",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "mGUjVbsYG6E",
+          "title": "No. 1 Party Anthem",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "up5DEICL_Q0",
+          "title": "Mad Sounds",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "8-LewaeKejM",
+          "title": "Fireside",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "VsxlqmSDmBU",
+          "title": "Why'd You Only Call Me When You're High?",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "yfrEMQgBc2Y",
+          "title": "Snap Out Of It",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "lyO-Sveg6a8",
+          "title": "Knee Socks",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "nyuo9-OjNNg",
+          "title": "I Wanna Be Yours",
+          "artist": "Arctic Monkeys",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "OK Computer",
+      "artist": "Radiohead",
+      "image": "https://i.ytimg.com/vi/jNY_wLukVW0/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "jNY_wLukVW0",
+          "title": "Airbag",
+          "artist": "Radiohead",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "YTH8cxXBGBo",
+          "title": "Paranoid Android",
+          "artist": "Radiohead",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "_fTWmUlTEqE",
+          "title": "Subterranean Homesick Alien",
+          "artist": "Radiohead",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "Bf01riuiJWA",
+          "title": "Exit Music (For A Film)",
+          "artist": "Radiohead",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "duBCwvC1kP4",
+          "title": "Let Down",
+          "artist": "Radiohead",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "4IJI6soiQhI",
+          "title": "Karma Police",
+          "artist": "Radiohead",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "O4SzvsMFaek",
+          "title": "Fitter Happier",
+          "artist": "Radiohead",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "3DtgWrFTtQk",
+          "title": "Electioneering",
+          "artist": "Radiohead",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "XX4EpkR-Sp4",
+          "title": "Climbing Up the Walls",
+          "artist": "Radiohead",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "LBt60dfwEBY",
+          "title": "No Surprises",
+          "artist": "Radiohead",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "yuZYQvvLXVY",
+          "title": "Lucky",
+          "artist": "Radiohead",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "HkgzObf8uVU",
+          "title": "The Tourist",
+          "artist": "Radiohead",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "Smoke + Mirrors",
+      "artist": "Imagine Dragons",
+      "image": "https://i.ytimg.com/vi/ZHq86umoPr8/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "ZHq86umoPr8",
+          "title": "Shots",
+          "artist": "Imagine Dragons",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "Q5duRwIpsd8",
+          "title": "Gold",
+          "artist": "Imagine Dragons",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "Lx8Nie3TJV0",
+          "title": "Smoke And Mirrors",
+          "artist": "Imagine Dragons",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "MzK09EuJnwE",
+          "title": "I’m So Sorry",
+          "artist": "Imagine Dragons",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "XDjm770j3o4",
+          "title": "I Bet My Life",
+          "artist": "Imagine Dragons",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "UuLTEUgwEXo",
+          "title": "Polaroid",
+          "artist": "Imagine Dragons",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "qzNGoiVrXNk",
+          "title": "Friction",
+          "artist": "Imagine Dragons",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "3x6Y2fYGrmM",
+          "title": "It Comes Back To You",
+          "artist": "Imagine Dragons",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "oV4hnsTJs5c",
+          "title": "Dream",
+          "artist": "Imagine Dragons",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "pchMJSCdO00",
+          "title": "Trouble",
+          "artist": "Imagine Dragons",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "TT8Pp2eY3Cs",
+          "title": "Summer",
+          "artist": "Imagine Dragons",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "5hy-xzn92Kk",
+          "title": "Hopeless Opus",
+          "artist": "Imagine Dragons",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "8JYHoRIVx38",
+          "title": "The Fall",
+          "artist": "Imagine Dragons",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "A Head Full of Dreams",
+      "artist": "Coldplay",
+      "image": "https://i.ytimg.com/vi/rwdwb5Fkgso/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "rwdwb5Fkgso",
+          "title": "A Head Full of Dreams",
+          "artist": "Coldplay",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "reVlIfn6u_c",
+          "title": "Birds",
+          "artist": "Coldplay",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "H3Kzh6RrnMc",
+          "title": "Hymn for the Weekend",
+          "artist": "Coldplay",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "7pfX1OKqP80",
+          "title": "Everglow",
+          "artist": "Coldplay",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "XsMpXczOIPs",
+          "title": "Adventure of a Lifetime",
+          "artist": "Coldplay",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "rqCP4Invnrs",
+          "title": "Fun (feat. Tove Lo)",
+          "artist": "Coldplay",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "h4ag7p5Tohw",
+          "title": "Kaleidoscope",
+          "artist": "Coldplay",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "NE6vs4jqXWc",
+          "title": "Army of One",
+          "artist": "Coldplay",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "XH9AkFPHPmM",
+          "title": "Amazing Day",
+          "artist": "Coldplay",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "fUFyHWIJcY0",
+          "title": "Colour Spectrum",
+          "artist": "Coldplay",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "qyNSAIESgn0",
+          "title": "Up&Up",
+          "artist": "Coldplay",
+          "trackNumber": 11
+        }
+      ]
+    },
+    {
+      "title": "Blurryface",
+      "artist": "twenty one pilots",
+      "image": "https://i.ytimg.com/vi/lzXRdS9cynQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "lzXRdS9cynQ",
+          "title": "Heavydirtysoul",
+          "artist": "twenty one pilots",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "K1FlAphL2p8",
+          "title": "Stressed Out",
+          "artist": "twenty one pilots",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "w1Smzzw_w7Q",
+          "title": "Ride",
+          "artist": "twenty one pilots",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "YMQ5_Rkwiyw",
+          "title": "Fairly Local",
+          "artist": "twenty one pilots",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "-olL71GgdXQ",
+          "title": "Tear in My Heart",
+          "artist": "twenty one pilots",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "uumR0WQrJjw",
+          "title": "Lane Boy",
+          "artist": "twenty one pilots",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "an6iivcWZhE",
+          "title": "The Judge",
+          "artist": "twenty one pilots",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "F-C81j75Rmk",
+          "title": "Doubt",
+          "artist": "twenty one pilots",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "7DnFMAc446k",
+          "title": "Polarize",
+          "artist": "twenty one pilots",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "OLdviOHQeQs",
+          "title": "We Don't Believe What's on TV",
+          "artist": "twenty one pilots",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "wg-if-6FeVA",
+          "title": "Message Man",
+          "artist": "twenty one pilots",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "wS8otCVxpkw",
+          "title": "Hometown",
+          "artist": "twenty one pilots",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "rJv6RI9SD_Q",
+          "title": "Not Today",
+          "artist": "twenty one pilots",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "wXjbzT0javY",
+          "title": "Goner",
+          "artist": "twenty one pilots",
+          "trackNumber": 14
+        }
+      ]
+    },
+    {
+      "title": "If You Were A Movie, This Would Be Your Soundtrack",
+      "artist": "Sleeping With Sirens",
+      "image": "https://i.ytimg.com/vi/_RC1XfqS5Ic/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "_RC1XfqS5Ic",
+          "title": "Scene One - James Dean & Audrey Hepburn",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "M7hjbGdE1jw",
+          "title": "Scene Two - Roger Rabbit",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "6Rm8-Yp386g",
+          "title": "Scene Three - Stomach Tied In Knots",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "Spjf-7cnHtI",
+          "title": "Scene Four - Don't You Ever Forget About Me",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "Icus7kyHSEU",
+          "title": "Scene Five - With Ears To See and Eyes To Hear",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 5
+        }
+      ]
+    },
+    {
+      "title": "American Candy",
+      "artist": "The Maine",
+      "image": "https://i.ytimg.com/vi/txfYrpN75w0/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "txfYrpN75w0",
+          "title": "Miles Away",
+          "artist": "The Maine",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "0HgV68cYq-M",
+          "title": "Same Suit, Different Tie",
+          "artist": "The Maine",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "Ajd2ZOdAyXs",
+          "title": "My Hair",
+          "artist": "The Maine",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "3WE_JZ5UVsY",
+          "title": "English Girls",
+          "artist": "The Maine",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "Lk52YRJawno",
+          "title": "24 Floors",
+          "artist": "The Maine",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "LFGjrOx8A4o",
+          "title": "Diet Soda Society",
+          "artist": "The Maine",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "_ugawBLRC5Y",
+          "title": "Am I Pretty?",
+          "artist": "The Maine",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "wO385ni4BgM",
+          "title": "(Un)Lost",
+          "artist": "The Maine",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "dQKq-V03HoI",
+          "title": "American Candy",
+          "artist": "The Maine",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "ocitk6qC_Xw",
+          "title": "Another Night on Mars",
+          "artist": "The Maine",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Infinity On High",
+      "artist": "Fall Out Boy",
+      "image": "https://i.ytimg.com/vi/VDpdCQRPJEc/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "VDpdCQRPJEc",
+          "title": "Thriller",
+          "artist": "Fall Out Boy",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "ifjzTjkNP6c",
+          "title": "\"The Take Over, The Breaks Over\"",
+          "artist": "Fall Out Boy",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "chQKEZghA-E",
+          "title": "This Ain't A Scene, It's An Arms Race",
+          "artist": "Fall Out Boy",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "9QubKb7pjps",
+          "title": "I'm Like A Lawyer With The Way I'm Always Trying To Get You Off (Me & You)",
+          "artist": "Fall Out Boy",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "EqFbx6DtLSw",
+          "title": "Hum Hallelujah",
+          "artist": "Fall Out Boy",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "SnshFzG6kaQ",
+          "title": "Golden",
+          "artist": "Fall Out Boy",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "28ntCI4tm0c",
+          "title": "Thnks fr th Mmrs",
+          "artist": "Fall Out Boy",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "9tIy6VveGMg",
+          "title": "Don't You Know Who I Think I Am?",
+          "artist": "Fall Out Boy",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "rYh3hxEE1sg",
+          "title": "The (After) Life Of The Party",
+          "artist": "Fall Out Boy",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "Yh5da9ef7OA",
+          "title": "The Carpal Tunnel Of Love",
+          "artist": "Fall Out Boy",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "qtkDxQ1wq6E",
+          "title": "Bang The Doldrums",
+          "artist": "Fall Out Boy",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "pGjhnGXRAIo",
+          "title": "Fame ᐸ Infamy",
+          "artist": "Fall Out Boy",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "AuJEUbkpPsU",
+          "title": "You're Crashing, But You're No Wave",
+          "artist": "Fall Out Boy",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "txc5aEBeIKI",
+          "title": "I've Got All This Ringing In My Ears And None On My Fingers",
+          "artist": "Fall Out Boy",
+          "trackNumber": 14
+        }
+      ]
+    },
+    {
+      "title": "The Black Parade",
+      "artist": "My Chemical Romance",
+      "image": "https://i.ytimg.com/vi/wpJYQf5uJ4w/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "wpJYQf5uJ4w",
+          "title": "The End.",
+          "artist": "My Chemical Romance",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "xWLFq5F3C8o",
+          "title": "Dead!",
+          "artist": "My Chemical Romance",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "paFCInMIPfA",
+          "title": "This Is How I Disappear",
+          "artist": "My Chemical Romance",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "7be0fq_1Hwc",
+          "title": "The Sharpest Lives",
+          "artist": "My Chemical Romance",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "v_uncMEJkBc",
+          "title": "Welcome to the Black Parade",
+          "artist": "My Chemical Romance",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "pqfZYvsTkkk",
+          "title": "I Don't Love You",
+          "artist": "My Chemical Romance",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "TSFoWtkVZXg",
+          "title": "House of Wolves",
+          "artist": "My Chemical Romance",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "fjpaZQwr30I",
+          "title": "Cancer",
+          "artist": "My Chemical Romance",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "NWDbyjhk_ZA",
+          "title": "Mama",
+          "artist": "My Chemical Romance",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "Eij0tbVHgL4",
+          "title": "Sleep",
+          "artist": "My Chemical Romance",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "jLKOBJR5vHs",
+          "title": "Teenagers",
+          "artist": "My Chemical Romance",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "95hfNjZictY",
+          "title": "Disenchanted",
+          "artist": "My Chemical Romance",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "ex-ICeh8y9g",
+          "title": "Famous Last Words",
+          "artist": "My Chemical Romance",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "y96z2Geyjdc",
+          "title": "Blood (Hidden Track)",
+          "artist": "My Chemical Romance",
+          "trackNumber": 14
+        }
+      ]
+    },
+    {
+      "title": "The Fame",
+      "artist": "Lady Gaga, Colby O'Donis",
+      "image": "https://i.ytimg.com/vi/ACNwMzZejQQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "ACNwMzZejQQ",
+          "title": "Just Dance",
+          "artist": "Lady Gaga, Colby O'Donis",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "The Fame",
+      "artist": "Lady Gaga",
+      "image": "https://i.ytimg.com/vi/EJilqoZ3ExY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "EJilqoZ3ExY",
+          "title": "LoveGame",
+          "artist": "Lady Gaga",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "28jp-30w8Lg",
+          "title": "Paparazzi",
+          "artist": "Lady Gaga",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "oG-4Uvhm4lI",
+          "title": "Poker Face",
+          "artist": "Lady Gaga",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "amNr3NSI0wo",
+          "title": "Eh, Eh (Nothing Else I Can Say)",
+          "artist": "Lady Gaga",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "pTx2q5EOg-g",
+          "title": "Beautiful, Dirty, Rich",
+          "artist": "Lady Gaga",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "8mZb6pvUNmk",
+          "title": "The Fame",
+          "artist": "Lady Gaga",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "7HxXFi2IGoc",
+          "title": "Money Honey",
+          "artist": "Lady Gaga",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "mTLypnpiJ3E",
+          "title": "Boys Boys Boys",
+          "artist": "Lady Gaga",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "RP3zMJ0AKlg",
+          "title": "Paper Gangsta",
+          "artist": "Lady Gaga",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "Izxm-zKdxoM",
+          "title": "Brown Eyes",
+          "artist": "Lady Gaga",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "LjkVphx4uE0",
+          "title": "I Like It Rough",
+          "artist": "Lady Gaga",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "BHTCCrGCeIY",
+          "title": "Summerboy",
+          "artist": "Lady Gaga",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "vilqUnAzS60",
+          "title": "Disco Heaven",
+          "artist": "Lady Gaga",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "The Fame",
+      "artist": "Lady Gaga, Space Cowboy, Flo Rida",
+      "image": "https://i.ytimg.com/vi/n6LBhLPCbc4/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "n6LBhLPCbc4",
+          "title": "Starstruck",
+          "artist": "Lady Gaga, Space Cowboy, Flo Rida",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan",
+      "image": "https://i.ytimg.com/vi/FvLVrzr5YWA/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "FvLVrzr5YWA",
+          "title": "WILD",
+          "artist": "Troye Sivan",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "BZN93L5L9H4",
+          "title": "BITE",
+          "artist": "Troye Sivan",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "1JaT6Ys8wE0",
+          "title": "FOOLS",
+          "artist": "Troye Sivan",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "YGfG813O8-4",
+          "title": "THE QUIET",
+          "artist": "Troye Sivan",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "HTwyk4y8DFw",
+          "title": "TALK ME DOWN",
+          "artist": "Troye Sivan",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "is5wjSxfReI",
+          "title": "COOL",
+          "artist": "Troye Sivan",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "AKSZoUANY10",
+          "title": "YOUTH",
+          "artist": "Troye Sivan",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "GtmPTaLblTA",
+          "title": "LOST BOY",
+          "artist": "Troye Sivan",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "gde0ILHuPEI",
+          "title": "SUBURBIA",
+          "artist": "Troye Sivan",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "-0CtndCyCdc",
+          "title": "TOO GOOD",
+          "artist": "Troye Sivan",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "lKOZvqMhFqU",
+          "title": "SWIMMING POOLS",
+          "artist": "Troye Sivan",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "gKBmx6iBGK0",
+          "title": "Strawberries & Cigarettes",
+          "artist": "Troye Sivan",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan, BROODS",
+      "image": "https://i.ytimg.com/vi/R0MUpEBcuXc/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "R0MUpEBcuXc",
+          "title": "EASE",
+          "artist": "Troye Sivan, BROODS",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan, Tkay Maidza",
+      "image": "https://i.ytimg.com/vi/haZFJqTslqk/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "haZFJqTslqk",
+          "title": "DKLA",
+          "artist": "Troye Sivan, Tkay Maidza",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan, Betty Who",
+      "image": "https://i.ytimg.com/vi/G1DpHRB5RuY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "G1DpHRB5RuY",
+          "title": "HEAVEN",
+          "artist": "Troye Sivan, Betty Who",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan, Allday",
+      "image": "https://i.ytimg.com/vi/5eKyS19DArY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "5eKyS19DArY",
+          "title": "for him.",
+          "artist": "Troye Sivan, Allday",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan, Alex Hope",
+      "image": "https://i.ytimg.com/vi/aPkekDUBwXI/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "aPkekDUBwXI",
+          "title": "BLUE",
+          "artist": "Troye Sivan, Alex Hope",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Blue Neighbourhood",
+      "artist": "Troye Sivan, Alessia Cara",
+      "image": "https://i.ytimg.com/vi/T9JB-jsaNh4/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "T9JB-jsaNh4",
+          "title": "WILD",
+          "artist": "Troye Sivan, Alessia Cara",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "The Rise and Fall of a Midwest Princess",
+      "artist": "Chappell Roan",
+      "image": "https://i.ytimg.com/vi/UZIJ7xwYfJY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "UZIJ7xwYfJY",
+          "title": "Femininomenon",
+          "artist": "Chappell Roan",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "KSbwHJMPq8w",
+          "title": "Red Wine Supernova",
+          "artist": "Chappell Roan",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "5fVVyTMtB0c",
+          "title": "After Midnight",
+          "artist": "Chappell Roan",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "HMT4XTftXLs",
+          "title": "Coffee",
+          "artist": "Chappell Roan",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "5f5BN978Pl0",
+          "title": "Casual",
+          "artist": "Chappell Roan",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "bIxuWTf-BAU",
+          "title": "Super Graphic Ultra Modern Girl",
+          "artist": "Chappell Roan",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "GJAt8bqW00E",
+          "title": "HOT TO GO!",
+          "artist": "Chappell Roan",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "QBAmGTv11yY",
+          "title": "My Kink Is Karma",
+          "artist": "Chappell Roan",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "GYa5AATdQZU",
+          "title": "Picture You",
+          "artist": "Chappell Roan",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "6fdP0GqiMdM",
+          "title": "Kaleidoscope",
+          "artist": "Chappell Roan",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "R_iTpfSCIVk",
+          "title": "Pink Pony Club",
+          "artist": "Chappell Roan",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "_4fJ1j7F7dw",
+          "title": "Naked In Manhattan",
+          "artist": "Chappell Roan",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "6jMhjl91cgE",
+          "title": "California",
+          "artist": "Chappell Roan",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "HrulN7p2qJA",
+          "title": "Guilty Pleasure",
+          "artist": "Chappell Roan",
+          "trackNumber": 14
+        }
+      ]
+    },
+    {
+      "title": "Nurture",
+      "artist": "Porter Robinson",
+      "image": "https://i.ytimg.com/vi/Tp50mEzhFTo/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Tp50mEzhFTo",
+          "title": "Lifelike",
+          "artist": "Porter Robinson",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "-vgCKJblAMk",
+          "title": "Look at the Sky",
+          "artist": "Porter Robinson",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "Tvy47YFU6ZA",
+          "title": "Get Your Wish",
+          "artist": "Porter Robinson",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "MoThl1RuZ6A",
+          "title": "Wind Tempos",
+          "artist": "Porter Robinson",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "EEGBRKVxlLw",
+          "title": "Musician",
+          "artist": "Porter Robinson",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "HC_X05fEcFo",
+          "title": "do-re-mi-fa-so-la-ti-do",
+          "artist": "Porter Robinson",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "VUUhCiyt0is",
+          "title": "Mother",
+          "artist": "Porter Robinson",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "NoYMvw7QohY",
+          "title": "dullscythe",
+          "artist": "Porter Robinson",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "W_r2x12lBio",
+          "title": "Sweet Time",
+          "artist": "Porter Robinson",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "7i_Rgrtv8rQ",
+          "title": "Mirror",
+          "artist": "Porter Robinson",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "TwMa3nq5iYU",
+          "title": "Something Comforting",
+          "artist": "Porter Robinson",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "cztAPN8U5uY",
+          "title": "Blossom",
+          "artist": "Porter Robinson",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "-k7F7M1oy-s",
+          "title": "Trying to Feel Alive",
+          "artist": "Porter Robinson",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "Nurture",
+      "artist": "Porter Robinson, TEED",
+      "image": "https://i.ytimg.com/vi/Qef_dxrtawU/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Qef_dxrtawU",
+          "title": "Unfold",
+          "artist": "Porter Robinson, TEED",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "BALLADS 1",
+      "artist": "Joji",
+      "image": "https://i.ytimg.com/vi/pXf1X4styfU/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "pXf1X4styfU",
+          "title": "ATTENTION",
+          "artist": "Joji",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "GJkuTz58Ccg",
+          "title": "SLOW DANCING IN THE DARK",
+          "artist": "Joji",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "CwXJu_CxuII",
+          "title": "TEST DRIVE",
+          "artist": "Joji",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "w5nZi5DbLRs",
+          "title": "WANTED U",
+          "artist": "Joji",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "lNz-in6LLPY",
+          "title": "YEAH RIGHT",
+          "artist": "Joji",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "XRVE8rz5J-U",
+          "title": "NO FUN",
+          "artist": "Joji",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "-drnMNyrbcg",
+          "title": "COME THRU",
+          "artist": "Joji",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "AMiY-2XPRB0",
+          "title": "XNXX",
+          "artist": "Joji",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "QF4F3iinlGw",
+          "title": "I'LL SEE YOU IN 40",
+          "artist": "Joji",
+          "trackNumber": 9
+        }
+      ]
+    },
+    {
+      "title": "BALLADS 1",
+      "artist": "Joji, Clams Casino",
+      "image": "https://i.ytimg.com/vi/qJUlkf9zx1c/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "qJUlkf9zx1c",
+          "title": "CAN'T GET OVER YOU",
+          "artist": "Joji, Clams Casino",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "BALLADS 1",
+      "artist": "Joji, Shlohmo, D33J",
+      "image": "https://i.ytimg.com/vi/hCRCDEQE0EU/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "hCRCDEQE0EU",
+          "title": "WHY AM I STILL IN LA",
+          "artist": "Joji, Shlohmo, D33J",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "BALLADS 1",
+      "artist": "Joji, Trippie Redd",
+      "image": "https://i.ytimg.com/vi/YR2UHdBeXZk/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "YR2UHdBeXZk",
+          "title": "R.I.P.",
+          "artist": "Joji, Trippie Redd",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Requiem",
+      "artist": "keshi",
+      "image": "https://i.ytimg.com/vi/5rPWEuT5sxo/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "5rPWEuT5sxo",
+          "title": "Amen",
+          "artist": "keshi",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "8f97ZoSpYpY",
+          "title": "Say",
+          "artist": "keshi",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "C8U7iRV-DE8",
+          "title": "Night",
+          "artist": "keshi",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "yHJm1_XQrY4",
+          "title": "Soft Spot",
+          "artist": "keshi",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "It4y7HzIO5Q",
+          "title": "Like That",
+          "artist": "keshi",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "oNZBgCBh-VI",
+          "title": "Texas",
+          "artist": "keshi",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "AFVAUpk7djc",
+          "title": "Dream",
+          "artist": "keshi",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "EdJwdS9V4DY",
+          "title": "War",
+          "artist": "keshi",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "_vBOcyZWxl4",
+          "title": "Bodies",
+          "artist": "keshi",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "0oDAuiDFNWs",
+          "title": "Requiem",
+          "artist": "keshi",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "zHt3qpKwO0o",
+          "title": "Euphoria",
+          "artist": "keshi",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "OcZVSmeEJRg",
+          "title": "Just To Die",
+          "artist": "keshi",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "VCumHXPH8cY",
+          "title": "Id",
+          "artist": "keshi",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "Superclean, Vol. II",
+      "artist": "The Marías",
+      "image": "https://i.ytimg.com/vi/s-8lUvdmnlQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "s-8lUvdmnlQ",
+          "title": "Ruthless",
+          "artist": "The Marías",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "RyZNIw_IHpo",
+          "title": "Cariño",
+          "artist": "The Marías",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "IIzYkkny5vs",
+          "title": "ABQ",
+          "artist": "The Marías",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "r0j-Il_hS6c",
+          "title": "Loverboy",
+          "artist": "The Marías",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "Ah_Ig6wggtI",
+          "title": "Over the Moon",
+          "artist": "The Marías",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "7sB8Tp6hovA",
+          "title": "Clueless",
+          "artist": "The Marías",
+          "trackNumber": 6
+        }
+      ]
+    },
+    {
+      "title": "Blue Weekend",
+      "artist": "Wolf Alice",
+      "image": "https://i.ytimg.com/vi/cuCyl4j_hfw/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "cuCyl4j_hfw",
+          "title": "The Beach",
+          "artist": "Wolf Alice",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "bDnLxIQWpfM",
+          "title": "Delicious Things",
+          "artist": "Wolf Alice",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "R5eN05uQirM",
+          "title": "Lipstick On The Glass",
+          "artist": "Wolf Alice",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "kh24Z6ZWIiY",
+          "title": "Smile",
+          "artist": "Wolf Alice",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "46LgH_orWS8",
+          "title": "Safe From Heartbreak (if you never fall in love)",
+          "artist": "Wolf Alice",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "BjX6L1mEDGw",
+          "title": "How Can I Make It OK?",
+          "artist": "Wolf Alice",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "eCIdlIC4PcE",
+          "title": "Play The Greatest Hits",
+          "artist": "Wolf Alice",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "TyIslIHRQDI",
+          "title": "Feeling Myself",
+          "artist": "Wolf Alice",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "lJApCyYRjIQ",
+          "title": "The Last Man on Earth",
+          "artist": "Wolf Alice",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "xTtqeH45LHA",
+          "title": "No Hard Feelings",
+          "artist": "Wolf Alice",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "SyauQ5PGSJg",
+          "title": "The Beach II",
+          "artist": "Wolf Alice",
+          "trackNumber": 11
+        }
+      ]
+    },
+    {
+      "title": "recently",
+      "artist": "liana flores",
+      "image": "https://i.ytimg.com/vi/5e1zT7miep8/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "5e1zT7miep8",
+          "title": "rises the moon",
+          "artist": "liana flores",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "yAW3xEnDTqk",
+          "title": "recently,",
+          "artist": "liana flores",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "jbm2j2F50Vc",
+          "title": "papercut",
+          "artist": "liana flores",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "ucuA7HszQZM",
+          "title": "mother tongue",
+          "artist": "liana flores",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "f1x_UKH_bQg",
+          "title": "try again tomorrow",
+          "artist": "liana flores",
+          "trackNumber": 5
+        }
+      ]
+    },
+    {
+      "title": "HIT ME HARD AND SOFT",
+      "artist": "Billie Eilish",
+      "image": "https://i.ytimg.com/vi/GgGarnL54Fw/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "GgGarnL54Fw",
+          "title": "SKINNY",
+          "artist": "Billie Eilish",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "9U4-PgbN7eM",
+          "title": "LUNCH",
+          "artist": "Billie Eilish",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "zYEKeEOKNi0",
+          "title": "CHIHIRO",
+          "artist": "Billie Eilish",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "WKZO-CWeOVA",
+          "title": "BIRDS OF A FEATHER",
+          "artist": "Billie Eilish",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "O1PkZaFy61Y",
+          "title": "WILDFLOWER",
+          "artist": "Billie Eilish",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "ivXhRQA-iiI",
+          "title": "THE GREATEST",
+          "artist": "Billie Eilish",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "-O1Q82Wwqik",
+          "title": "L’AMOUR DE MA VIE",
+          "artist": "Billie Eilish",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "P6NKjgjV34w",
+          "title": "THE DINER",
+          "artist": "Billie Eilish",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "ClyVKnfBIO8",
+          "title": "BITTERSUITE",
+          "artist": "Billie Eilish",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "ir11ZA4lJJk",
+          "title": "BLUE",
+          "artist": "Billie Eilish",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Cigarettes After Sex",
+      "artist": "Cigarettes After Sex",
+      "image": "https://i.ytimg.com/vi/26Uo_l5Iipo/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "26Uo_l5Iipo",
+          "title": "K.",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "U10hkvisIsI",
+          "title": "Each Time You Fall in Love",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "eVRbaYq5Aw4",
+          "title": "Sunsetz",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "DdI598gKkKw",
+          "title": "Apocalypse",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "qlZIGz-S92I",
+          "title": "Flash",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "z1N52_9FSOs",
+          "title": "Sweet",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "ujsRLhzY904",
+          "title": "Opera House",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "CTuoMEAkKqM",
+          "title": "Truly",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "0pMZnm3w-Pw",
+          "title": "John Wayne",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "RjK6eaTcTnU",
+          "title": "Young & Dumb",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Bad Blood",
+      "artist": "Bastille",
+      "image": "https://i.ytimg.com/vi/_kmgAqiF4Sg/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "_kmgAqiF4Sg",
+          "title": "Pompeii",
+          "artist": "Bastille",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "NsZVytQuWQQ",
+          "title": "Things We Lost In The Fire",
+          "artist": "Bastille",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "QE2egkXfWis",
+          "title": "Bad Blood",
+          "artist": "Bastille",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "Ee03mYo2G5A",
+          "title": "Overjoyed",
+          "artist": "Bastille",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "2oaOfYP91q8",
+          "title": "These Streets",
+          "artist": "Bastille",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "V85P-xUVCkQ",
+          "title": "Weight Of Living, Pt. II",
+          "artist": "Bastille",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "TV3OHhSSXKM",
+          "title": "Icarus",
+          "artist": "Bastille",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "63dj22lxc6w",
+          "title": "Oblivion",
+          "artist": "Bastille",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "GcKWwnwguig",
+          "title": "Flaws",
+          "artist": "Bastille",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "su9rglRntfE",
+          "title": "Daniel In The Den",
+          "artist": "Bastille",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "gcdB8qKf13w",
+          "title": "Laura Palmer",
+          "artist": "Bastille",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "iZ00CunRW00",
+          "title": "Get Home",
+          "artist": "Bastille",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "MjmzKNMyzr0",
+          "title": "Weight Of Living, Pt. I",
+          "artist": "Bastille",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "O My Heart",
+      "artist": "Mother Mother",
+      "image": "https://i.ytimg.com/vi/lkHoss2w7ys/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "lkHoss2w7ys",
+          "title": "O My Heart",
+          "artist": "Mother Mother",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "e6w5p5yadqg",
+          "title": "Burning Pile",
+          "artist": "Mother Mother",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "J4j8QPvdyQQ",
+          "title": "Body Of Years",
+          "artist": "Mother Mother",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "jMUJZ96BoU0",
+          "title": "Try To Change",
+          "artist": "Mother Mother",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "---ih_OdIOU",
+          "title": "Wisdom",
+          "artist": "Mother Mother",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "DIQSVFzEdfw",
+          "title": "Body",
+          "artist": "Mother Mother",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "Gmqc7wHNNkA",
+          "title": "Ghosting",
+          "artist": "Mother Mother",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "AJ21voLY3BU",
+          "title": "Hayloft",
+          "artist": "Mother Mother",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "JjR6v89YdvA",
+          "title": "Wrecking Ball",
+          "artist": "Mother Mother",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "ZvzOSMEjVUQ",
+          "title": "Arms Tonite",
+          "artist": "Mother Mother",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "aLbkd-e0JBY",
+          "title": "Miles",
+          "artist": "Mother Mother",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "_kprFz6VBWc",
+          "title": "Sleep Awake",
+          "artist": "Mother Mother",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "Brand New Eyes",
+      "artist": "Paramore",
+      "image": "https://i.ytimg.com/vi/EOCZUBWkLfQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "EOCZUBWkLfQ",
+          "title": "Careful",
+          "artist": "Paramore",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "5Vy5tSWv93o",
+          "title": "Ignorance",
+          "artist": "Paramore",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "zVNKM_2zJIM",
+          "title": "Playing God",
+          "artist": "Paramore",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "ZRJdVTXkdGI",
+          "title": "Brick by Boring Brick",
+          "artist": "Paramore",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "MhKRfD4-j-E",
+          "title": "Turn It Off",
+          "artist": "Paramore",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "ChXcD6Z4uvQ",
+          "title": "The Only Exception",
+          "artist": "Paramore",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "75g3AcV7Dxs",
+          "title": "Feeling Sorry",
+          "artist": "Paramore",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "ZOA6ac1C2zk",
+          "title": "Looking Up",
+          "artist": "Paramore",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "WJe9M-lwZOw",
+          "title": "Where the Lines Overlap",
+          "artist": "Paramore",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "TUSIDXYL1qo",
+          "title": "Misguided Ghosts",
+          "artist": "Paramore",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "GwiNZNJxTN8",
+          "title": "All I Wanted",
+          "artist": "Paramore",
+          "trackNumber": 11
+        }
+      ]
+    },
+    {
+      "title": "Too Weird to Live, Too Rare to Die!",
+      "artist": "Panic! At The Disco",
+      "image": "https://i.ytimg.com/vi/7HylqSfp-1o/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "7HylqSfp-1o",
+          "title": "This Is Gospel",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "XiJaQt_NvEk",
+          "title": "Vegas Lights",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "rORpI9HXdbA",
+          "title": "Girl That You Love",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "ZUVnLLmgVFo",
+          "title": "Nicotine",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "ij5Y2hzopKA",
+          "title": "Girls / Girls / Boys",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "n_1f00qoZZw",
+          "title": "Casual Affair",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "xy2NeryrfBA",
+          "title": "Far Too Young to Die",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "p0ddTMyLGDc",
+          "title": "Collar Full",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "GJYtJLckjHU",
+          "title": "The End of All Things",
+          "artist": "Panic! At The Disco",
+          "trackNumber": 9
+        }
+      ]
+    },
+    {
+      "title": "Too Weird to Live, Too Rare to Die!",
+      "artist": "Panic! At The Disco, LOLO",
+      "image": "https://i.ytimg.com/vi/Uwu3auFZZww/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Uwu3auFZZww",
+          "title": "Miss Jackson (feat. LOLO)",
+          "artist": "Panic! At The Disco, LOLO",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Neveroddoreven",
+      "artist": "I Monster",
+      "image": "https://i.ytimg.com/vi/E0O_dADEtZ8/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "E0O_dADEtZ8",
+          "title": "Some Thing's Coming",
+          "artist": "I Monster",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "VA9q2fKp8aI",
+          "title": "Hey Mrs. (Glamour Puss Mix)",
+          "artist": "I Monster",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "0Sxbam7CwgU",
+          "title": "Everyone's A Loser",
+          "artist": "I Monster",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "78HSeDqVsc0",
+          "title": "Heaven",
+          "artist": "I Monster",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "4WJoY2aZuVk",
+          "title": "Who Is She ?",
+          "artist": "I Monster",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "1DJlXf40rpk",
+          "title": "A Scarecrow's Tale",
+          "artist": "I Monster",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "GgSPMnfwxfw",
+          "title": "Stobart's Blues",
+          "artist": "I Monster",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "7cRxAhXztg8",
+          "title": "The Back Seat of My Car (Sticky Black Vinyl Mix)",
+          "artist": "I Monster",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "IIiW727QewA",
+          "title": "These Are Our Children",
+          "artist": "I Monster",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "We-qkEXF9qU",
+          "title": "The Blue Wrath",
+          "artist": "I Monster",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Neveroddoreven",
+      "artist": "I Monster, Silveer Vanholme, David Charles MacKay, Raymond Vincent",
+      "image": "https://i.ytimg.com/vi/VqzVyWwKx8U/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "VqzVyWwKx8U",
+          "title": "Daydream In Blue",
+          "artist": "I Monster, Silveer Vanholme, David Charles MacKay, Raymond Vincent",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Neveroddoreven",
+      "artist": "I Monster, Jarrod Gosling, Dean Honer, Bobby Hebb",
+      "image": "https://i.ytimg.com/vi/FEOZ03JHdkg/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "FEOZ03JHdkg",
+          "title": "Sunny Delights",
+          "artist": "I Monster, Jarrod Gosling, Dean Honer, Bobby Hebb",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "French Exit",
+      "artist": "TV Girl",
+      "image": "https://i.ytimg.com/vi/jFwASN4iNM4/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "jFwASN4iNM4",
+          "title": "Pantyhose",
+          "artist": "TV Girl",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "KTyrYafcS3Y",
+          "title": "Birds Dont Sing",
+          "artist": "TV Girl",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "qMwRRV_mFQE",
+          "title": "Louise",
+          "artist": "TV Girl",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "9d_4Dltgrsg",
+          "title": "Hate Yourself",
+          "artist": "TV Girl",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "xkYDxHYXIfA",
+          "title": "The Getaway",
+          "artist": "TV Girl",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "5-Z4IMmn7zk",
+          "title": "Talk to Strangers",
+          "artist": "TV Girl",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "oRqJ0EFXmgo",
+          "title": "The Blonde",
+          "artist": "TV Girl",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "jJkJQeV61qI",
+          "title": "Daughter of a Cop",
+          "artist": "TV Girl",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "j_sG_Juncn8",
+          "title": "Lovers Rock",
+          "artist": "TV Girl",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "Z8qrI-A25JI",
+          "title": "Her and Her Friend",
+          "artist": "TV Girl",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "8fWehPy3ohU",
+          "title": "Come When You Call",
+          "artist": "TV Girl",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "zvzVEN6gIBM",
+          "title": "Anjela",
+          "artist": "TV Girl",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "Montgomery Ricky",
+      "artist": "Ricky Montgomery",
+      "image": "https://i.ytimg.com/vi/YVKmZYhCols/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "YVKmZYhCols",
+          "title": "This December",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "XSqx8Ibkzrk",
+          "title": "Line Without a Hook",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "8Rt3TwgWWcQ",
+          "title": "Cabo",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "50OgQCsRmII",
+          "title": "Dont Know How",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "-FrcXuMnVe8",
+          "title": "Last Night",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "aISlCjhezjI",
+          "title": "California",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "aqlVI6xMzpA",
+          "title": "My Heart Is Buried in Venice",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "NtVQkUdyapw",
+          "title": "Mr. Loverman",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "F9KzxESmhHQ",
+          "title": "Get Used to It",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "d8cSJaSaArU",
+          "title": "Snow",
+          "artist": "Ricky Montgomery",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Under My Skin",
+      "artist": "Avril Lavigne",
+      "image": "https://i.ytimg.com/vi/LxNThKrDDss/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "LxNThKrDDss",
+          "title": "Take Me Away",
+          "artist": "Avril Lavigne",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "nOv9HorOcJo",
+          "title": "Together",
+          "artist": "Avril Lavigne",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "LiVYyRjx2Mw",
+          "title": "Don't Tell Me",
+          "artist": "Avril Lavigne",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "A_nvKskgnKs",
+          "title": "He Wasn't",
+          "artist": "Avril Lavigne",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "z3OvZGELt2M",
+          "title": "How Does It Feel",
+          "artist": "Avril Lavigne",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "APe922QQTN0",
+          "title": "My Happy Ending",
+          "artist": "Avril Lavigne",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "S-7WvNoKZDk",
+          "title": "Nobody's Home",
+          "artist": "Avril Lavigne",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "RdTlBGXpYAA",
+          "title": "Forgotten",
+          "artist": "Avril Lavigne",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "W4ar2VMu_2Q",
+          "title": "Who Knows",
+          "artist": "Avril Lavigne",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "EfcuPzCDzas",
+          "title": "Fall To Pieces",
+          "artist": "Avril Lavigne",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "bJoJ0tFAgqM",
+          "title": "Freak Out",
+          "artist": "Avril Lavigne",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "sh-MYtENchs",
+          "title": "Slipped Away",
+          "artist": "Avril Lavigne",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "nO4q2WuurZk",
+          "title": "I Always Get What I Want",
+          "artist": "Avril Lavigne",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "Minutes to Midnight",
+      "artist": "Linkin Park",
+      "image": "https://i.ytimg.com/vi/Gd8D42EsxNY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Gd8D42EsxNY",
+          "title": "Wake",
+          "artist": "Linkin Park",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "BstHvsCGmiA",
+          "title": "Given Up",
+          "artist": "Linkin Park",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "fGuNOcmHj54",
+          "title": "Leave Out All The Rest",
+          "artist": "Linkin Park",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "PIidgyl8U9s",
+          "title": "Bleed It Out",
+          "artist": "Linkin Park",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "opMFoF5r7-U",
+          "title": "Shadow of the Day",
+          "artist": "Linkin Park",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "qu0k38VMaV4",
+          "title": "What I've Done",
+          "artist": "Linkin Park",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "2c8Rlke_k4g",
+          "title": "Hands Held High",
+          "artist": "Linkin Park",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "A9yY8mft608",
+          "title": "No More Sorrow",
+          "artist": "Linkin Park",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "osOBnlQcLW4",
+          "title": "Valentine's Day",
+          "artist": "Linkin Park",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "KltPqBVx2CI",
+          "title": "In Between",
+          "artist": "Linkin Park",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "5Vu_um5sGQg",
+          "title": "In Pieces",
+          "artist": "Linkin Park",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "VreH8AQuuH8",
+          "title": "The Little Things Give You Away",
+          "artist": "Linkin Park",
+          "trackNumber": 12
+        }
+      ]
+    },
+    {
+      "title": "RUSH!",
+      "artist": "Måneskin",
+      "image": "https://i.ytimg.com/vi/LRApJG5WdIg/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "LRApJG5WdIg",
+          "title": "OWN MY MIND",
+          "artist": "Måneskin",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "qSMhvQDeFJk",
+          "title": "TIMEZONE",
+          "artist": "Måneskin",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "9BeDsxT3_GM",
+          "title": "BLA BLA BLA",
+          "artist": "Måneskin",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "_z2pK2oJ0ns",
+          "title": "BABY SAID",
+          "artist": "Måneskin",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "KXvCS2KBbPw",
+          "title": "GASOLINE",
+          "artist": "Måneskin",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "j6az8vWXlYU",
+          "title": "FEEL",
+          "artist": "Måneskin",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "XAgVOMImVg0",
+          "title": "DON'T WANNA SLEEP",
+          "artist": "Måneskin",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "eL_YqRPt7Rs",
+          "title": "KOOL KIDS",
+          "artist": "Måneskin",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "mfRDufCGclI",
+          "title": "IF NOT FOR YOU",
+          "artist": "Måneskin",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "LX-oY1yQVsA",
+          "title": "READ YOUR DIARY",
+          "artist": "Måneskin",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "Ixp4UU47BvA",
+          "title": "MARK CHAPMAN",
+          "artist": "Måneskin",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "YyeZkaeswjM",
+          "title": "LA FINE",
+          "artist": "Måneskin",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "XnJOAgsrQ4s",
+          "title": "IL DONO DELLA VITA",
+          "artist": "Måneskin",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "WHmexVwElEE",
+          "title": "MAMMAMIA",
+          "artist": "Måneskin",
+          "trackNumber": 14
+        },
+        {
+          "videoId": "fXFhQ7h6hyw",
+          "title": "SUPERMODEL",
+          "artist": "Måneskin",
+          "trackNumber": 15
+        },
+        {
+          "videoId": "sqP5sSNAeqY",
+          "title": "THE LONELIEST",
+          "artist": "Måneskin",
+          "trackNumber": 16
+        }
+      ]
+    },
+    {
+      "title": "RUSH!",
+      "artist": "Måneskin, Tom Morello",
+      "image": "https://i.ytimg.com/vi/rqDRMquMb8g/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "rqDRMquMb8g",
+          "title": "GOSSIP",
+          "artist": "Måneskin, Tom Morello",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "stay with the ocean, i'll find you",
+      "artist": "yung kai",
+      "image": "https://i.ytimg.com/vi/Mcfsp2WhyrY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Mcfsp2WhyrY",
+          "title": "blue",
+          "artist": "yung kai",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "Dq4KSZOc6yQ",
+          "title": "wildflower",
+          "artist": "yung kai",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "ayo8KqYEoxY",
+          "title": "how do you dance?",
+          "artist": "yung kai",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "LHsdY4gWhLg",
+          "title": "my light (我的光)",
+          "artist": "yung kai",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "k5-wqedJYjE",
+          "title": "my love my love my love",
+          "artist": "yung kai",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "cmRnoymbq1c",
+          "title": "do you think you could love me?",
+          "artist": "yung kai",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "t8IvNrmFn9w",
+          "title": "flower",
+          "artist": "yung kai",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "ExT1QLC_9v4",
+          "title": "tell me (a lullaby)",
+          "artist": "yung kai",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "xFSA5VE6880",
+          "title": "think i’m falling",
+          "artist": "yung kai",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "3N8OFf77xkM",
+          "title": "i hope my cat loves me",
+          "artist": "yung kai",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "stay with the ocean, i'll find you",
+      "artist": "yung kai, asumuh",
+      "image": "https://i.ytimg.com/vi/hM4osu5I5PU/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "hM4osu5I5PU",
+          "title": "beach song",
+          "artist": "yung kai, asumuh",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Cesar Bañares Jr., Lolita Carbon, Cesar Bañares Jr., Lolita Carbon",
+      "image": "https://i.ytimg.com/vi/UI7G41OGfyI/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "UI7G41OGfyI",
+          "title": "Masdan Mo Ang Kapaligiran",
+          "artist": "Asin, Cesar Bañares Jr., Lolita Carbon, Cesar Bañares Jr., Lolita Carbon",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Lolita Carbon, Lolita Carbon",
+      "image": "https://i.ytimg.com/vi/hXZlHJ0QveA/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "hXZlHJ0QveA",
+          "title": "Himig Ng Pag-Ibig",
+          "artist": "Asin, Lolita Carbon, Lolita Carbon",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "y-kvnoXryjk",
+          "title": "Pagbabalik",
+          "artist": "Asin, Lolita Carbon, Lolita Carbon",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "-1fG9ay6Q8c",
+          "title": "Kahapon at Pag-Ibig",
+          "artist": "Asin, Lolita Carbon, Lolita Carbon",
+          "trackNumber": 3
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+      "image": "https://i.ytimg.com/vi/-mxdaBk3QxI/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "-mxdaBk3QxI",
+          "title": "Balita",
+          "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "T_QTRspiadc",
+          "title": "Itanong Mo Sa Mga Bata",
+          "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "52Y3SflLcjE",
+          "title": "Magnanakaw",
+          "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "zZ5M5YlkTe8",
+          "title": "Gising Na Kaibigan",
+          "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "_CHRkJGWpgc",
+          "title": "Sayang Ka",
+          "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "yST-ojIQHpE",
+          "title": "Anak Ng Sultan",
+          "artist": "Asin, Cesar Bañares Jr., Cesar Bañares Jr.",
+          "trackNumber": 6
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Cesar Banares Jr, Lolita Carbon, Cesar Banares Jr, Lolita Carbon",
+      "image": "https://i.ytimg.com/vi/Z-6rY3CnOFg/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Z-6rY3CnOFg",
+          "title": "Ang Bayan Kong Sinilangan (Cotabato)",
+          "artist": "Asin, Cesar Banares Jr, Lolita Carbon, Cesar Banares Jr, Lolita Carbon",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Miguel Pillora, Jr., Miguel Pillora, Jr.",
+      "image": "https://i.ytimg.com/vi/0cgZYHpxQXY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "0cgZYHpxQXY",
+          "title": "Ang Buhay KO",
+          "artist": "Asin, Miguel Pillora, Jr., Miguel Pillora, Jr.",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Miguel Pilllora, Miguel Pilllora",
+      "image": "https://i.ytimg.com/vi/7RWX_EngIXY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "7RWX_EngIXY",
+          "title": "Tuldok",
+          "artist": "Asin, Miguel Pilllora, Miguel Pilllora",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Fred Aban, Jr., O, Kim, Ja, Fred Aban, Jr., O, Kim, Ja",
+      "image": "https://i.ytimg.com/vi/ieqtJ6Nxm4k/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "ieqtJ6Nxm4k",
+          "title": "Pag-Asa",
+          "artist": "Asin, Fred Aban, Jr., O, Kim, Ja, Fred Aban, Jr., O, Kim, Ja",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Pendong Aban, Jr., Chat Aban, Pendong Aban, Jr., Chat Aban",
+      "image": "https://i.ytimg.com/vi/45YYM_yewR4/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "45YYM_yewR4",
+          "title": "Ang Mahalaga",
+          "artist": "Asin, Pendong Aban, Jr., Chat Aban, Pendong Aban, Jr., Chat Aban",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Fred Aban, Jr., Mike Pillora, Fred Aban, Jr., Mike Pillora",
+      "image": "https://i.ytimg.com/vi/UhBjxUZk6jk/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "UhBjxUZk6jk",
+          "title": "Hangin",
+          "artist": "Asin, Fred Aban, Jr., Mike Pillora, Fred Aban, Jr., Mike Pillora",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Fred Aban Jr., Mike Pillora, Fred Aban Jr., Mike Pillora",
+      "image": "https://i.ytimg.com/vi/_d3W0wdR_XM/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "_d3W0wdR_XM",
+          "title": "Mga Limot Na Bayani",
+          "artist": "Asin, Fred Aban Jr., Mike Pillora, Fred Aban Jr., Mike Pillora",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "18 Greatest Hits Asin",
+      "artist": "Asin, Fred Aban Jr., Mike Pillora, Jr., Fred Aban Jr., Mike Pillora, Jr.",
+      "image": "https://i.ytimg.com/vi/v4gZQrWJaAs/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "v4gZQrWJaAs",
+          "title": "Sandaklot",
+          "artist": "Asin, Fred Aban Jr., Mike Pillora, Jr., Fred Aban Jr., Mike Pillora, Jr.",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Here We Go Again",
+      "artist": "Demi Lovato",
+      "image": "https://i.ytimg.com/vi/deo0aXNPalE/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "deo0aXNPalE",
+          "title": "Here We Go Again",
+          "artist": "Demi Lovato",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "oD21IqtqYoY",
+          "title": "Solo",
+          "artist": "Demi Lovato",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "o7A2nBptweA",
+          "title": "U Got Nothin' On Me",
+          "artist": "Demi Lovato",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "pl3AekPWMDw",
+          "title": "Falling Over Me",
+          "artist": "Demi Lovato",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "EplihNVv-Yw",
+          "title": "Quiet",
+          "artist": "Demi Lovato",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "TOKVdzmWLXQ",
+          "title": "Catch Me",
+          "artist": "Demi Lovato",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "fb7vMu4wNao",
+          "title": "Every Time You Lie",
+          "artist": "Demi Lovato",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "CCp_hOSZe5A",
+          "title": "Got Dynamite",
+          "artist": "Demi Lovato",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "9NBa-KlRYhI",
+          "title": "Stop The World",
+          "artist": "Demi Lovato",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "v_ARE6Cz6x8",
+          "title": "World Of Chances",
+          "artist": "Demi Lovato",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "o9NC8-FjfPY",
+          "title": "Remember December",
+          "artist": "Demi Lovato",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "P9oQvMV920o",
+          "title": "Everything You're Not",
+          "artist": "Demi Lovato",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "YM-2awYtFnY",
+          "title": "Gift of a Friend",
+          "artist": "Demi Lovato",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "nHUFqsv5RZ8",
+          "title": "So Far So Great (Theme Song to Sonny with a Chance)",
+          "artist": "Demi Lovato",
+          "trackNumber": 14
+        }
+      ]
+    },
+    {
+      "title": "Don't Forget",
+      "artist": "Demi Lovato",
+      "image": "https://i.ytimg.com/vi/WyGCn54ktd8/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "WyGCn54ktd8",
+          "title": "La La Land",
+          "artist": "Demi Lovato",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "YxSA_V2BRl4",
+          "title": "Get Back",
+          "artist": "Demi Lovato",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "lFR3nqZCh04",
+          "title": "Trainwreck",
+          "artist": "Demi Lovato",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "DkPNn4Pq-w4",
+          "title": "Party",
+          "artist": "Demi Lovato",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "1rTJ11KHgQs",
+          "title": "Don't Forget",
+          "artist": "Demi Lovato",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "krxcDm9MKoA",
+          "title": "Gonna Get Caught",
+          "artist": "Demi Lovato",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "SXd5BemqHv4",
+          "title": "Two Worlds Collide",
+          "artist": "Demi Lovato",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "_Wg4-QEaB7o",
+          "title": "The Middle",
+          "artist": "Demi Lovato",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "ILPrYcVKTw0",
+          "title": "Until You're Mine",
+          "artist": "Demi Lovato",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "b-eGbL7mIE4",
+          "title": "Believe In Me",
+          "artist": "Demi Lovato",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Don't Forget",
+      "artist": "Demi Lovato, Jonas Brothers",
+      "image": "https://i.ytimg.com/vi/g5-8RRMJN40/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "g5-8RRMJN40",
+          "title": "On the Line",
+          "artist": "Demi Lovato, Jonas Brothers",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Let Go",
+      "artist": "Avril Lavigne",
+      "image": "https://i.ytimg.com/vi/Y0nSey__LW8/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "Y0nSey__LW8",
+          "title": "Losing Grip",
+          "artist": "Avril Lavigne",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "DTtb9rt1tnk",
+          "title": "Complicated",
+          "artist": "Avril Lavigne",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "UYocLBXr7hQ",
+          "title": "Sk8er Boi",
+          "artist": "Avril Lavigne",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "_qHWIvq_WR4",
+          "title": "I'm with You",
+          "artist": "Avril Lavigne",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "w_Zf7OG4yao",
+          "title": "Mobile",
+          "artist": "Avril Lavigne",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "eWU3to4w6LQ",
+          "title": "Unwanted",
+          "artist": "Avril Lavigne",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "W5tJumr24P0",
+          "title": "Tomorrow",
+          "artist": "Avril Lavigne",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "SEznlnk8Zaw",
+          "title": "Anything but Ordinary",
+          "artist": "Avril Lavigne",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "60VGPE58Mao",
+          "title": "Things I'll Never Say",
+          "artist": "Avril Lavigne",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "ScGzbakTz0g",
+          "title": "My World",
+          "artist": "Avril Lavigne",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "EQNlPrMLiJs",
+          "title": "Nobody's Fool",
+          "artist": "Avril Lavigne",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "_1vbvvwK4NA",
+          "title": "Too Much to Ask",
+          "artist": "Avril Lavigne",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "Sr3ib-GzjNM",
+          "title": "Naked",
+          "artist": "Avril Lavigne",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "Avril Lavigne (Expanded Edition)",
+      "artist": "Avril Lavigne",
+      "image": "https://i.ytimg.com/vi/n-V1luBgA6A/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "n-V1luBgA6A",
+          "title": "Rock N Roll",
+          "artist": "Avril Lavigne",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "fLUB-1R53-c",
+          "title": "Here's to Never Growing Up",
+          "artist": "Avril Lavigne",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "bpWZXkv7eAw",
+          "title": "17",
+          "artist": "Avril Lavigne",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "fT7wulsG5V0",
+          "title": "Bitchin' Summer",
+          "artist": "Avril Lavigne",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "gUqL6meIfdA",
+          "title": "Give You What You Like",
+          "artist": "Avril Lavigne",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "Jhykgcbapg0",
+          "title": "Hello Kitty",
+          "artist": "Avril Lavigne",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "Tl9940yEfDM",
+          "title": "You Ain't Seen Nothin' Yet",
+          "artist": "Avril Lavigne",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "TUXaFlN5Ni0",
+          "title": "Sippin' On Sunshine",
+          "artist": "Avril Lavigne",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "ycbYMQRSwjc",
+          "title": "Hello Heartache",
+          "artist": "Avril Lavigne",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "Dt75fGC2tZ8",
+          "title": "Falling Fast",
+          "artist": "Avril Lavigne",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "VeLNdwe1Dko",
+          "title": "Hush Hush",
+          "artist": "Avril Lavigne",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "asu3usTWD-0",
+          "title": "Rock N Roll (Acoustic)",
+          "artist": "Avril Lavigne",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "PZu3DIITgD4",
+          "title": "Bad Reputation",
+          "artist": "Avril Lavigne",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "iIsjRvyC0HU",
+          "title": "How You Remind Me",
+          "artist": "Avril Lavigne",
+          "trackNumber": 14
+        }
+      ]
+    },
+    {
+      "title": "Avril Lavigne (Expanded Edition)",
+      "artist": "Avril Lavigne, Chad Kroeger",
+      "image": "https://i.ytimg.com/vi/FZ3-B2qKIEQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "FZ3-B2qKIEQ",
+          "title": "Let Me Go",
+          "artist": "Avril Lavigne, Chad Kroeger",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Avril Lavigne (Expanded Edition)",
+      "artist": "Avril Lavigne, Marilyn Manson",
+      "image": "https://i.ytimg.com/vi/TMIkAY_Xafk/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "TMIkAY_Xafk",
+          "title": "Bad Girl",
+          "artist": "Avril Lavigne, Marilyn Manson",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Pale Machine",
+      "artist": "bo en",
+      "image": "https://i.ytimg.com/vi/E04Jrf33wag/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "E04Jrf33wag",
+          "title": "Intro",
+          "artist": "bo en",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "nhKYNnxOzg4",
+          "title": "Miss You",
+          "artist": "bo en",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "h99Z40LVP3k",
+          "title": "Be Okay",
+          "artist": "bo en",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "DUc0yZw8AXc",
+          "title": "Every Day",
+          "artist": "bo en",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "bWBNsfq5H9A",
+          "title": "Friend",
+          "artist": "bo en",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "CjmaUadAjjo",
+          "title": "Winter Valentine",
+          "artist": "bo en",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "pBWBpN8euHU",
+          "title": "Pale Machine",
+          "artist": "bo en",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "0G5i9seDn0U",
+          "title": "My Time",
+          "artist": "bo en",
+          "trackNumber": 8
+        }
+      ]
+    },
+    {
+      "title": "X's",
+      "artist": "Cigarettes After Sex",
+      "image": "https://i.ytimg.com/vi/TGWjmLwzyoA/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "TGWjmLwzyoA",
+          "title": "X's",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "8ttpbQoJ7Ro",
+          "title": "Tejano Blue",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "2waBRY_3xwc",
+          "title": "Silver Sable",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "VNln8vM8eJ4",
+          "title": "Hideaway",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "1bPl7KZktRQ",
+          "title": "Holding you, Holding me",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "3Z8O5CP7Ntk",
+          "title": "Dark Vacay",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "oVp6tu1-Xuc",
+          "title": "Baby Blue Movie",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "sAMf__wdisQ",
+          "title": "Hot",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "Ys9sRkvbx-0",
+          "title": "Dreams From Bunker Hill",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "vIleZ7weues",
+          "title": "Ambien Slide",
+          "artist": "Cigarettes After Sex",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "Being Funny In A Foreign Language",
+      "artist": "The 1975",
+      "image": "https://i.ytimg.com/vi/042ojrFNw7A/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "042ojrFNw7A",
+          "title": "The 1975",
+          "artist": "The 1975",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "QoKAJ15Bi0E",
+          "title": "Happiness",
+          "artist": "The 1975",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "TzjLLYqZuBU",
+          "title": "Looking For Somebody (To Love)",
+          "artist": "The 1975",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "4NcQ_HWKE18",
+          "title": "Part Of The Band",
+          "artist": "The 1975",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "Bio4PxOWfVY",
+          "title": "Oh Caroline",
+          "artist": "The 1975",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "fdowfI9H8R4",
+          "title": "I'm In Love With You",
+          "artist": "The 1975",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "QkTxXR3E1ag",
+          "title": "All I Need To Hear",
+          "artist": "The 1975",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "RAXVJl73qXk",
+          "title": "Wintering",
+          "artist": "The 1975",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "4PgOJwUCdIc",
+          "title": "About You",
+          "artist": "The 1975",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "S-Xr9YWKxMI",
+          "title": "When We Are Together",
+          "artist": "The 1975",
+          "trackNumber": 10
+        }
+      ]
+    },
+    {
+      "title": "A Brief Inquiry Into Online Relationships",
+      "artist": "The 1975",
+      "image": "https://i.ytimg.com/vi/6IAlV63rvaA/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "6IAlV63rvaA",
+          "title": "The 1975",
+          "artist": "The 1975",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "ZH19HjSCSoA",
+          "title": "Give Yourself A Try",
+          "artist": "The 1975",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "Emd6DAmYhVY",
+          "title": "TOOTIMETOOTIMETOOTIME",
+          "artist": "The 1975",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "0E_uK01odHg",
+          "title": "How To Draw / Petrichor",
+          "artist": "The 1975",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "-Wxt5MAQ5v4",
+          "title": "Love It If We Made It",
+          "artist": "The 1975",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "9ShahyF9xr4",
+          "title": "Be My Mistake",
+          "artist": "The 1975",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "NF07HNKVQd0",
+          "title": "Sincerity Is Scary",
+          "artist": "The 1975",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "IyDeOQy3Lqc",
+          "title": "I Like America & America Likes Me",
+          "artist": "The 1975",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "R6tSpCXBazk",
+          "title": "The Man Who Married A Robot / Love Theme",
+          "artist": "The 1975",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "gEhCtJYmJmw",
+          "title": "Inside Your Mind",
+          "artist": "The 1975",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "3bVJFgvUZHg",
+          "title": "It's Not Living (If It's Not With You)",
+          "artist": "The 1975",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "JGGUy_CzZn8",
+          "title": "Surrounded By Heads And Bodies",
+          "artist": "The 1975",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "nHDf1iq-yC0",
+          "title": "Mine",
+          "artist": "The 1975",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "NT3yzVrp4o8",
+          "title": "I Couldn't Be More In Love",
+          "artist": "The 1975",
+          "trackNumber": 14
+        },
+        {
+          "videoId": "k0Z6IxOeuMk",
+          "title": "I Always Wanna Die (Sometimes)",
+          "artist": "The 1975",
+          "trackNumber": 15
+        }
+      ]
+    },
+    {
+      "title": "Madness",
+      "artist": "Sleeping With Sirens",
+      "image": "https://i.ytimg.com/vi/4dSzNY3NiRA/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "4dSzNY3NiRA",
+          "title": "Kick Me",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "k0KfomODeNc",
+          "title": "Go Go Go",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "ar-AoCcYo8w",
+          "title": "Gold",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "-IQw4D5uGHM",
+          "title": "Save Me A Spark",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "MUfxNuzYFLw",
+          "title": "Fly",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "s_qOfN5fipU",
+          "title": "The Strays",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "znRVj-1-znw",
+          "title": "Left Alone",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "qqyFTrr9fL4",
+          "title": "Better Off Dead",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "b5QLV8H22QI",
+          "title": "We Like It Loud",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "UCEU0SKQp78",
+          "title": "Heroine",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "qceEZQ9XViE",
+          "title": "November",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "oLbqqL36fxU",
+          "title": "Madness",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "hfoFZPeFFTU",
+          "title": "Don't Say Anything",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 13
+        },
+        {
+          "videoId": "H7nRDMjn7XE",
+          "title": "Parasites",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 14
+        },
+        {
+          "videoId": "AM7UVe8GM9Y",
+          "title": "2 Chord",
+          "artist": "Sleeping With Sirens",
+          "trackNumber": 15
+        }
+      ]
+    },
+    {
+      "title": "The Clearing",
+      "artist": "Wolf Alice",
+      "image": "https://i.ytimg.com/vi/us6vDKiiSTQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "us6vDKiiSTQ",
+          "title": "Thorns",
+          "artist": "Wolf Alice",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "TIS_PmDITA4",
+          "title": "Bloom Baby Bloom",
+          "artist": "Wolf Alice",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "nVUab76MoF0",
+          "title": "Just Two Girls",
+          "artist": "Wolf Alice",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "9vlFQ3yxgCE",
+          "title": "Leaning Against The Wall",
+          "artist": "Wolf Alice",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "z2tgsnJqMr4",
+          "title": "Passenger Seat",
+          "artist": "Wolf Alice",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "QHY2RWH5kQM",
+          "title": "Play It Out",
+          "artist": "Wolf Alice",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "90ntCikihEc",
+          "title": "Bread Butter Tea Sugar",
+          "artist": "Wolf Alice",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "eG50E824DTA",
+          "title": "Safe in the World",
+          "artist": "Wolf Alice",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "p7mrhGh48vM",
+          "title": "Midnight Song",
+          "artist": "Wolf Alice",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "3KvmrzLS_lA",
+          "title": "White Horses",
+          "artist": "Wolf Alice",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "dl0vFuy7fNg",
+          "title": "The Sofa",
+          "artist": "Wolf Alice",
+          "trackNumber": 11
+        }
+      ]
+    },
+    {
+      "title": "Folie  Deux",
+      "artist": "Fall Out Boy",
+      "image": "https://i.ytimg.com/vi/PxYO2eq6SVk/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "PxYO2eq6SVk",
+          "title": "Disloyal Order Of Water Buffaloes",
+          "artist": "Fall Out Boy",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "KfAQ8IIS8fk",
+          "title": "I Don't Care",
+          "artist": "Fall Out Boy",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "V2b2PURkg40",
+          "title": "She's My Winona",
+          "artist": "Fall Out Boy",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "nzQV3ynbGCg",
+          "title": "America's Suitehearts",
+          "artist": "Fall Out Boy",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "OyuyxJPO56c",
+          "title": "Headfirst Slide Into Cooperstown On A Bad Bet",
+          "artist": "Fall Out Boy",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "iU1yLiU1Asg",
+          "title": "The (Shipped) Gold Standard",
+          "artist": "Fall Out Boy",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "UmE9IXS3I_0",
+          "title": "[Coffee's For Closers]",
+          "artist": "Fall Out Boy",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "VerB2MriLTg",
+          "title": "What A Catch, Donnie",
+          "artist": "Fall Out Boy",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "78ddUiAI6tM",
+          "title": "27",
+          "artist": "Fall Out Boy",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "q4DirqNxjx0",
+          "title": "Tiffany Blews",
+          "artist": "Fall Out Boy",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "E9IMlWwqM_M",
+          "title": "w.a.m.s.",
+          "artist": "Fall Out Boy",
+          "trackNumber": 11
+        },
+        {
+          "videoId": "6ZzjYg4kDU8",
+          "title": "20 Dollar Nose Bleed",
+          "artist": "Fall Out Boy",
+          "trackNumber": 12
+        },
+        {
+          "videoId": "V7GFNPBBn1E",
+          "title": "West Coast Smoker",
+          "artist": "Fall Out Boy",
+          "trackNumber": 13
+        }
+      ]
+    },
+    {
+      "title": "Save Rock And Roll",
+      "artist": "Fall Out Boy",
+      "image": "https://i.ytimg.com/vi/_WgCzPKYDWI/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "_WgCzPKYDWI",
+          "title": "The Phoenix",
+          "artist": "Fall Out Boy",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "6LUon6zLyTM",
+          "title": "My Songs Know What You Did In The Dark (Light Em Up)",
+          "artist": "Fall Out Boy",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "MV0Wvt0OpVM",
+          "title": "Alone Together",
+          "artist": "Fall Out Boy",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "l0VtcpwrIOk",
+          "title": "Where Did The Party Go",
+          "artist": "Fall Out Boy",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "Yb45OuT-rCo",
+          "title": "Miss Missing You",
+          "artist": "Fall Out Boy",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "mvyxUfKjxxA",
+          "title": "Death Valley",
+          "artist": "Fall Out Boy",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "00ytAjri5yY",
+          "title": "Young Volcanoes",
+          "artist": "Fall Out Boy",
+          "trackNumber": 7
+        }
+      ]
+    },
+    {
+      "title": "Save Rock And Roll",
+      "artist": "Fall Out Boy, Foxes",
+      "image": "https://i.ytimg.com/vi/AgGFxdFgVOo/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "AgGFxdFgVOo",
+          "title": "Just One Yesterday",
+          "artist": "Fall Out Boy, Foxes",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Save Rock And Roll",
+      "artist": "Fall Out Boy, Big Sean",
+      "image": "https://i.ytimg.com/vi/2MAEoiCGxlQ/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "2MAEoiCGxlQ",
+          "title": "The Mighty Fall",
+          "artist": "Fall Out Boy, Big Sean",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Save Rock And Roll",
+      "artist": "Fall Out Boy, Courtney Love",
+      "image": "https://i.ytimg.com/vi/UcuyX1qyM8Y/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "UcuyX1qyM8Y",
+          "title": "Rat A Tat",
+          "artist": "Fall Out Boy, Courtney Love",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "Save Rock And Roll",
+      "artist": "Fall Out Boy, Elton John",
+      "image": "https://i.ytimg.com/vi/iOOtpD1ZDsY/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "iOOtpD1ZDsY",
+          "title": "Save Rock And Roll",
+          "artist": "Fall Out Boy, Elton John",
+          "trackNumber": 1
+        }
+      ]
+    },
+    {
+      "title": "American Beauty/American Psycho",
+      "artist": "Fall Out Boy",
+      "image": "https://i.ytimg.com/vi/hpKBphm6CPo/hqdefault.jpg",
+      "favorite": true,
+      "songs": [
+        {
+          "videoId": "hpKBphm6CPo",
+          "title": "Irresistible",
+          "artist": "Fall Out Boy",
+          "trackNumber": 1
+        },
+        {
+          "videoId": "kndY3WilJEI",
+          "title": "American Beauty/American Psycho",
+          "artist": "Fall Out Boy",
+          "trackNumber": 2
+        },
+        {
+          "videoId": "dfk6i41GCNo",
+          "title": "Centuries",
+          "artist": "Fall Out Boy",
+          "trackNumber": 3
+        },
+        {
+          "videoId": "ni7Ib47pyrE",
+          "title": "The Kids Aren't Alright",
+          "artist": "Fall Out Boy",
+          "trackNumber": 4
+        },
+        {
+          "videoId": "r1AZQKsXKTY",
+          "title": "Uma Thurman",
+          "artist": "Fall Out Boy",
+          "trackNumber": 5
+        },
+        {
+          "videoId": "QOO_mDVEaMQ",
+          "title": "Jet Pack Blues",
+          "artist": "Fall Out Boy",
+          "trackNumber": 6
+        },
+        {
+          "videoId": "e4c9KSD3buQ",
+          "title": "Novocaine",
+          "artist": "Fall Out Boy",
+          "trackNumber": 7
+        },
+        {
+          "videoId": "nITkBN9us5I",
+          "title": "Fourth Of July",
+          "artist": "Fall Out Boy",
+          "trackNumber": 8
+        },
+        {
+          "videoId": "JPG0ay1E3h4",
+          "title": "Favorite Record",
+          "artist": "Fall Out Boy",
+          "trackNumber": 9
+        },
+        {
+          "videoId": "e6vkFbtSGm0",
+          "title": "Immortals",
+          "artist": "Fall Out Boy",
+          "trackNumber": 10
+        },
+        {
+          "videoId": "5bn9ZDdIKNY",
+          "title": "Twin Skeleton's (Hotel In NYC)",
+          "artist": "Fall Out Boy",
+          "trackNumber": 11
+        }
+      ]
+    }
+  ]
+}
