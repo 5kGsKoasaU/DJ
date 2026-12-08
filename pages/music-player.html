@@ -721,6 +721,13 @@ button {
   overflow: hidden;
   padding: 4px
 }
+.wrapped-list [data-wrapped-album] {cursor:pointer}
+.wrapped-list [data-wrapped-album]:hover,
+.wrapped-list [data-wrapped-album]:focus-visible {
+  outline:2px dashed #a66d9c;
+  outline-offset:2px;
+  background:linear-gradient(100deg,#ffe5f1,#fff3c9 55%,#e7f8ec)
+}
 .wrapped-list .wrapped-card {
   min-height: 0;
   height: 100%;
@@ -2061,7 +2068,7 @@ body .crate-section-label span:last-child {
       '<div class="album-grid">'+(cards||(!S.albumsLoading?'<p class="note">No albums found.</p>':'') )+'</div></section>';
   }
   async function loadAlbums(){if(S.albumsLoaded||S.albumsLoading)return;
-    S.albumsLoading=true;S.albumsError='';renderAlbums();
+    S.albumsLoading=true;S.albumsError='';if(S.view==='albums')renderAlbums();
     try{
       var data=await getJson(RAW+'favorite-albums.json');
       if(!data||!Array.isArray(data.albums))throw Error('The album data does not contain an albums array.');
@@ -2077,7 +2084,7 @@ body .crate-section-label span:last-child {
       if(!S.albums.length)throw Error('No playable albums were found.');
       S.albumsLoaded=true;
     }catch(error){S.albumsError=error.message;}
-    finally{S.albumsLoading=false;if(S.view==='albums')renderAlbums();}
+    finally{S.albumsLoading=false;if(S.view==='albums')renderAlbums();else if(S.view==='wrapped'&&S.category==='albums')wrapped();}
   }
   function render(){status('');if(S.view==='wrapped')wrapped();
     else if(S.view==='jp')jp();
@@ -2186,6 +2193,13 @@ body .crate-section-label span:last-child {
     }finally{S.archiveLoading=false;
       render();
     }}
+  function findFavoriteAlbum(item){
+    var title=wrappedArtistKey(item&&item.title),artist=wrappedArtistKey(item&&item.artist);
+    if(!title||!artist)return -1;
+    return S.albums.findIndex(function(album){
+      return wrappedArtistKey(album.title)===title&&wrappedArtistKey(album.artist)===artist;
+    });
+  }
   function wrapped(){
     var years=Object.keys(S.archive).sort();
     var categories=['artists','songs','albums'].filter(function(category){
@@ -2204,7 +2218,7 @@ body .crate-section-label span:last-child {
     var rows=list.map(function(item,index){
       var isSong=S.category==='songs';
       var isTop=index===0||(item.rank===1);
-      return songRow({
+      var rowMarkup=songRow({
         title:item.title,
         artist:item.artist,
         image:item.image||(S.category==='artists'?S.artistImages[wrappedArtistKey(item.title)]||'':S.category==='albums'?S.albumImages[wrappedArtistKey(item.artist)+'|'+wrappedArtistKey(item.title)]||'':''),
@@ -2216,6 +2230,10 @@ body .crate-section-label span:last-child {
         rowClass:'wrapped-card'+(isTop?' wrapped-top-row':''),
         badge:isTop?'★ TOP #1':(item.rank?'#'+item.rank:'')
       });
+      if(S.category==='albums'&&findFavoriteAlbum(item)>=0){
+        rowMarkup=rowMarkup.replace(' data-row-context="wrapped"',' data-row-context="wrapped" data-wrapped-album="'+findFavoriteAlbum(item)+'" role="button" tabindex="0" aria-label="Open '+esc(item.title)+' by '+esc(item.artist)+' tracklist" title="Open album tracklist"');
+      }
+      return rowMarkup;
     }).join('');
     content.innerHTML=header('YEARLY SPOTIFY WRAPPED')+
       '<section class="panel">'+
@@ -2227,7 +2245,10 @@ body .crate-section-label span:last-child {
         '<div class="actions"><button class="px wrapped-play" data-a="playwrapped" '+(!canPlay?'disabled':'')+'>♫ PLAY '+esc(S.year)+' TOP SONGS ♫</button></div>'+
       '</section>';
     if(S.category==='artists')loadWrappedArtistImages(list,S.year);
-    if(S.category==='albums')loadWrappedAlbumImages(list,S.year);
+    if(S.category==='albums'){
+      if(!S.albumsLoaded&&!S.albumsLoading)loadAlbums();
+      loadWrappedAlbumImages(list,S.year);
+    }
   }
   async function loadJp(){if(S.jpLoaded||S.jpLoading)return;
     S.jpLoading=true;
@@ -2529,6 +2550,16 @@ body .crate-section-label span:last-child {
       return;
     }
 
+    var wrappedAlbum=target.closest('[data-wrapped-album]');
+    if(wrappedAlbum&&S.view==='wrapped'&&S.category==='albums'){
+      event.preventDefault();
+      S.selectedAlbum=Number(wrappedAlbum.dataset.wrappedAlbum);
+      S.view='albums';
+      activeVinyl='albums';
+      renderAlbums();
+      return;
+    }
+
     var playableRow=target.closest('[data-row-playable]');
     if(playableRow){
       event.preventDefault();
@@ -2762,6 +2793,15 @@ body .crate-section-label span:last-child {
     }
   });
   content.addEventListener('keydown',function(e){
+    var wrappedAlbum=e.target&&e.target.closest?e.target.closest('[data-wrapped-album]'):null;
+    if(wrappedAlbum&&S.view==='wrapped'&&S.category==='albums'&&(e.key==='Enter'||e.key===' ')){
+      e.preventDefault();
+      S.selectedAlbum=Number(wrappedAlbum.dataset.wrappedAlbum);
+      S.view='albums';
+      activeVinyl='albums';
+      renderAlbums();
+      return;
+    }
     if(e.target&&e.target.id==='songSearch'&&e.key==='Enter'){
       S.query=e.target.value.trim();S.page=0;archive();return;
     }
