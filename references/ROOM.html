@@ -2097,172 +2097,6 @@
     updatePomodoroPropUiHook();
   }
 
-  // ---------------------------------------------------------------------------
-  // CORE DRAWER CONTENT BUILDERS — wardrobe, notebook, and bookshelf.
-  // Keep each builder beside the state/helpers used to render its contents.
-  // ---------------------------------------------------------------------------
-  function buildDressDrawer() {
-    const cur = state.outfit || 'classic';
-    const cards = OUTFITS.map((o) => {
-      const active = o.id === cur;
-      return `<div class="outfit-card">
-      <div class="outfit-swatch" style="background:${o.main};box-shadow:inset -4px -4px 0 ${o.accent}"></div>
-      <div class="outfit-info">
-        <div class="outfit-name">${o.label}</div>
-        <div class="outfit-desc">${o.desc}</div>
-      </div>
-      <button type="button" class="pxb ${active ? 'on' : ''}" data-act="outfit" data-v="${o.id}">${active ? 'WEARING' : 'WEAR'}</button>
-    </div>`;
-    }).join('');
-    dressDrawerEl.innerHTML = `
-    ${roomMenuHeader("DRESS-UP MODE", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "X")}
-    <section class="dr-sec"><h3>CLOSET WARDROBE</h3><p class="dr-hint">PICK AN OUTFIT FOR DANJOSHI. CLICK OUTSIDE OR CLOSE TO EXIT DRESS-UP MODE.</p>${cards}</section>`;
-  }
-
-  function buildNotebookDrawer() {
-    const taskRows = deskTasks.map((task, i) => `
-    <label class="desk-task-row ${task.done ? 'done' : ''}">
-      <input type="checkbox" data-act="task-toggle" data-idx="${i}" ${task.done ? 'checked' : ''}>
-      <span>${escapeUiText(task.text)}</span>
-      <button type="button" class="pxb desk-task-delete" data-act="task-delete" data-idx="${i}" aria-label="Delete task">${roomXIcon()}</button>
-    </label>`).join('');
-    notebookDrawerEl.innerHTML = `
-    ${roomMenuHeader("✎ NOTEBOOK", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "")}
-    <section class="dr-sec desk-tool-section">
-      <h3>✎ NOTES</h3>
-      <textarea id="deskNotesInput" class="desk-notes-input" rows="5" maxlength="5000" placeholder="Jot down an idea, reminder, or little thought">${escapeUiText(deskNotes)}</textarea>
-      <button type="button" class="pxb" data-act="note-save"> SAVE NOTE</button>
-    </section>
-    <section class="dr-sec desk-tool-section">
-      <h3>☑ TASK LIST</h3>
-      <div class="desk-task-compose"><input id="deskTaskInput" type="text" maxlength="120" placeholder="Add a task"><button type="button" class="pxb" data-act="task-add"> ADD</button></div>
-      <div class="desk-task-list">${taskRows || '<p class="dr-hint desk-task-empty">No tasks yet. Add one tiny thing to begin.</p>'}</div>
-      <div class="desk-task-footer"><span>${deskTasks.filter(t => !t.done).length} LEFT</span><button type="button" class="pxb" data-act="task-clear-done">CLEAR DONE</button></div>
-    </section>`;
-    decorateRetroIcons(notebookDrawerEl);
-  }
-
-  function roomXIcon() {
-    return '<svg class="room-x-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/></svg>';
-  }
-
-  function roomMenuHeader(title, buttonAttributes, buttonLabel = '') {
-    const isCloseButton = /data-act="(?:close|close-panel)"|data-feature-act="close"/.test(buttonAttributes);
-    const label = isCloseButton ? roomXIcon() : buttonLabel;
-    return `<div class="dr-top"><div class="dr-title">${title}</div><button ${buttonAttributes}>${label}</button></div>`;
-  }
-
-  function decorateRetroIcons(root) {
-    if (!root) return;
-    const iconMap = {
-      close: '', 'note-save': '', 'task-add': '', 'task-delete': '', 'task-clear-done': '',
-      'prop-toggle': '◉', 'prop-variant': '✿', 'prop-store': '', 'prop-restore': '↗',
-      'inventory-place': '↗', 'task-toggle': '✓', 'outfit': '✧', 'cas-category': '◇',
-      'sleep-start-binaural': '', 'sleep-stop-binaural': '', 'sleep-duration': '',
-      'book-prize': '📕', 'book-room': '📗', 'close-panel': '', 'lamp-toggle': '☼', 'art-retry': '', 'art-clear': '', 'ukulele-play': ''
-    };
-    root.querySelectorAll('button.pxb[data-act]').forEach((b) => {
-      if (['close', 'close-panel', 'task-delete'].includes(b.dataset.act) && !b.querySelector('.room-x-icon')) {
-        b.insertAdjacentHTML('afterbegin', roomXIcon());
-      }
-      if (!b.dataset.icon && iconMap[b.dataset.act]) b.dataset.icon = iconMap[b.dataset.act];
-    });
-  }
-
-  function buildBookDrawer() {
-    bookDrawerEl.innerHTML = `
-    ${roomMenuHeader("▤ LITTLE BOOKSHELF", "type=\"button\" class=\"pxb\" data-act=\"close-panel\"", "")}
-    <p class="dr-hint">A tiny collection of stories, keepsakes, and crane-game memories.</p>
-    <section class="book-shelf-row">
-      <div class="book-cover pink">✦</div><div class="book-copy"><strong>SCRAPBOOK PRIZE ALBUM</strong><small>The prizes collected in the UFO catcher.</small></div>
-      <button type="button" class="pxb" data-act="book-prize">OPEN</button>
-    </section>
-    <section class="book-shelf-row">
-      <div class="book-cover mint">☘</div><div class="book-copy"><strong>PERSONAL NOTEBOOK</strong><small>Your saved notes and task list.</small></div>
-      <button type="button" class="pxb" data-act="book-room">OPEN</button>
-    </section>
-    <section class="dr-sec"><h3>✧ ON THE SHELF</h3><div class="book-spines"><span>★</span><span>♡</span><span>☾</span><span>✿</span><span></span><span>✧</span></div></section>`;
-    decorateRetroIcons(bookDrawerEl);
-  }
-
-  // ---------------------------------------------------------------------------
-  // CORE DRAWER LIFECYCLE — mutually exclusive open/close behavior.
-  // These functions coordinate with dialogue, camera, and other menu systems.
-  // ---------------------------------------------------------------------------
-  function setBookMode(open) {
-    if (open === bookOpen) return;
-    if (open) {
-      if (dialogueOpen) endDialogue();
-      if (buildOpen && !setBuildMode(false)) return;
-      if (optionsOpen) setOptionsMode(false);
-      if (dressOpen) setDressMode(false);
-      if (notebookOpen) setNotebookMode(false);
-      if (sleepOpen) setSleepMode(false);
-      if (artOpen) closeArtDrawerIfOpen();
-    }
-    bookOpen = open;
-    bookDrawerEl.classList.toggle('open', open);
-    if (open) buildBookDrawer();
-  }
-
-  function setSleepMode(open) {
-    if (open === sleepOpen) return;
-    if (open) {
-      if (dialogueOpen) endDialogue();
-      if (buildOpen && !setBuildMode(false)) return;
-      if (optionsOpen) setOptionsMode(false);
-      if (dressOpen) setDressMode(false);
-      if (notebookOpen) setNotebookMode(false);
-      if (bookOpen) setBookMode(false);
-      if (artOpen) closeArtDrawerIfOpen();
-    }
-    sleepOpen = open;
-    sleepDrawerEl.classList.toggle('open', open);
-    if (open && sleepDrawerBuilder) sleepDrawerBuilder();
-  }
-
-  function setDressMode(open, focusPet = null) {
-    if (open === dressOpen) return;
-    if (open) {
-      setBookMode(false); setSleepMode(false);
-      if (dialogueOpen) endDialogue();
-      if (buildOpen) setBuildMode(false);
-      if (optionsOpen) setOptionsMode(false);
-      if (notebookOpen) setNotebookMode(false);
-      if (artOpen) closeArtDrawerIfOpen();
-      cam.follow = true;
-      cam.tcx = focusPet ? focusPet.x : npc.x;
-      cam.tcy = focusPet ? clamp(focusPet.y - 35, 120, 320) : clamp(npc.y - 45, 120, 320);
-      if (cam.tz < 1.65) cam.tz = 1.65;
-      say(focusPet ? `${focusPet.name} says hello!` : "Welcome to the wardrobe studio!", 3200);
-    } else if (cam.tz > 1.01 && !dialogueOpen && !notebookOpen) {
-      resetCamera();
-    }
-    dressOpen = open;
-    dressDrawerEl.classList.toggle('open', open);
-    if (open) buildDressDrawer();
-  }
-
-  function setNotebookMode(open) {
-    if (open === notebookOpen) return;
-    if (open) {
-      setBookMode(false); setSleepMode(false);
-      if (dialogueOpen) endDialogue();
-      if (buildOpen) setBuildMode(false);
-      if (optionsOpen) setOptionsMode(false);
-      if (dressOpen) setDressMode(false);
-      if (artOpen) closeArtDrawerIfOpen();
-    }
-    notebookOpen = open;
-    notebookDrawerEl.classList.toggle('open', open);
-    if (pomoBtn) {
-      pomoBtn.classList.toggle('on', open);
-      pomoBtn.setAttribute('aria-expanded', String(open));
-    }
-    if (open) buildNotebookDrawer();
-    updatePomoUi();
-  }
-
   const buildBtn = $('#buildBtn'), optionsBtn = $('#optionsBtn');
 
   // -----------------------------------------------------------------------------
@@ -3963,6 +3797,173 @@
       }
       updatePomoUi();
     }
+  }
+
+
+  // ---------------------------------------------------------------------------
+  // CORE DRAWER CONTENT BUILDERS — wardrobe, notebook, and bookshelf.
+  // Keep each builder beside the state/helpers used to render its contents.
+  // ---------------------------------------------------------------------------
+  function buildDressDrawer() {
+    const cur = state.outfit || 'classic';
+    const cards = OUTFITS.map((o) => {
+      const active = o.id === cur;
+      return `<div class="outfit-card">
+      <div class="outfit-swatch" style="background:${o.main};box-shadow:inset -4px -4px 0 ${o.accent}"></div>
+      <div class="outfit-info">
+        <div class="outfit-name">${o.label}</div>
+        <div class="outfit-desc">${o.desc}</div>
+      </div>
+      <button type="button" class="pxb ${active ? 'on' : ''}" data-act="outfit" data-v="${o.id}">${active ? 'WEARING' : 'WEAR'}</button>
+    </div>`;
+    }).join('');
+    dressDrawerEl.innerHTML = `
+    ${roomMenuHeader("DRESS-UP MODE", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "X")}
+    <section class="dr-sec"><h3>CLOSET WARDROBE</h3><p class="dr-hint">PICK AN OUTFIT FOR DANJOSHI. CLICK OUTSIDE OR CLOSE TO EXIT DRESS-UP MODE.</p>${cards}</section>`;
+  }
+
+  function buildNotebookDrawer() {
+    const taskRows = deskTasks.map((task, i) => `
+    <label class="desk-task-row ${task.done ? 'done' : ''}">
+      <input type="checkbox" data-act="task-toggle" data-idx="${i}" ${task.done ? 'checked' : ''}>
+      <span>${escapeUiText(task.text)}</span>
+      <button type="button" class="pxb desk-task-delete" data-act="task-delete" data-idx="${i}" aria-label="Delete task">${roomXIcon()}</button>
+    </label>`).join('');
+    notebookDrawerEl.innerHTML = `
+    ${roomMenuHeader("✎ NOTEBOOK", "type=\"button\" class=\"pxb\" data-act=\"close\" aria-label=\"Close\"", "")}
+    <section class="dr-sec desk-tool-section">
+      <h3>✎ NOTES</h3>
+      <textarea id="deskNotesInput" class="desk-notes-input" rows="5" maxlength="5000" placeholder="Jot down an idea, reminder, or little thought">${escapeUiText(deskNotes)}</textarea>
+      <button type="button" class="pxb" data-act="note-save"> SAVE NOTE</button>
+    </section>
+    <section class="dr-sec desk-tool-section">
+      <h3>☑ TASK LIST</h3>
+      <div class="desk-task-compose"><input id="deskTaskInput" type="text" maxlength="120" placeholder="Add a task"><button type="button" class="pxb" data-act="task-add"> ADD</button></div>
+      <div class="desk-task-list">${taskRows || '<p class="dr-hint desk-task-empty">No tasks yet. Add one tiny thing to begin.</p>'}</div>
+      <div class="desk-task-footer"><span>${deskTasks.filter(t => !t.done).length} LEFT</span><button type="button" class="pxb" data-act="task-clear-done">CLEAR DONE</button></div>
+    </section>`;
+    decorateRetroIcons(notebookDrawerEl);
+  }
+
+  function roomXIcon() {
+    return '<svg class="room-x-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/></svg>';
+  }
+
+  function roomMenuHeader(title, buttonAttributes, buttonLabel = '') {
+    const isCloseButton = /data-act="(?:close|close-panel)"|data-feature-act="close"/.test(buttonAttributes);
+    const label = isCloseButton ? roomXIcon() : buttonLabel;
+    return `<div class="dr-top"><div class="dr-title">${title}</div><button ${buttonAttributes}>${label}</button></div>`;
+  }
+
+  function decorateRetroIcons(root) {
+    if (!root) return;
+    const iconMap = {
+      close: '', 'note-save': '', 'task-add': '', 'task-delete': '', 'task-clear-done': '',
+      'prop-toggle': '◉', 'prop-variant': '✿', 'prop-store': '', 'prop-restore': '↗',
+      'inventory-place': '↗', 'task-toggle': '✓', 'outfit': '✧', 'cas-category': '◇',
+      'sleep-start-binaural': '', 'sleep-stop-binaural': '', 'sleep-duration': '',
+      'book-prize': '📕', 'book-room': '📗', 'close-panel': '', 'lamp-toggle': '☼', 'art-retry': '', 'art-clear': '', 'ukulele-play': ''
+    };
+    root.querySelectorAll('button.pxb[data-act]').forEach((b) => {
+      if (['close', 'close-panel', 'task-delete'].includes(b.dataset.act) && !b.querySelector('.room-x-icon')) {
+        b.insertAdjacentHTML('afterbegin', roomXIcon());
+      }
+      if (!b.dataset.icon && iconMap[b.dataset.act]) b.dataset.icon = iconMap[b.dataset.act];
+    });
+  }
+
+  function buildBookDrawer() {
+    bookDrawerEl.innerHTML = `
+    ${roomMenuHeader("▤ LITTLE BOOKSHELF", "type=\"button\" class=\"pxb\" data-act=\"close-panel\"", "")}
+    <p class="dr-hint">A tiny collection of stories, keepsakes, and crane-game memories.</p>
+    <section class="book-shelf-row">
+      <div class="book-cover pink">✦</div><div class="book-copy"><strong>SCRAPBOOK PRIZE ALBUM</strong><small>The prizes collected in the UFO catcher.</small></div>
+      <button type="button" class="pxb" data-act="book-prize">OPEN</button>
+    </section>
+    <section class="book-shelf-row">
+      <div class="book-cover mint">☘</div><div class="book-copy"><strong>PERSONAL NOTEBOOK</strong><small>Your saved notes and task list.</small></div>
+      <button type="button" class="pxb" data-act="book-room">OPEN</button>
+    </section>
+    <section class="dr-sec"><h3>✧ ON THE SHELF</h3><div class="book-spines"><span>★</span><span>♡</span><span>☾</span><span>✿</span><span></span><span>✧</span></div></section>`;
+    decorateRetroIcons(bookDrawerEl);
+  }
+
+  // ---------------------------------------------------------------------------
+  // CORE DRAWER LIFECYCLE — mutually exclusive open/close behavior.
+  // These functions coordinate with dialogue, camera, and other menu systems.
+  // ---------------------------------------------------------------------------
+  function setBookMode(open) {
+    if (open === bookOpen) return;
+    if (open) {
+      if (dialogueOpen) endDialogue();
+      if (buildOpen && !setBuildMode(false)) return;
+      if (optionsOpen) setOptionsMode(false);
+      if (dressOpen) setDressMode(false);
+      if (notebookOpen) setNotebookMode(false);
+      if (sleepOpen) setSleepMode(false);
+      if (artOpen) closeArtDrawerIfOpen();
+    }
+    bookOpen = open;
+    bookDrawerEl.classList.toggle('open', open);
+    if (open) buildBookDrawer();
+  }
+
+  function setSleepMode(open) {
+    if (open === sleepOpen) return;
+    if (open) {
+      if (dialogueOpen) endDialogue();
+      if (buildOpen && !setBuildMode(false)) return;
+      if (optionsOpen) setOptionsMode(false);
+      if (dressOpen) setDressMode(false);
+      if (notebookOpen) setNotebookMode(false);
+      if (bookOpen) setBookMode(false);
+      if (artOpen) closeArtDrawerIfOpen();
+    }
+    sleepOpen = open;
+    sleepDrawerEl.classList.toggle('open', open);
+    if (open && sleepDrawerBuilder) sleepDrawerBuilder();
+  }
+
+  function setDressMode(open, focusPet = null) {
+    if (open === dressOpen) return;
+    if (open) {
+      setBookMode(false); setSleepMode(false);
+      if (dialogueOpen) endDialogue();
+      if (buildOpen) setBuildMode(false);
+      if (optionsOpen) setOptionsMode(false);
+      if (notebookOpen) setNotebookMode(false);
+      if (artOpen) closeArtDrawerIfOpen();
+      cam.follow = true;
+      cam.tcx = focusPet ? focusPet.x : npc.x;
+      cam.tcy = focusPet ? clamp(focusPet.y - 35, 120, 320) : clamp(npc.y - 45, 120, 320);
+      if (cam.tz < 1.65) cam.tz = 1.65;
+      say(focusPet ? `${focusPet.name} says hello!` : "Welcome to the wardrobe studio!", 3200);
+    } else if (cam.tz > 1.01 && !dialogueOpen && !notebookOpen) {
+      resetCamera();
+    }
+    dressOpen = open;
+    dressDrawerEl.classList.toggle('open', open);
+    if (open) buildDressDrawer();
+  }
+
+  function setNotebookMode(open) {
+    if (open === notebookOpen) return;
+    if (open) {
+      setBookMode(false); setSleepMode(false);
+      if (dialogueOpen) endDialogue();
+      if (buildOpen) setBuildMode(false);
+      if (optionsOpen) setOptionsMode(false);
+      if (dressOpen) setDressMode(false);
+      if (artOpen) closeArtDrawerIfOpen();
+    }
+    notebookOpen = open;
+    notebookDrawerEl.classList.toggle('open', open);
+    if (pomoBtn) {
+      pomoBtn.classList.toggle('on', open);
+      pomoBtn.setAttribute('aria-expanded', String(open));
+    }
+    if (open) buildNotebookDrawer();
+    updatePomoUi();
   }
 
   buildBtn.addEventListener('click', () => { startAudio(); setBuildMode(!buildOpen); });
