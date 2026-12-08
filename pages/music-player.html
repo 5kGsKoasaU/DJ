@@ -2062,7 +2062,7 @@ body .crate-section-label span:last-child {
     var cards=S.albums.map(function(album,index){return {album:album,index:index};})
       .filter(function(entry){return entry.album.favorite;})
       .map(function(entry){var album=entry.album,index=entry.index;return '<button type="button" class="album-card" data-album="'+index+'">'+
-      (album.image?'<img src="'+esc(album.image)+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">':'<span class="album-art-placeholder"></span>')+
+      (album.image?'<img src="'+esc(album.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="album-art-placeholder"></span>')+
       '<strong>'+esc(album.title)+'</strong><small>'+esc(album.artist)+' · '+album.songs.length+' TRACKS</small></button>';}).join('');
     content.innerHTML=header('MY FAVORITE ALBUMS')+'<section class="panel">'+
       (S.albumsLoading?'<p class="note">Loading albums...</p>':'')+
