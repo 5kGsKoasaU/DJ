@@ -2050,6 +2050,9 @@
     if (support) return { x: Math.round(support.x), y: Math.round(support.y), support: support.support };
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
+  // ---------------------------------------------------------------------------
+  // SHARED HELPERS, DOM REFERENCES, AND UI STATE.
+  // ---------------------------------------------------------------------------
   const $ = (s, el = document) => el.querySelector(s);
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2185,6 +2188,9 @@
 
   const buildBtn = $('#buildBtn'), optionsBtn = $('#optionsBtn');
 
+  // ---------------------------------------------------------------------------
+  // PROP GEOMETRY AND ROOM STATE.
+  // ---------------------------------------------------------------------------
   function clampPropX(w, x, kind = 'floor', scale = 1, propId = null) {
     if (propId ? isWallMountedProp(propId) : kind === 'wall') {
       const halfWidth = w * clamp(Number(scale) || 1, 0.45, 2.8) / 2;
@@ -2266,6 +2272,9 @@
   let buildUndoStack = [], buildRedoStack = [];
   const BUILD_PRESETS_KEY = STORE_KEY + '.buildPresets';
   const BUILD_LOCAL_KEYS = [STORE_KEY + '.posterDesigns.v1', STORE_KEY + '.artFrameUrl', STORE_KEY + '.oshiStandeeUrls', STORE_KEY + '.artPersonalUrls', STORE_KEY + '.oshiPersonalUrls'];
+  // ---------------------------------------------------------------------------
+  // SAVE DATA, BUILD HISTORY, AND ROOM PRESETS.
+  // ---------------------------------------------------------------------------
   function captureBuildLocalData() {
     const data = {};
     BUILD_LOCAL_KEYS.forEach(key => { try { data[key] = localStorage.getItem(key); } catch (_) { data[key] = null; } });
@@ -2340,6 +2349,9 @@
   function discardAllRoomItems(){if(!window.confirm('Empty the room? Items already stored in Room Inventory will be kept. Items currently placed in the room, including personal decorations and extra copies, will be discarded.'))return;clearRoomMusicInterfaceForRemovedProp('recordPlayer', roomMusicAnchor?.instanceId || null);state.propInstances=[];Object.keys(state.props).forEach(id=>{state.props[id].on=false;});applyRoom();renderAllProps();save();buildBuildDrawer();updateInventoryDock();}
 
 
+  // ---------------------------------------------------------------------------
+  // PROP DOM, RENDERING, AND INVENTORY.
+  // ---------------------------------------------------------------------------
   const propEls = {};
   const propInstanceEls = new Map();
   let instanceDecorReady = false;
@@ -2560,6 +2572,9 @@
     state.props[id].on = true;
     renderProp(PROP_BY_ID[id]); updateInventoryDock(); save();
   }
+  // ---------------------------------------------------------------------------
+  // BUILD MODE PROP POINTER AND DRAG INTERACTIONS.
+  // ---------------------------------------------------------------------------
   // Build Mode is for props only: swallow NPC/pet input before any drag or care handlers see it.
   ['pointerdown', 'click', 'dblclick', 'contextmenu'].forEach((type) => {
     world.addEventListener(type, (e) => {
