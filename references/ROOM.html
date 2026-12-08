@@ -1964,6 +1964,92 @@
     }
   };
 
+  // -----------------------------------------------------------------------------
+  // 3. LAYOUT PERSISTENCE AND PROP RENDERING
+  // -----------------------------------------------------------------------------
+  // Placement roles are independent of catalog/render kinds and support surfaces.
+  // Only these objects are attached to the wall; everything else uses floor placement.
+  const WALL_PLACEMENT_IDS = new Set([
+    'window', 'wallPoster', 'analogClock', 'digitalClock',
+    'stringLights', 'displayShelf', 'artFrame'
+  ]);
+  const isWallMountedProp = (propOrId) => WALL_PLACEMENT_IDS.has(
+    typeof propOrId === 'string' ? propOrId : propOrId?.id
+  );
+
+  // Small decor may rest on the floor or on any compatible furniture top.
+  const SMALL_DECOR_IDS = new Set([
+    'plushies', 'figurines', 'snowGlobe', 'alarmClock', 'notebook',
+    'coffeeMachine', 'radio', 'recordPlayer', 'ukulele'
+  ]);
+  // Support capability is independent of placement category: wall-mounted
+  // objects can still provide a ledge, and floor furniture can provide a top/seat.
+  const SUPPORT_SURFACES = {
+    rug: { top: (p, st) => st.y - p.h + 2, usableWidth: 0.86 },
+    bed: { top: (p, st) => st.y - p.h + 42, usableWidth: 0.78 },
+    desk: { top: (p, st) => st.y - p.h + 34, usableWidth: 0.82 },
+    shelf: { top: (p, st) => st.y - p.h + 8, usableWidth: 0.82 },
+    closet: { top: (p, st) => st.y - p.h + 6, usableWidth: 0.82 },
+    television: { top: (p, st) => st.y - p.h + 3, usableWidth: 0.82 },
+    window: { top: (p, st) => st.y + 102, usableWidth: 0.82 },
+    displayShelf: { top: (p, st) => st.y + 24, usableWidth: 0.82 }
+  };
+  function normalizeDecorSupport(raw, decorId) {
+    if (!SMALL_DECOR_IDS.has(decorId) || !raw || !SUPPORT_SURFACES[raw.id]) return null;
+    const instanceId = typeof raw.instanceId === 'string' && raw.instanceId ? raw.instanceId : null;
+    const offsetX = Number.isFinite(+raw.offsetX) ? +raw.offsetX : 0;
+    return { id: raw.id, instanceId, offsetX };
+  }
+  function findDecorSupport(id, x, y) {
+    if (!SMALL_DECOR_IDS.has(id)) return null;
+    const candidates = [];
+    const addCandidate = (supportId, st) => {
+      const p = PROP_BY_ID[supportId], shape = SUPPORT_SURFACES[supportId];
+      if (!p || !shape || !st?.on) return;
+      const surfaceY = shape.top(p, st);
+      if (Math.abs(x - st.x) > p.w * shape.usableWidth / 2 || Math.abs(y - surfaceY) > 38) return;
+      const placedX = clamp(x, st.x - p.w * shape.usableWidth / 2, st.x + p.w * shape.usableWidth / 2);
+      candidates.push({ x: placedX, y: surfaceY, distance: Math.abs(y - surfaceY),
+        support: { id: supportId, instanceId: st.uid || null, offsetX: placedX - st.x } });
+    };
+    Object.keys(SUPPORT_SURFACES).forEach(supportId => {
+      addCandidate(supportId, state.props?.[supportId]);
+      (state.propInstances || []).filter(copy => copy.id === supportId && copy.on).forEach(copy => addCandidate(supportId, copy));
+    });
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => a.distance - b.distance);
+    return candidates[0];
+  }
+  function moveAttachedDecorations(supportId, supportInstanceId, supportState) {
+    const shape = SUPPORT_SURFACES[supportId], p = PROP_BY_ID[supportId];
+    if (!shape || !p || !supportState) return;
+    const surfaceY = shape.top(p, supportState);
+    const matches = st => st?.support?.id === supportId &&
+      (st.support.instanceId || null) === (supportInstanceId || null);
+    Object.entries(state.props || {}).forEach(([id, st]) => {
+      if (!matches(st) || !SMALL_DECOR_IDS.has(id)) return;
+      st.x = Math.round(supportState.x + st.support.offsetX);
+      st.y = Math.round(surfaceY);
+      const decorProp = PROP_BY_ID[id], el = propEls[id];
+      if (decorProp && el) positionPropEl(decorProp, st, el);
+    });
+    (state.propInstances || []).forEach(copy => {
+      if (!matches(copy) || !SMALL_DECOR_IDS.has(copy.id)) return;
+      copy.x = Math.round(supportState.x + copy.support.offsetX);
+      copy.y = Math.round(surfaceY);
+      const decorProp = PROP_BY_ID[copy.id], el = propInstanceEls.get(copy.uid);
+      if (decorProp && el) positionPropEl(decorProp, copy, el);
+    });
+  }
+  // Build placement: non-wall props must stand on the floor or snap to a
+  // real support. Their free-placement range never enters the wall area.
+  function resolveBuildPropPosition(p, x, y, scale = 1) {
+    const nextX = Math.round(clampPropX(p.w, x, p.kind, scale, p.id));
+    if (isWallMountedProp(p)) return { x: nextX, y: Math.round(clampPropY(p, y, scale)) };
+    const support = findDecorSupport(p.id, nextX, y);
+    if (support) return { x: Math.round(support.x), y: Math.round(support.y), support: support.support };
+    return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
+  }
   const $ = (s, el = document) => el.querySelector(s);
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2099,92 +2185,6 @@
 
   const buildBtn = $('#buildBtn'), optionsBtn = $('#optionsBtn');
 
-  // -----------------------------------------------------------------------------
-  // 3. LAYOUT PERSISTENCE AND PROP RENDERING
-  // -----------------------------------------------------------------------------
-  // Placement roles are independent of catalog/render kinds and support surfaces.
-  // Only these objects are attached to the wall; everything else uses floor placement.
-  const WALL_PLACEMENT_IDS = new Set([
-    'window', 'wallPoster', 'analogClock', 'digitalClock',
-    'stringLights', 'displayShelf', 'artFrame'
-  ]);
-  const isWallMountedProp = (propOrId) => WALL_PLACEMENT_IDS.has(
-    typeof propOrId === 'string' ? propOrId : propOrId?.id
-  );
-
-  // Small decor may rest on the floor or on any compatible furniture top.
-  const SMALL_DECOR_IDS = new Set([
-    'plushies', 'figurines', 'snowGlobe', 'alarmClock', 'notebook',
-    'coffeeMachine', 'radio', 'recordPlayer', 'ukulele'
-  ]);
-  // Support capability is independent of placement category: wall-mounted
-  // objects can still provide a ledge, and floor furniture can provide a top/seat.
-  const SUPPORT_SURFACES = {
-    rug: { top: (p, st) => st.y - p.h + 2, usableWidth: 0.86 },
-    bed: { top: (p, st) => st.y - p.h + 42, usableWidth: 0.78 },
-    desk: { top: (p, st) => st.y - p.h + 34, usableWidth: 0.82 },
-    shelf: { top: (p, st) => st.y - p.h + 8, usableWidth: 0.82 },
-    closet: { top: (p, st) => st.y - p.h + 6, usableWidth: 0.82 },
-    television: { top: (p, st) => st.y - p.h + 3, usableWidth: 0.82 },
-    window: { top: (p, st) => st.y + 102, usableWidth: 0.82 },
-    displayShelf: { top: (p, st) => st.y + 24, usableWidth: 0.82 }
-  };
-  function normalizeDecorSupport(raw, decorId) {
-    if (!SMALL_DECOR_IDS.has(decorId) || !raw || !SUPPORT_SURFACES[raw.id]) return null;
-    const instanceId = typeof raw.instanceId === 'string' && raw.instanceId ? raw.instanceId : null;
-    const offsetX = Number.isFinite(+raw.offsetX) ? +raw.offsetX : 0;
-    return { id: raw.id, instanceId, offsetX };
-  }
-  function findDecorSupport(id, x, y) {
-    if (!SMALL_DECOR_IDS.has(id)) return null;
-    const candidates = [];
-    const addCandidate = (supportId, st) => {
-      const p = PROP_BY_ID[supportId], shape = SUPPORT_SURFACES[supportId];
-      if (!p || !shape || !st?.on) return;
-      const surfaceY = shape.top(p, st);
-      if (Math.abs(x - st.x) > p.w * shape.usableWidth / 2 || Math.abs(y - surfaceY) > 38) return;
-      const placedX = clamp(x, st.x - p.w * shape.usableWidth / 2, st.x + p.w * shape.usableWidth / 2);
-      candidates.push({ x: placedX, y: surfaceY, distance: Math.abs(y - surfaceY),
-        support: { id: supportId, instanceId: st.uid || null, offsetX: placedX - st.x } });
-    };
-    Object.keys(SUPPORT_SURFACES).forEach(supportId => {
-      addCandidate(supportId, state.props?.[supportId]);
-      (state.propInstances || []).filter(copy => copy.id === supportId && copy.on).forEach(copy => addCandidate(supportId, copy));
-    });
-    if (!candidates.length) return null;
-    candidates.sort((a, b) => a.distance - b.distance);
-    return candidates[0];
-  }
-  function moveAttachedDecorations(supportId, supportInstanceId, supportState) {
-    const shape = SUPPORT_SURFACES[supportId], p = PROP_BY_ID[supportId];
-    if (!shape || !p || !supportState) return;
-    const surfaceY = shape.top(p, supportState);
-    const matches = st => st?.support?.id === supportId &&
-      (st.support.instanceId || null) === (supportInstanceId || null);
-    Object.entries(state.props || {}).forEach(([id, st]) => {
-      if (!matches(st) || !SMALL_DECOR_IDS.has(id)) return;
-      st.x = Math.round(supportState.x + st.support.offsetX);
-      st.y = Math.round(surfaceY);
-      const decorProp = PROP_BY_ID[id], el = propEls[id];
-      if (decorProp && el) positionPropEl(decorProp, st, el);
-    });
-    (state.propInstances || []).forEach(copy => {
-      if (!matches(copy) || !SMALL_DECOR_IDS.has(copy.id)) return;
-      copy.x = Math.round(supportState.x + copy.support.offsetX);
-      copy.y = Math.round(surfaceY);
-      const decorProp = PROP_BY_ID[copy.id], el = propInstanceEls.get(copy.uid);
-      if (decorProp && el) positionPropEl(decorProp, copy, el);
-    });
-  }
-  // Build placement: non-wall props must stand on the floor or snap to a
-  // real support. Their free-placement range never enters the wall area.
-  function resolveBuildPropPosition(p, x, y, scale = 1) {
-    const nextX = Math.round(clampPropX(p.w, x, p.kind, scale, p.id));
-    if (isWallMountedProp(p)) return { x: nextX, y: Math.round(clampPropY(p, y, scale)) };
-    const support = findDecorSupport(p.id, nextX, y);
-    if (support) return { x: Math.round(support.x), y: Math.round(support.y), support: support.support };
-    return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
-  }
   function clampPropX(w, x, kind = 'floor', scale = 1, propId = null) {
     if (propId ? isWallMountedProp(propId) : kind === 'wall') {
       const halfWidth = w * clamp(Number(scale) || 1, 0.45, 2.8) / 2;
