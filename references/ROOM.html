@@ -2,16 +2,20 @@
 <!--
   ROOM — SOURCE MAP
 
-  1. Main room styles and responsive layout
-  2. Room scene, HUD, drawers, and interaction overlays
-  3. Standalone apps loaded from separate HTML files
-  4. Main room runtime
-     - Room configuration and base furniture catalog
-     - Shared state, persistence, rendering, and inventory
-     - Audio, NPC dialogue, movement, and camera
-     - Build mode, options, and Pomodoro tools
-     - Extended systems: pets, art, ukulele, sleep,
-       Pomodoro clock, hourly chime, coffee, and meal check-ins
+  1. <head>        Meta tags, fonts, and one consolidated stylesheet made of labelled layers
+                   (later layers intentionally override earlier ones).
+  2. Markup        The room stage: scene, HUD, drawers, and the dialogue box.
+  3. App hosts     Standalone apps loaded from separate HTML files
+                   (UFO catcher, dress-up studio, music player).
+  4. <script>      The main room runtime. See ROOM RUNTIME MAP at the top of the script:
+                     - Room configuration and base furniture catalog
+                     - Shared helpers, state, persistence, rendering, and inventory
+                     - Audio, NPC dialogue, movement, and camera
+                     - Build mode, options, and notebook (Pomodoro) tools
+                     - Extended systems: pets, art, ukulele, sleep, Pomodoro clock,
+                       hourly chime, coffee, and meal check-ins
+  5. Final CSS     room-feature-overrides stays AFTER the script so it keeps its cascade
+                   position relative to the styles the script injects at runtime.
 
   Editing guide:
   - Add standard room furniture in the PROPS catalog.
@@ -30,7 +34,10 @@
 
   <!-- ===== 1. Styles ===== -->
   <style>
-    *, *::before, *::after {
+  /* ======================================================================
+     1. Base room styles: stage, scene, HUD, drawers, dialogue, and responsive layout
+     ====================================================================== */
+*, *::before, *::after {
       box-sizing: border-box;
     }
     [hidden] {
@@ -1423,8 +1430,10 @@
         animation: none;
       }
     }
-</style>
-<style id="room-latest-polish">
+
+  /* ======================================================================
+     2. Latest visual polish and interaction fixes
+     ====================================================================== */
 /* Latest room polish: legible retro text, symbol fallbacks, interaction fixes. */
 .tama-pet .pet-tag,.tama-pet .pet-stat-mini { transform:translateX(-50%) !important; }
 .tama-pet > svg { transform-origin:center; }
@@ -1464,15 +1473,17 @@
 #buildDragGhost svg,#buildDragGhost img { display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;filter:drop-shadow(2px 3px 0 rgba(44,62,80,.45)); }
 .oshi-standee-avatar { position:absolute!important;left:50%!important;top:8px!important;transform:translateX(-50%)!important;width:64px!important;height:103px!important;object-fit:contain!important;object-position:center bottom!important;pointer-events:none;z-index:2; }
 .instance-avatar { width:64px!important;height:103px!important; }
-</style>
 
-<style id="room-symbol-emoji-final">
+  /* ======================================================================
+     3. Final symbol and emoji interaction-layer fixes
+     ====================================================================== */
 /* Poop gets a large independent hit target above the transformed world. */
 #world > .tama-rainbow-poop { z-index:2147483007!important; pointer-events:auto!important; }
-</style>
 
-<style id="room-app-window-styles">
-  /* Shared edge-to-edge app surface: every standalone app fills the viewport. */
+  /* ======================================================================
+     4. Standalone app-window styles
+     ====================================================================== */
+/* Shared edge-to-edge app surface: every standalone app fills the viewport. */
   .room-app-overlay{position:fixed!important;inset:0!important;display:none;opacity:0;pointer-events:none;transition:opacity .16s ease;isolation:isolate;overflow:hidden}
   .room-app-overlay.show{display:block;pointer-events:auto}
   .room-app-overlay.in{opacity:1}
