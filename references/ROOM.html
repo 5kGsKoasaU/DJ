@@ -2050,9 +2050,6 @@
     if (support) return { x: Math.round(support.x), y: Math.round(support.y), support: support.support };
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
-  // ---------------------------------------------------------------------------
-  // SHARED HELPERS, DOM REFERENCES, AND UI STATE.
-  // ---------------------------------------------------------------------------
   const $ = (s, el = document) => el.querySelector(s);
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2068,7 +2065,6 @@
   let npcSleepBedInstanceId = null;
   let npcSleepBedPosition = null;
   const buildDrawerEl = $('#buildDrawer'), optionsDrawerEl = $('#optionsDrawer');
-  let mediaVolumes = { radio: 0.8, record: 0.8, tv: 0.8, ukulele: 0.8 };
 
   const OUTFITS = [
     { id: 'classic', label: 'CLASSIC INK', main: '#2c3e50', accent: '#ff69b4', shoe: '#2c3e50', desc: 'Signature silhouette' },
@@ -2188,9 +2184,6 @@
 
   const buildBtn = $('#buildBtn'), optionsBtn = $('#optionsBtn');
 
-  // ---------------------------------------------------------------------------
-  // PROP GEOMETRY AND ROOM STATE.
-  // ---------------------------------------------------------------------------
   function clampPropX(w, x, kind = 'floor', scale = 1, propId = null) {
     if (propId ? isWallMountedProp(propId) : kind === 'wall') {
       const halfWidth = w * clamp(Number(scale) || 1, 0.45, 2.8) / 2;
@@ -2272,9 +2265,6 @@
   let buildUndoStack = [], buildRedoStack = [];
   const BUILD_PRESETS_KEY = STORE_KEY + '.buildPresets';
   const BUILD_LOCAL_KEYS = [STORE_KEY + '.posterDesigns.v1', STORE_KEY + '.artFrameUrl', STORE_KEY + '.oshiStandeeUrls', STORE_KEY + '.artPersonalUrls', STORE_KEY + '.oshiPersonalUrls'];
-  // ---------------------------------------------------------------------------
-  // SAVE DATA, BUILD HISTORY, AND ROOM PRESETS.
-  // ---------------------------------------------------------------------------
   function captureBuildLocalData() {
     const data = {};
     BUILD_LOCAL_KEYS.forEach(key => { try { data[key] = localStorage.getItem(key); } catch (_) { data[key] = null; } });
@@ -2349,9 +2339,6 @@
   function discardAllRoomItems(){if(!window.confirm('Empty the room? Items already stored in Room Inventory will be kept. Items currently placed in the room, including personal decorations and extra copies, will be discarded.'))return;clearRoomMusicInterfaceForRemovedProp('recordPlayer', roomMusicAnchor?.instanceId || null);state.propInstances=[];Object.keys(state.props).forEach(id=>{state.props[id].on=false;});applyRoom();renderAllProps();save();buildBuildDrawer();updateInventoryDock();}
 
 
-  // ---------------------------------------------------------------------------
-  // PROP DOM, RENDERING, AND INVENTORY.
-  // ---------------------------------------------------------------------------
   const propEls = {};
   const propInstanceEls = new Map();
   let instanceDecorReady = false;
@@ -2572,9 +2559,6 @@
     state.props[id].on = true;
     renderProp(PROP_BY_ID[id]); updateInventoryDock(); save();
   }
-  // ---------------------------------------------------------------------------
-  // BUILD MODE PROP POINTER AND DRAG INTERACTIONS.
-  // ---------------------------------------------------------------------------
   // Build Mode is for props only: swallow NPC/pet input before any drag or care handlers see it.
   ['pointerdown', 'click', 'dblclick', 'contextmenu'].forEach((type) => {
     world.addEventListener(type, (e) => {
@@ -2674,9 +2658,7 @@
   // -----------------------------------------------------------------------------
   // 4. AUDIO ENGINE
   // -----------------------------------------------------------------------------
-  // ---------------------------------------------------------------------------
-  // ROOM BGM AND VOLUME CALIBRATION.
-  // ---------------------------------------------------------------------------
+  let mediaVolumes = { radio: 0.8, record: 0.8, tv: 0.8, ukulele: 0.8 };
   const AUDIO_CALIBRATION = Object.freeze({ bgm: 0.80, radio: 0.40, record: 0.95, tv: 0.95, ukulele: 1.00 });
   const calibratedAudioVolume = (source, sliderValue) => clamp((Number(sliderValue) || 0) * AUDIO_CALIBRATION[source], 0, 1);
   const bgm = new Audio();
@@ -2684,9 +2666,6 @@
   bgm.preload = 'auto';
   let audioWanted = false;
   let actx = null;
-  // ---------------------------------------------------------------------------
-  // SHARED MEDIA ARBITRATION AND INTERRUPT/RESUME HOOKS.
-  // ---------------------------------------------------------------------------
   // Room media stays independent during ordinary interactions; only Focus/UFO pause these sources.
   const backgroundMediaSlots = new Set();
   const backgroundMediaStopHooks = new Map();
@@ -2772,9 +2751,6 @@
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // BGM PLAYBACK, USER AUDIO PREFERENCES, AND SFX.
-  // ---------------------------------------------------------------------------
   function setTrack() {
     // The room always uses Gymnopédie; the UFO catcher manages its own Nocturne soundtrack.
     audioPrefs.track = 0;
