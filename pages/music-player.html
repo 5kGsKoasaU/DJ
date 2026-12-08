@@ -1990,7 +1990,7 @@ body .crate-section-label span:last-child {
       :'SEVEN CRATES FULL OF FAVORITES, MEMORIES & HAPPY NOISE';
     var records=[
       {v:'wrapped',tag:'YEARLY',label:'YEARLY SPOTIFY WRAPPED'},
-      {v:'albums',tag:S.albums.length?S.albums.length+' LPS':'LPS',label:'FAVORITE ALBUMS'},
+      {v:'albums',tag:S.albums.length?S.albums.length+' LPS':'LPS',label:'ALBUMS'},
       {v:'jp',tag:S.jp.length?S.jp.length+' TOP':'TOP 100',label:'FAVORITE JP SONGS'},
       {v:'archive',tag:S.catalog.length?S.catalog.length+'':'ARCHIVE',label:'JP SONG ARCHIVE'},
       {v:'likes',tag:S.likes.length+' ♥',label:'LIKES'},
@@ -2062,7 +2062,7 @@ body .crate-section-label span:last-child {
     var cards=S.albums.map(function(album,index){return '<button type="button" class="album-card" data-album="'+index+'">'+
       (album.image?'<img src="'+esc(album.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="album-art-placeholder"></span>')+
       '<strong>'+esc(album.title)+'</strong><small>'+esc(album.artist)+' · '+album.songs.length+' TRACKS</small></button>';}).join('');
-    content.innerHTML=header('FAVORITE ALBUMS')+'<section class="panel">'+
+    content.innerHTML=header('ALBUMS')+'<section class="panel">'+
       (S.albumsLoading?'<p class="note">Loading albums...</p>':'')+
       (S.albumsError?'<p class="status">'+esc(S.albumsError)+'</p>':'')+
       '<div class="album-grid">'+(cards||(!S.albumsLoading?'<p class="note">No albums found.</p>':'') )+'</div></section>';
@@ -2070,12 +2070,12 @@ body .crate-section-label span:last-child {
   async function loadAlbums(){if(S.albumsLoaded||S.albumsLoading)return;
     S.albumsLoading=true;S.albumsError='';if(S.view==='albums')renderAlbums();
     try{
-      var data=await getJson(RAW+'favorite-albums.json');
+      var data=await getJson(RAW+'albums.json');
       if(!data||!Array.isArray(data.albums))throw Error('The album data does not contain an albums array.');
       S.albums=data.albums.map(function(album){
         album=album&&typeof album==='object'?album:{};
         var songs=(Array.isArray(album.songs)?album.songs:[]).map(function(song){return {id:vid(song.videoId||song.id),title:String(song.title||'UNKNOWN SONG'),uploader:String(song.artist||album.artist||''),artist:String(song.artist||album.artist||'')};}).filter(function(song){return song.id;});
-        return {title:String(album.title||'UNTITLED ALBUM'),artist:String(album.artist||''),image:String(album.image||''),songs:songs};
+        return {title:String(album.title||'UNTITLED ALBUM'),artist:String(album.artist||''),image:String(album.image||''),favorite:album.favorite!==false,songs:songs};
       }).filter(function(album){return album.songs.length;})
         .sort(function(a,b){
           return a.title.localeCompare(b.title,'en',{sensitivity:'base',numeric:true})||
@@ -2193,7 +2193,7 @@ body .crate-section-label span:last-child {
     }finally{S.archiveLoading=false;
       render();
     }}
-  function findFavoriteAlbum(item){
+  function findAlbum(item){
     var title=wrappedArtistKey(item&&item.title),artist=wrappedArtistKey(item&&item.artist);
     if(!title||!artist)return -1;
     return S.albums.findIndex(function(album){
@@ -2230,8 +2230,8 @@ body .crate-section-label span:last-child {
         rowClass:'wrapped-card'+(isTop?' wrapped-top-row':''),
         badge:isTop?'★ TOP #1':(item.rank?'#'+item.rank:'')
       });
-      if(S.category==='albums'&&findFavoriteAlbum(item)>=0){
-        rowMarkup=rowMarkup.replace(' data-row-context="wrapped"',' data-row-context="wrapped" data-wrapped-album="'+findFavoriteAlbum(item)+'" role="button" tabindex="0" aria-label="Open '+esc(item.title)+' by '+esc(item.artist)+' tracklist" title="Open album tracklist"');
+      if(S.category==='albums'&&findAlbum(item)>=0){
+        rowMarkup=rowMarkup.replace(' data-row-context="wrapped"',' data-row-context="wrapped" data-wrapped-album="'+findAlbum(item)+'" role="button" tabindex="0" aria-label="Open '+esc(item.title)+' by '+esc(item.artist)+' tracklist" title="Open album tracklist"');
       }
       return rowMarkup;
     }).join('');
