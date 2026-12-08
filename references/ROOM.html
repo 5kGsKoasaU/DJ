@@ -2674,6 +2674,9 @@
   // -----------------------------------------------------------------------------
   // 4. AUDIO ENGINE
   // -----------------------------------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // ROOM BGM AND VOLUME CALIBRATION.
+  // ---------------------------------------------------------------------------
   const AUDIO_CALIBRATION = Object.freeze({ bgm: 0.80, radio: 0.40, record: 0.95, tv: 0.95, ukulele: 1.00 });
   const calibratedAudioVolume = (source, sliderValue) => clamp((Number(sliderValue) || 0) * AUDIO_CALIBRATION[source], 0, 1);
   const bgm = new Audio();
@@ -2681,6 +2684,9 @@
   bgm.preload = 'auto';
   let audioWanted = false;
   let actx = null;
+  // ---------------------------------------------------------------------------
+  // SHARED MEDIA ARBITRATION AND INTERRUPT/RESUME HOOKS.
+  // ---------------------------------------------------------------------------
   // Room media stays independent during ordinary interactions; only Focus/UFO pause these sources.
   const backgroundMediaSlots = new Set();
   const backgroundMediaStopHooks = new Map();
@@ -2766,6 +2772,9 @@
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // BGM PLAYBACK, USER AUDIO PREFERENCES, AND SFX.
+  // ---------------------------------------------------------------------------
   function setTrack() {
     // The room always uses Gymnopédie; the UFO catcher manages its own Nocturne soundtrack.
     audioPrefs.track = 0;
