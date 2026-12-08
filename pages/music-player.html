@@ -1990,7 +1990,7 @@ body .crate-section-label span:last-child {
       :'SEVEN CRATES FULL OF FAVORITES, MEMORIES & HAPPY NOISE';
     var records=[
       {v:'wrapped',tag:'YEARLY',label:'YEARLY SPOTIFY WRAPPED'},
-      {v:'albums',tag:S.albums.length?S.albums.length+' LPS':'LPS',label:'ALBUMS'},
+      {v:'albums',tag:S.albums.filter(function(album){return album.favorite;}).length?S.albums.filter(function(album){return album.favorite;}).length+' LPS':'LPS',label:'MY FAVORITE ALBUMS'},
       {v:'jp',tag:S.jp.length?S.jp.length+' TOP':'TOP 100',label:'FAVORITE JP SONGS'},
       {v:'archive',tag:S.catalog.length?S.catalog.length+'':'ARCHIVE',label:'JP SONG ARCHIVE'},
       {v:'likes',tag:S.likes.length+' ♥',label:'LIKES'},
@@ -2051,7 +2051,7 @@ body .crate-section-label span:last-child {
     if(S.selectedAlbum>=0&&S.albums[S.selectedAlbum]){
       var album=S.albums[S.selectedAlbum];
       var rows=album.songs.map(function(song,index){return songRow({videoId:song.id,title:song.title,artist:song.artist,image:album.image},{index:index,context:'album'});}).join('');
-      content.innerHTML='<div class="back"><button class="px" data-a="albums-back">← ALBUMS</button><h2>'+esc(album.title)+'</h2></div>'+
+      content.innerHTML='<div class="back"><button class="px" data-a="albums-back">← MY FAVORITE ALBUMS</button><h2>'+esc(album.title)+'</h2></div>'+
         '<section class="panel">'+
         '<div class="album-detail">'+(album.image?'<img src="'+esc(album.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="album-art-placeholder"></div>')+
         '<div class="copy"><strong>'+esc(album.title)+'</strong><small>'+esc(album.artist)+' · '+album.songs.length+' TRACKS</small></div></div>'+
@@ -2059,10 +2059,12 @@ body .crate-section-label span:last-child {
         '<div class="list">'+(rows||'<p class="note">No songs in this album.</p>')+'</div></section>';
       return;
     }
-    var cards=S.albums.map(function(album,index){return '<button type="button" class="album-card" data-album="'+index+'">'+
-      (album.image?'<img src="'+esc(album.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="album-art-placeholder"></span>')+
+    var cards=S.albums.map(function(album,index){return {album:album,index:index};})
+      .filter(function(entry){return entry.album.favorite;})
+      .map(function(entry){var album=entry.album,index=entry.index;return '<button type="button" class="album-card" data-album="'+index+'">'+
+      (album.image?'<img src="'+esc(album.image)+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">':'<span class="album-art-placeholder"></span>')+
       '<strong>'+esc(album.title)+'</strong><small>'+esc(album.artist)+' · '+album.songs.length+' TRACKS</small></button>';}).join('');
-    content.innerHTML=header('ALBUMS')+'<section class="panel">'+
+    content.innerHTML=header('MY FAVORITE ALBUMS')+'<section class="panel">'+
       (S.albumsLoading?'<p class="note">Loading albums...</p>':'')+
       (S.albumsError?'<p class="status">'+esc(S.albumsError)+'</p>':'')+
       '<div class="album-grid">'+(cards||(!S.albumsLoading?'<p class="note">No albums found.</p>':'') )+'</div></section>';
