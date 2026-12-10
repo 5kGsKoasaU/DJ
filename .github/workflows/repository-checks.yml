@@ -24,7 +24,6 @@ jobs:
       - name: Inspect JP catalogue rebuild
         run: |
           git show HEAD:data/playlists/jp-song-catalog.json > "$RUNNER_TEMP/jp-catalog-before.json"
-          git show HEAD:data/playlists/jp-song-unavailable.json > "$RUNNER_TEMP/jp-unavailable-before.json"
           python scripts/build-jp-song-catalog.py
           python - "$RUNNER_TEMP/jp-catalog-before.json" <<'PY'
           import json
