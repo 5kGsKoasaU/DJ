@@ -1,7 +1,7 @@
 # DJ Repository Guide
 
 > Repository-wide orientation for the Blogger-hosted DJ project.
-> Verified against `main` at commit `802d1e6195f9980f168747c421a05da4e87d8e74` (2026-12-10).
+> Verified against `main` at commit `399e470a3b6f3dec80c33790d7fb1749be67ea76` (2026-12-10).
 > This guide describes files that currently exist. Proposed room modules are documented separately and are not presented as implemented files.
 
 ## What this repository contains
@@ -73,9 +73,9 @@ The room/app message protocol and open/close lifecycle are documented in [ROOM-D
 | `albums.json` | Generated album catalogue consumed by the music player. |
 | `jp-song-catalog.json` | Generated consolidated Japanese-song catalogue built from the `wsilt*.json` source lists. Used by the music player and room integration. |
 | `wsilt1.json`, `wsilt2.json` | Large source playlist/video-ID datasets used to build the JP song catalogue. |
-| `jp-song-unavailable.json` | Source list of unavailable JP-song video IDs / metadata. |
-| `jp-song-unavailable-resolved.json` | Manually maintained resolved-ID list used to exclude recovered videos from the active list. |
-| `jp-song-unavailable-active.json` | Generated active-unavailable list consumed by the music player. |
+| `jp-song-unavailable.json` | Generated list of JP-song video IDs whose source playlist entries have no title; created by `build-jp-song-catalog.py`. Do not hand-edit as the source of truth. |
+| `jp-song-unavailable-resolved.json` | Manually maintained resolved-ID records (including notes and alternative links) used to exclude recovered videos from the active list. |
+| `jp-song-unavailable-active.json` | Generated list formed by filtering resolved IDs out of `jp-song-unavailable.json`; consumed by the music player. |
 | `spotifywrapped.json` | Yearly Spotify Wrapped-style song data. |
 | `livestream.json` | Livestream/video entries used by room/player features. |
 | `utbep.json` | Untalkative Bunny episode fallback playlist data. |
@@ -109,8 +109,8 @@ The HTML currently references some media through raw GitHub URLs. When moving or
 | Script | Reads | Writes / purpose |
 |---|---|---|
 | `build-albums.py` | `data/playlists/albums.txt` | Generates `albums.json`. |
-| `build-jp-song-catalog.py` | `wsilt*.json` source files | Generates `jp-song-catalog.json`. |
-| `build-jp-song-unavailable.py` | `jp-song-unavailable.json`, `jp-song-unavailable-resolved.json` | Generates `jp-song-unavailable-active.json`. |
+| `build-jp-song-catalog.py` | `wsilt*.json` source files plus the previous catalogue for upload-date preservation | Generates both `jp-song-catalog.json` and `jp-song-unavailable.json` (IDs for entries without titles). |
+| `build-jp-song-unavailable.py` | Generated `jp-song-unavailable.json` and manually maintained `jp-song-unavailable-resolved.json` | Generates `jp-song-unavailable-active.json`. |
 | `build-uploader-romaji.py` | `jp-song-catalog.json`, existing romanization data | Generates/updates `uploader-romaji.json`; requires the dependency in `requirements-uploader-romaji.txt`. |
 | `generate_smule_catalog.py` | `smule.json`, `smule-metadata.json` | Generates `smule-catalog.json`. |
 | `requirements-uploader-romaji.txt` | — | Python dependency list for uploader romanization generation. |
@@ -121,12 +121,12 @@ Run scripts from the repository root unless their own docstring says otherwise. 
 
 - `tests/test_build_jp_song_catalog.py` — tests JP catalogue-building helpers.
 - `tests/test_build_jp_song_unavailable.py` — tests unavailable-video list helpers.
-- `.github/workflows/repository-checks.yml` — compiles Python, runs unit tests, checks generated-data consistency, validates JSON and syntax-checks inline JavaScript in the app pages and room source.
-- `.github/workflows/build-albums.yml` — regenerates `albums.json` when `albums.txt` changes or when manually dispatched.
+- `.github/workflows/repository-checks.yml` — compiles Python, runs unit tests, checks the JP song catalogue and uploader-romaji outputs for drift, syntax-checks inline JavaScript in `pages/*.html` and `references/ROOM.html`, rebuilds the active unavailable list, validates JSON, and may commit the rebuilt active list on pushes to `main`.
+- `.github/workflows/build-albums.yml` — regenerates `albums.json` when `albums.txt` changes or when manually dispatched. Its push path filter does not include `scripts/build-albums.py`, so a generator-only change requires manual dispatch or another trigger.
 - `.github/workflows/generate-smule-catalog.yml` — regenerates the Smule catalogue when its source/metadata/script changes or when manually dispatched.
 - `.github/workflows/generate-uploader-romaji.yml` — manually dispatched uploader romanization generation.
 
-The automated checks do not replace browser testing. In particular, they do not prove Blogger rendering, room interactions, iframe lifecycle, responsive layout, media playback or app-to-room message behaviour.
+The automated checks do not replace browser testing. They do not prove Blogger rendering, room interactions, iframe lifecycle, responsive layout, media playback or app-to-room message behaviour. The inline-JavaScript syntax step deliberately excludes `references/MAIN.html` (Blogger template expressions require Blogger rendering) and does not currently syntax-check `references/ROOM_clean.html`. The test suite has no dedicated album-generator or Smule-generator unit tests.
 
 ## Runtime and publishing model
 
@@ -138,13 +138,13 @@ The automated checks do not replace browser testing. In particular, they do not 
 
 Do not introduce GitHub Pages, a bundler, or a build pipeline as an assumed deployment target. Any future hosting/build change needs an explicit decision and a URL/MIME/CORS compatibility check.
 
-## Known audit notes
+## Data-generation flow\n\nThe JP archive has a two-stage generated-data pipeline:\n\n1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.\n2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.\n\nThe music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.\n\nThe current repository-check workflow rebuilds the JP catalogue before rebuilding the active unavailable list, but its explicit drift comparison checks only `jp-song-catalog.json`, not the intermediate generated `jp-song-unavailable.json`. That is a CI coverage gap: a change to missing-title detection could update the active list without asserting that the checked-in intermediate file matches the generator.\n\n## Known audit notes
 
 - `README.md` was previously only a minimal title; this guide is the new repository entry point.
 - `css/` currently has no stylesheet files, and the proposed extracted room modules are not present in the current tree.
 - The room-specific documents are intentionally narrower than this repository guide.
-- A current source scan found the UFO catcher page still referencing one BGM asset through the former `Rm3SAogb04/DJ` repository URL. That URL should be migrated to the current `5kGsKoasaU/DJ` path and verified before treating the asset references as fully normalized.
-- This inventory reflects the tracked files at the commit listed above. Update it when folders, generators, datasets, app pages or deployment assumptions change.
+- The stale UFO catcher BGM URL was corrected in `pages/ufo-catcher.html` in commit `399e470a3b6f3dec80c33790d7fb1749be67ea76`. The scanned main runtime and app HTML now use `5kGsKoasaU/DJ` for repository-hosted raw assets.
+- This inventory reflects the tracked files at the commit listed above. The follow-up documentation commits and later code changes should be checked against the current `main` tree before relying on this snapshot. Update it when folders, generators, datasets, app pages or deployment assumptions change.
 
 ## Documentation maintenance
 
