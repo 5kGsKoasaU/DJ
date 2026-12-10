@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "data/playlists/albums.txt"
+      - "scripts/build-albums.py"
+      - ".github/workflows/build-albums.yml"
   workflow_dispatch:
 
 permissions:
