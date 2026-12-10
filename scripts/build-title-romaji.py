@@ -5,13 +5,14 @@ Run from the repository root:
     python -m pip install -r scripts/requirements-uploader-romaji.txt
     python scripts/build-title-romaji.py
 
-The output is keyed by YouTube video ID. Every non-empty catalogue title is
-passed through the romanizer, including kanji-only titles; uncertain readings
-are best-effort guesses. Original catalogue titles remain untouched.
+The output is keyed by YouTube video ID. Titles containing Japanese kana or
+kanji are passed through the romanizer; titles without Japanese characters
+are skipped. Kanji readings are best-effort guesses. Original titles remain untouched.
 """
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from pykakasi import kakasi
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE = ROOT / "data" / "playlists" / "jp-song-catalog.json"
 OUTPUT = ROOT / "data" / "playlists" / "title-romaji.json"
+JAPANESE_CHAR_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 
 def main() -> None:
@@ -49,6 +51,8 @@ def main() -> None:
         video_id = str(song.get("videoId") or song.get("id") or "").strip()
         title = str(song.get("title") or "").strip()
         if not video_id or not title:
+            continue
+        if not JAPANESE_CHAR_RE.search(unicodedata.normalize("NFKC", title)):
             continue
 
         try:
