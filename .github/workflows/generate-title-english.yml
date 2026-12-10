@@ -11,6 +11,7 @@ on:
   push:
     paths:
       - "data/playlists/jp-song-catalog.json"
+      - ".github/workflows/generate-title-english.yml"
 
 permissions:
   contents: write
@@ -38,7 +39,7 @@ jobs:
         run: python -m pip install -r scripts/requirements-title-english.txt
       - name: Generate missing English translations
         env:
-          TRANSLATION_LIMIT: ${{ github.event.inputs.limit || '0' }}
+          TRANSLATION_LIMIT: ${{ github.event.inputs.limit || '100' }}
         run: |
           python scripts/build-title-english.py --limit "$TRANSLATION_LIMIT"
       - name: Commit generated translations
