@@ -1665,7 +1665,7 @@ button.px:disabled {
 (function(){'use strict';
   // --- Shared state and DOM references ---
   var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
-  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},albumImages:{},albumImageRequests:{},albumImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
+  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},albumImages:{},albumImageRequests:{},albumImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},titleRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
   var activeVinyl='wrapped';
   var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1',WRAPPED_ALBUM_IMAGE_KEY='danjoshiWrappedAlbumImagesV1';
   try{
@@ -2385,8 +2385,8 @@ button.px:disabled {
   function results(){var q=S.query.trim().toLowerCase();
     if(!q)return [];
     return S.catalog.filter(function(x){
-      var uploader=channelName(x),romaji=S.uploaderRomaji[uploader]||'';
-      return [x.title,x.artist,x.channel,x.uploader,romaji].join(' ').toLowerCase().indexOf(q)>=0;
+      var uploader=channelName(x),uploaderRomaji=S.uploaderRomaji[uploader]||'',titleRomaji=S.titleRomaji[x.videoId]||'';
+      return [x.title,titleRomaji,x.artist,x.channel,x.uploader,uploaderRomaji].join(' ').toLowerCase().indexOf(q)>=0;
     });
   }
   function parseUploadDate(value){var s=String(value||'');
@@ -2418,6 +2418,8 @@ button.px:disabled {
     archive();
   }
   function loadUploaderRomaji(){getJson(RAW+'uploader-romaji.json').then(function(d){S.uploaderRomaji=d&&d.uploaderRomaji&&typeof d.uploaderRomaji==='object'?d.uploaderRomaji:{};if(S.view==='archive'&&(S.archiveMode==='uploaders'||S.query))archive();}).catch(function(){S.uploaderRomaji={};});
+  }
+  function loadTitleRomaji(){getJson(RAW+'title-romaji.json').then(function(d){S.titleRomaji=d&&d.titleRomaji&&typeof d.titleRomaji==='object'?d.titleRomaji:{};if(S.view==='archive'&&S.query)archive();}).catch(function(){S.titleRomaji={};});
   }
   function syncResolvedCatalog(){
     if(!S.catalogLoaded||!S.resolvedLoaded)return;
@@ -2527,6 +2529,7 @@ button.px:disabled {
       if(!Array.isArray(a)||!a.length)throw Error('The song catalogue is empty or invalid.');
       S.uploaderRomaji={};
       loadUploaderRomaji();
+      loadTitleRomaji();
       S.catalog=a.map(function(x){return {title:x.title||'UNKNOWN SONG',artist:x.artist||'',channel:x.channel||'',uploader:x.uploader||'',image:x.image||'',videoId:vid(x.videoId||x.id||x.url),uploadDate:x.uploadDate||x.upload_date||''};}).filter(function(x){return x.videoId;});
       if(!S.catalog.length)throw Error('The song catalogue contains no valid YouTube video IDs.');
       S.catalogLoaded=true;
