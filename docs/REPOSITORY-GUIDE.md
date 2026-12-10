@@ -1,7 +1,7 @@
 # DJ Repository Guide
 
 > Repository-wide orientation for the Blogger-hosted DJ project.
-> Verified against `main` at commit `399e470a3b6f3dec80c33790d7fb1749be67ea76` (2026-12-10).
+> Verified against `main` at commit `344f42a7a0bad5c33c8198f52c1069bfe01feef3` (2026-12-10).
 > This guide describes files that currently exist. Proposed room modules are documented separately and are not presented as implemented files.
 
 ## What this repository contains
@@ -119,10 +119,10 @@ Run scripts from the repository root unless their own docstring says otherwise. 
 
 ### Tests and GitHub Actions
 
-- `tests/test_build_jp_song_catalog.py` — tests JP catalogue-building helpers.
+- `tests/test_build_albums.py` — tests album catalogue parsing and exclusion directives.\n- `tests/test_build_jp_song_catalog.py` — tests JP catalogue-building helpers.
 - `tests/test_build_jp_song_unavailable.py` — tests unavailable-video list helpers.
 - `.github/workflows/repository-checks.yml` — compiles Python, runs unit tests, checks the JP song catalogue, generated unavailable-ID list and uploader-romaji outputs for drift, syntax-checks inline JavaScript in `pages/*.html` and `references/ROOM.html`, rebuilds the active unavailable list, validates JSON, and may commit the rebuilt active list on pushes to `main`.
-- `.github/workflows/build-albums.yml` — regenerates `albums.json` when `albums.txt` changes or when manually dispatched. Its push path filter does not include `scripts/build-albums.py`, so a generator-only change requires manual dispatch or another trigger.
+- `.github/workflows/build-albums.yml` — regenerates `albums.json` when `albums.txt`, `scripts/build-albums.py` or the workflow itself changes, or when manually dispatched.
 - `.github/workflows/generate-smule-catalog.yml` — regenerates the Smule catalogue when its source/metadata/script changes or when manually dispatched.
 - `.github/workflows/generate-uploader-romaji.yml` — manually dispatched uploader romanization generation.
 
@@ -138,7 +138,7 @@ The automated checks do not replace browser testing. They do not prove Blogger r
 
 Do not introduce GitHub Pages, a bundler, or a build pipeline as an assumed deployment target. Any future hosting/build change needs an explicit decision and a URL/MIME/CORS compatibility check.
 
-## Data-generation flow\n\nThe JP archive has a two-stage generated-data pipeline:\n\n1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.\n2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.\n\nThe music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.\n\nThe repository-check workflow rebuilds the JP catalogue and now checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment.\n\n## Known audit notes
+## Data-generation flow\n\nThe JP archive has a two-stage generated-data pipeline:\n\n1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.\n2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.\n\nThe music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.\n\nThe repository-check workflow rebuilds the JP catalogue and now checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment.\n\n## Known audit notes\n\n- The album build workflow was not previously triggered by generator-only edits. Its path filter now includes the generator and workflow file. The `albums.txt` example exclusion line was also clarified as an example comment after the workflow exposed that the generator interpreted it as a real directive; regression coverage now lives in `tests/test_build_albums.py`.\n- The repository-check workflow passed after the generated JP unavailable-ID file was synchronized to the builder's canonical compact output. The run verified Python tests, JP catalogue and unavailable-list drift checks, uploader-romaji drift checks, inline JavaScript syntax, active unavailable-list generation and JSON parsing.
 
 - `README.md` was previously only a minimal title; this guide is the new repository entry point.
 - `css/` currently has no stylesheet files, and the proposed extracted room modules are not present in the current tree.
