@@ -170,7 +170,7 @@ The JP archive has a two-stage generated-data pipeline:
 
 The music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. The room separately reads `livestream.json` and `utbep.json` for livestream detection and its fallback video playlist.
 
-The repository-check workflow rebuilds the JP catalogue and checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment. The album workflow was also exercised end-to-end: the example directive was clarified, the real `Blue Weekend` exclusion was restored to `albums.txt`, the generated `albums.json` was rebuilt, and the album workflow now rebases before pushing.
+The repository-check workflow rebuilds the JP catalogue and checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment. The album workflow was also exercised end-to-end: the example directive was clarified, the real `Blue Weekend` exclusion was restored to `albums.txt`, the generated `albums.json` was rebuilt, and all workflows that push generated data now rebase before pushing to reduce concurrent-update failures.
 
 ## Known audit notes
 
