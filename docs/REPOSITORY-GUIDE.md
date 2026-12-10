@@ -39,7 +39,7 @@ The repository is **not currently a conventional bundled web application**: the 
 - `scripts/` — Python data-generation and maintenance tools.
 - `tests/` — Python unit tests for data-generation helpers.
 
-### Main HTML documents
+### Documentation in `docs/`\n\n- `docs/REPOSITORY-GUIDE.md` — this repository-wide map.\n- `docs/ROOM-DEPENDENCIES.md` — current room runtime dependencies, app message protocol, persistence ownership and lifecycle contracts.\n- `docs/ROOM-MODULE-ARCHITECTURE.md` — proposed future room-module extraction plan.\n\n### Main HTML documents
 
 | File | Role | Status / relationship |
 |---|---|---|
@@ -156,7 +156,7 @@ The JP archive has a two-stage generated-data pipeline:
 1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.
 2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.
 
-The music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.
+The music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. The room separately reads `livestream.json` and `utbep.json` for livestream detection and its fallback video playlist.
 
 The repository-check workflow rebuilds the JP catalogue and checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment. The album workflow was also exercised end-to-end: the example directive was clarified, the real `Blue Weekend` exclusion was restored to `albums.txt`, the generated `albums.json` was rebuilt, and the album workflow now rebases before pushing.
 
