@@ -2968,7 +2968,7 @@ button.px:disabled {
       updateNowPlayingBar();
       if(S.musicPlaying&&Number.isInteger(index)&&index>=0&&index<queue.length){
         var videoId=queue[index];
-        if((message.sources||[])[index]==='smule'){
+        if((message.sources||[])[index]==='smule'||(message.sources||[])[index]==='smule-audio'){
           S.lastRecentKey='';
           return;
         }
