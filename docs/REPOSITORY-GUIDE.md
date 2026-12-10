@@ -1,7 +1,7 @@
 # DJ Repository Guide
 
 > Repository-wide orientation for the Blogger-hosted DJ project.
-> Verified against `main` at commit `344f42a7a0bad5c33c8198f52c1069bfe01feef3` (2026-12-10).
+> Verified against `main` at commit `6d89f623` (2026-12-10).
 > This guide describes files that currently exist. Proposed room modules are documented separately and are not presented as implemented files.
 
 ## What this repository contains
@@ -69,7 +69,7 @@ The room/app message protocol and open/close lifecycle are documented in [ROOM-D
 | File | Role |
 |---|---|
 | `JPtop100.json` | JP Top 100 playlist data. |
-| `albums.txt` | Human-maintained album source/list used to generate the album JSON. |
+| `albums.txt` | Human-maintained album track list and album-level `# nonfavorite|Title|Artist` directives used to generate the album JSON. `Blue Weekend` is currently marked non-favourite here. |
 | `albums.json` | Generated album catalogue consumed by the music player. |
 | `jp-song-catalog.json` | Generated consolidated Japanese-song catalogue built from the `wsilt*.json` source lists. Used by the music player and room integration. |
 | `wsilt1.json`, `wsilt2.json` | Large source playlist/video-ID datasets used to build the JP song catalogue. |
@@ -102,7 +102,7 @@ Treat JSON files as data contracts. Check their consuming page/script before cha
 - `assets/audio/voice/` — reserved for voice audio; currently only a placeholder.
 - `assets/.gitkeep` — keeps the otherwise-empty assets directory present.
 
-The HTML currently references some media through raw GitHub URLs. When moving or renaming a file, search all HTML and data references, including encoded spaces and old repository URLs.
+The HTML currently references some media through raw GitHub URLs. The scanned references in `ROOM.html`, `ROOM_clean.html` and the three app pages resolve to tracked files in this repository. The UFO BGM filename contains a literal space before `.m4a`, encoded as `%20` in its URL; preserve that exact path unless both the file and every reference are deliberately renamed.
 
 ### Scripts in `scripts/`
 
@@ -128,7 +128,7 @@ Run scripts from the repository root unless their own docstring says otherwise. 
 
 The automated checks do not replace browser testing. They do not prove Blogger rendering, room interactions, iframe lifecycle, responsive layout, media playback or app-to-room message behaviour. The inline-JavaScript syntax step deliberately excludes `references/MAIN.html` (Blogger template expressions require Blogger rendering) and does not currently syntax-check `references/ROOM_clean.html`. The test suite has no dedicated album-generator or Smule-generator unit tests.
 
-## Runtime and publishing model
+## External runtime dependencies\n\n- Google Fonts supplies Press Start 2P and the room's Japanese/symbol fonts; the Blogger theme also loads Jersey 25.\n- The Blogger theme loads PhotoSwipe 5.4.2 from cdnjs for image viewing.\n- YouTube embeds, thumbnails and channel/livestream lookups are external runtime services.\n- Repository app pages, JSON data and audio are served from GitHub raw URLs.\n- Blogger itself supplies the theme runtime, blog feed and comment infrastructure.\n\nThese dependencies mean a successful local syntax check does not prove that third-party embeds, API quotas, CORS, referrer policy or Blogger template rendering will work in production.\n\n## Runtime and publishing model
 
 1. Blogger hosts the published blog/theme and the room page/embed workflow.
 2. The repository contains the HTML source documents and static data/media files.
@@ -138,7 +138,7 @@ The automated checks do not replace browser testing. They do not prove Blogger r
 
 Do not introduce GitHub Pages, a bundler, or a build pipeline as an assumed deployment target. Any future hosting/build change needs an explicit decision and a URL/MIME/CORS compatibility check.
 
-## Data-generation flow\n\nThe JP archive has a two-stage generated-data pipeline:\n\n1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.\n2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.\n\nThe music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.\n\nThe repository-check workflow rebuilds the JP catalogue and now checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment.\n\n## Known audit notes\n\n- The album build workflow was not previously triggered by generator-only edits. Its path filter now includes the generator and workflow file. The `albums.txt` example exclusion line was also clarified as an example comment after the workflow exposed that the generator interpreted it as a real directive; regression coverage now lives in `tests/test_build_albums.py`.\n- The repository-check workflow passed after the generated JP unavailable-ID file was synchronized to the builder's canonical compact output. The run verified Python tests, JP catalogue and unavailable-list drift checks, uploader-romaji drift checks, inline JavaScript syntax, active unavailable-list generation and JSON parsing.
+## Data-generation flow\n\nThe JP archive has a two-stage generated-data pipeline:\n\n1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.\n2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.\n\nThe music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.\n\nThe repository-check workflow rebuilds the JP catalogue and checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment. The album workflow was also exercised end-to-end: the example directive was clarified, the real `Blue Weekend` exclusion was restored to `albums.txt`, the generated `albums.json` was rebuilt, and the album workflow now rebases before pushing.\n\n## Known audit notes\n\n- The album build workflow was not previously triggered by generator-only edits. Its path filter now includes the generator and workflow file. The `albums.txt` example exclusion line was also clarified as an example comment after the workflow exposed that the generator interpreted it as a real directive; regression coverage now lives in `tests/test_build_albums.py`.\n- The repository-check workflow passed after the generated JP unavailable-ID file was synchronized to the builder's canonical compact output. The run verified Python tests, JP catalogue and unavailable-list drift checks, uploader-romaji drift checks, inline JavaScript syntax, active unavailable-list generation and JSON parsing.
 
 - `README.md` was previously only a minimal title; this guide is the new repository entry point.
 - `css/` currently has no stylesheet files, and the proposed extracted room modules are not present in the current tree.
