@@ -24,6 +24,7 @@ jobs:
       - name: Inspect JP catalogue rebuild
         run: |
           git show HEAD:data/playlists/jp-song-catalog.json > "$RUNNER_TEMP/jp-catalog-before.json"
+          git show HEAD:data/playlists/jp-song-unavailable.json > "$RUNNER_TEMP/jp-unavailable-before.json"
           python scripts/build-jp-song-catalog.py
           python - "$RUNNER_TEMP/jp-catalog-before.json" <<'PY'
           import json
@@ -51,7 +52,7 @@ jobs:
           print(f"Non-empty upload dates before/after: {len(old_dates)} / {len(new_dates)}")
           print(f"Sample upload dates before/after: {old_dates[:3]} / {new_dates[:3]}")
           PY
-          git diff --exit-code -- data/playlists/jp-song-catalog.json
+          git diff --exit-code -- data/playlists/jp-song-catalog.json data/playlists/jp-song-unavailable.json
       - name: Install uploader romanization dependency
         run: python -m pip install -r scripts/requirements-uploader-romaji.txt
       - name: Inspect uploader romanization rebuild
@@ -88,6 +89,9 @@ jobs:
           for path in sorted([*Path("pages").glob("*.html"), *Path("references").glob("ROOM.html")]):
               # MAIN.html contains Blogger template expressions, so its JavaScript is only valid after Blogger renders it.
               html = path.read_text(encoding="utf-8")
+              # Ignore HTML comments before locating script tags. The room's
+              # source-map comment mentions the literal <script> element.
+              html = re.sub(r"<!--[\s\S]*?-->", "", html)
               html = re.sub(r"<script\b(?=[^>]*\bsrc\s*=)[^>]*/\s*>", "", html, flags=re.IGNORECASE)
               scripts = re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", html, re.IGNORECASE)
               for index, match in enumerate(scripts, start=1):
