@@ -1025,7 +1025,7 @@ button {
   color: var(--ink-soft);
   overflow-wrap: anywhere
 }
-.english-title {
+.romanized-title {
   color: #555;
   font: inherit;
   font-style: italic
@@ -1670,7 +1670,7 @@ button.px:disabled {
 (function(){'use strict';
   // --- Shared state and DOM references ---
   var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
-  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},albumImages:{},albumImageRequests:{},albumImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},titleRomaji:{},titleEnglish:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
+  var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},albumImages:{},albumImageRequests:{},albumImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},titleRomaji:{},,catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
   var activeVinyl='wrapped';
   var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1',WRAPPED_ALBUM_IMAGE_KEY='danjoshiWrappedAlbumImagesV1';
   try{
@@ -1865,8 +1865,10 @@ button.px:disabled {
       ?song.artist.join(', ')
       :song.artist||song.channel||song.uploader||'';
     var title=options.unavailable===true&&id?'https://www.youtube.com/watch?v='+id:(song.title||'UNKNOWN SONG');
-    var englishTitle=S.titleEnglish[id]||'';
-    var englishTitleMarkup=englishTitle?' <em class="english-title">(en: '+esc(englishTitle)+')</em>':'';
+    var romanizedTitle=S.titleRomaji[id]||'';
+    var hasJapaneseKana=/[\u3040-\u30ff\uff66-\uff9f]/.test(title);
+    romanizedTitle=romanizedTitle.replace(/^(\s*[^A-Za-z]*)([a-z])/,function(_,prefix,letter){return prefix+letter.toUpperCase();});
+    var romanizedTitleMarkup=hasJapaneseKana&&romanizedTitle?' <em class="romanized-title">(rom: '+esc(romanizedTitle)+')</em>':'';
     var resolved=options.unavailable!==true?resolvedInfo(id):null;
     var resolvedMarkup=resolved
       ?'<small class="resolved-details">ORIGINAL VIDEO ID: '+esc(resolved.original)+
@@ -1899,7 +1901,7 @@ button.px:disabled {
       :'';
     var copy=options.unavailable===true
       ?'<div class="copy"><strong class="unavailable-link">'+esc(title)+'</strong></div>'
-      :'<div class="copy"><strong>'+esc(title)+englishTitleMarkup+badgeMarkup+'</strong><small>'+esc(uploader)+'</small>'+resolvedMarkup+'</div>';
+      :'<div class="copy"><strong>'+esc(title)+romanizedTitleMarkup+badgeMarkup+'</strong><small>'+esc(uploader)+'</small>'+resolvedMarkup+'</div>';
     return '<div class="entry song-row '+(options.unavailable===true?'unavailable-row ':'')+(options.noImage?'no-image ':'')+(options.pick===true?'pick ':'')+(options.rowClass?esc(options.rowClass)+' ':'')+'"'+attributes+'>'+
       artwork+
       copy+
@@ -2392,8 +2394,8 @@ button.px:disabled {
   function results(){var q=S.query.trim().toLowerCase();
     if(!q)return [];
     return S.catalog.filter(function(x){
-      var uploader=channelName(x),uploaderRomaji=S.uploaderRomaji[uploader]||'',titleRomaji=S.titleRomaji[x.videoId]||'',titleEnglish=S.titleEnglish[x.videoId]||'';
-      return [x.title,titleRomaji,titleEnglish,x.artist,x.channel,x.uploader,uploaderRomaji].join(' ').toLowerCase().indexOf(q)>=0;
+      var uploader=channelName(x),uploaderRomaji=S.uploaderRomaji[uploader]||'',titleRomaji=S.titleRomaji[x.videoId]||'';
+      return [x.title,titleRomaji,x.artist,x.channel,x.uploader,uploaderRomaji].join(' ').toLowerCase().indexOf(q)>=0;
     });
   }
   function parseUploadDate(value){var s=String(value||'');
@@ -2427,8 +2429,6 @@ button.px:disabled {
   function loadUploaderRomaji(){getJson(RAW+'uploader-romaji.json').then(function(d){S.uploaderRomaji=d&&d.uploaderRomaji&&typeof d.uploaderRomaji==='object'?d.uploaderRomaji:{};if(S.view==='archive'&&(S.archiveMode==='uploaders'||S.query))archive();}).catch(function(){S.uploaderRomaji={};});
   }
   function loadTitleRomaji(){getJson(RAW+'title-romaji.json').then(function(d){S.titleRomaji=d&&d.titleRomaji&&typeof d.titleRomaji==='object'?d.titleRomaji:{};if(S.view==='archive'&&S.query)archive();}).catch(function(){S.titleRomaji={};});
-  }
-  function loadTitleEnglish(){getJson(RAW+'title-english.json').then(function(d){S.titleEnglish=d&&d.titleEnglish&&typeof d.titleEnglish==='object'?d.titleEnglish:{};if(S.view==='archive')archive();}).catch(function(){S.titleEnglish={};});
   }
   function syncResolvedCatalog(){
     if(!S.catalogLoaded||!S.resolvedLoaded)return;
@@ -2539,7 +2539,6 @@ button.px:disabled {
       S.uploaderRomaji={};
       loadUploaderRomaji();
       loadTitleRomaji();
-      loadTitleEnglish();
       S.catalog=a.map(function(x){return {title:x.title||'UNKNOWN SONG',artist:x.artist||'',channel:x.channel||'',uploader:x.uploader||'',image:x.image||'',videoId:vid(x.videoId||x.id||x.url),uploadDate:x.uploadDate||x.upload_date||''};}).filter(function(x){return x.videoId;});
       if(!S.catalog.length)throw Error('The song catalogue contains no valid YouTube video IDs.');
       S.catalogLoaded=true;
