@@ -177,4 +177,4 @@ For the full inventory of root folders, source/reference HTML, app pages, data f
 
 ## 11. External URL maintenance note
 
-The UFO catcher BGM reference that previously used the former `Rm3SAogb04/DJ` owner was updated to `5kGsKoasaU/DJ` in commit `399e470a3b6f3dec80c33790d7fb1749be67ea76`. Keep the canonical owner consistent when adding or moving repository-hosted assets.
+The UFO catcher BGM reference was normalized to the canonical `5kGsKoasaU/DJ` repository in commit `399e470a3b6f3dec80c33790d7fb1749be67ea76`. Keep the canonical owner consistent when adding or moving repository-hosted assets.
