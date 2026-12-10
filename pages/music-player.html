@@ -2383,7 +2383,11 @@ button.px:disabled {
     }return a;
   }
   function results(){var q=S.query.trim().toLowerCase();
-    return q?S.catalog.filter(function(x){return [x.title,x.artist,x.channel,x.uploader].join(' ').toLowerCase().indexOf(q)>=0;}):[];
+    if(!q)return [];
+    return S.catalog.filter(function(x){
+      var uploader=channelName(x),romaji=S.uploaderRomaji[uploader]||'';
+      return [x.title,x.artist,x.channel,x.uploader,romaji].join(' ').toLowerCase().indexOf(q)>=0;
+    });
   }
   function parseUploadDate(value){var s=String(value||'');
     if(/^\d{8}$/.test(s))s=s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);
@@ -2413,7 +2417,7 @@ button.px:disabled {
     S.view='archive';
     archive();
   }
-  function loadUploaderRomaji(){getJson(RAW+'uploader-romaji.json').then(function(d){S.uploaderRomaji=d&&d.uploaderRomaji&&typeof d.uploaderRomaji==='object'?d.uploaderRomaji:{};if(S.view==='archive'&&S.archiveMode==='uploaders')archive();}).catch(function(){S.uploaderRomaji={};});
+  function loadUploaderRomaji(){getJson(RAW+'uploader-romaji.json').then(function(d){S.uploaderRomaji=d&&d.uploaderRomaji&&typeof d.uploaderRomaji==='object'?d.uploaderRomaji:{};if(S.view==='archive'&&(S.archiveMode==='uploaders'||S.query))archive();}).catch(function(){S.uploaderRomaji={};});
   }
   function syncResolvedCatalog(){
     if(!S.catalogLoaded||!S.resolvedLoaded)return;
