@@ -137,7 +137,7 @@ def main():
     data["version"] = 1
     data["titleEnglish"] = translations
     OUTPUT.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
