@@ -2,7 +2,7 @@
 
 > Scope: `references/ROOM.html` and the three standalone applications it hosts.
 >
- > This is a room-runtime maintenance map, not a whole-repository inventory or a proposal to split the room into modules. For the complete repository inventory, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md). It records the current coupling that must be preserved unless a deliberate interface change is made.
+> This is a room-runtime maintenance map, not a whole-repository inventory or a proposal to split the room into modules. For the complete repository inventory, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md). It records the current coupling that must be preserved unless a deliberate interface change is made.
 >
 > Baseline inspected: `main` at `399e470a3b6f3dec80c33790d7fb1749be67ea76` (2026-12-10).
 
