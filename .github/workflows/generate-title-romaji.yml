@@ -1,0 +1,40 @@
+name: Generate video title romanization
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/playlists/jp-song-catalog.json"
+      - "scripts/build-title-romaji.py"
+      - "scripts/requirements-uploader-romaji.txt"
+      - ".github/workflows/generate-title-romaji.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install shared romanization dependency
+        run: python -m pip install -r scripts/requirements-uploader-romaji.txt
+      - name: Generate title romanization
+        run: python scripts/build-title-romaji.py
+      - name: Commit title romanization
+        run: |
+          if [ -z "$(git status --porcelain -- data/playlists/title-romaji.json)" ]; then
+            echo "Title romanization is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/playlists/title-romaji.json
+          git commit -m "Generate video title romanization"
+          git pull --rebase origin main
+          git push
