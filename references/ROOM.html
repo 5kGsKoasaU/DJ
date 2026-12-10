@@ -5163,22 +5163,22 @@
       });
       audio.addEventListener('ended', () => {
         if (request !== roomMusicRequest || roomMusicAudio !== audio) return;
-        roomMusicPlaying = false; releaseBackgroundMedia('record'); roomMusicIndex++; updateRoomMusicUploaderOption();
+        roomMusicPlaying = false; roomMusicIndex++; updateRoomMusicUploaderOption();
         if (roomMusicIndex < roomMusicQueue.length) {
           setRoomMusicStatus('NOW PLAYING: ' + (roomMusicTitles[roomMusicIndex] || 'UNKNOWN SONG'));
           showRoomMusicBlackTransition(); loadRoomMusicQueueItem(player);
-        } else setRoomMusicStatus('Playlist finished.');
+        } else { releaseBackgroundMedia('record'); setRoomMusicStatus('Playlist finished.'); }
       });
       audio.addEventListener('error', () => {
         if (request !== roomMusicRequest || roomMusicAudio !== audio) return;
-        roomMusicAudio = null; roomMusicPlaying = false; releaseBackgroundMedia('record');
+        roomMusicAudio = null; roomMusicPlaying = false;
         const nextIndex = roomMusicIndex + 1; showRoomMusicBlackTransition();
         if (roomMusicTransitionOverlay) roomMusicTransitionOverlay.textContent = 'UNAVAILABLE. SKIPPING...';
         setRoomMusicStatus('UNAVAILABLE. SKIPPING: ' + (roomMusicTitles[roomMusicIndex] || 'LOCAL AUDIO'));
         if (nextIndex < roomMusicQueue.length) {
           roomMusicIndex = nextIndex; updateRoomMusicUploaderOption();
           setTimeout(() => { if (request === roomMusicRequest && roomMusicIndex === nextIndex) loadRoomMusicQueueItem(player); }, 900);
-        } else setTimeout(() => { if (request === roomMusicRequest) { clearRoomMusicVideoTransition(); setRoomMusicStatus('Playlist finished.'); } }, 900);
+        } else { releaseBackgroundMedia('record'); setTimeout(() => { if (request === roomMusicRequest) { clearRoomMusicVideoTransition(); setRoomMusicStatus('Playlist finished.'); } }, 900); }
       });
       audio.play().catch(error => {
         if (request !== roomMusicRequest || roomMusicAudio !== audio) return;
@@ -5244,6 +5244,7 @@
     if (data.allowUploaderBrowse === true) loadRoomMusicCatalog();
     stage.innerHTML = '<div id="roomMusicPlayerHost" style="position:absolute;inset:0;width:100%;height:100%;"></div>';
     showRoomMusicBlackTransition();
+    if (roomMusicSources[roomMusicIndex] === 'smule-audio') loadRoomMusicQueueItem(null);
     try {
       setRoomMusicStatus('Loading video in the room music window...');
       await loadRoomMusicYoutubeApi();
@@ -5262,7 +5263,10 @@
             }
             roomMusicPlayerReady = true;
             applyRoomMusicVolume();
-            if (backgroundMediaSlots.has('record') || (roomMusicInterrupted && !roomAudioBlocked && !ufoOpen)) {
+            if (roomMusicSources[roomMusicIndex] === 'smule-audio' && roomMusicAudio) {
+              const audioFrame = event.target.getIframe && event.target.getIframe();
+              if (audioFrame) audioFrame.style.display = 'none';
+            } else if (backgroundMediaSlots.has('record') || (roomMusicInterrupted && !roomAudioBlocked && !ufoOpen)) {
               roomMusicInterrupted = false;
               claimBackgroundMedia('record');
               loadRoomMusicQueueItem(event.target);
@@ -5356,6 +5360,10 @@
       });
     } catch(error) {
       if (request !== roomMusicRequest) return;
+      if (roomMusicAudio && roomMusicSources[roomMusicIndex] === 'smule-audio') {
+        setRoomMusicStatus('NOW PLAYING: ' + (roomMusicTitles[roomMusicIndex] || 'LOCAL AUDIO'));
+        return;
+      }
       roomMusicPlaying=false;
       releaseBackgroundMedia('record');
       setRoomMusicStatus(error && error.message ? error.message : 'Could not start the room music player.');
