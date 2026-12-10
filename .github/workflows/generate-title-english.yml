@@ -11,9 +11,6 @@ on:
   push:
     paths:
       - "data/playlists/jp-song-catalog.json"
-      - "scripts/build-title-english.py"
-      - "scripts/requirements-title-english.txt"
-      - ".github/workflows/generate-title-english.yml"
 
 permissions:
   contents: write
