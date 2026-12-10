@@ -1,6 +1,42 @@
 {
   "videos": [
     {
+      "videoId": "SMA00000046",
+      "title": "46   ass #2 \"Aqua Terrarium\"",
+      "singers": [
+        "danjoshi",
+        "bbcchi",
+        "rawrby_"
+      ],
+      "source": "smule-audio",
+      "audioUrl": "https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/smule/46%20ass%20%232%20Aqua%20Terrarium.m4a",
+      "image": "https://c-cf.cdn.smule.com/smule-gg-uw1-s-8/sing_google/performance/cover/7b/ae/c5eddba4-da1d-4e8a-8285-d82cd5039476.jpg",
+      "smuleUrl": "https://www.smule.com/recording/ass-ass-2-aqua-terrarium/359275958_4808450620"
+    },
+    {
+      "videoId": "SMA00000045",
+      "title": "45   唱／Show (Instrumental)",
+      "singers": [
+        "NError404"
+      ],
+      "source": "smule-audio",
+      "audioUrl": "https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/smule/45%20%E5%94%B1%EF%BC%8FShow%20Instrumental.m4a",
+      "image": "https://c-cf.cdn.smule.com/smule-gg-uw1-s-5/sing_google/performance/cover/67/29/f7581de6-84c5-49a0-b9af-923a065a16d8.jpg",
+      "smuleUrl": "https://www.smule.com/recording/ado-%E5%94%B1-show-instrumental/2663306155_4803032317"
+    },
+    {
+      "videoId": "SMA00000044",
+      "title": "44   Komi-san wa, Comyushou Desu ED2 [TV Size]",
+      "singers": [
+        "rawrby_",
+        "danjoshi"
+      ],
+      "source": "smule-audio",
+      "audioUrl": "https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/smule/44%20Komi%20san%20wa%2C%20Comyushou%20Desu%20ED2%20TV%20Size.m4a",
+      "image": "https://c-cf.cdn.smule.com/smule-gg-uw1-s-8/arr/76/93/53b1cf2d-3d16-493b-8f7d-478218a9f8f6.jpg",
+      "smuleUrl": "https://www.smule.com/recording/fantasticyouth-koshaberi-biyori-komi-san-wa-comyushou-desu-ed2-tv-size/570563166_4788772042"
+    },
+    {
       "videoId": "bxgqCqQBmDQ",
       "title": "35   【UTA】☬ Wu Xihe Yan's Debut",
       "image": "https://i.ytimg.com/vi/bxgqCqQBmDQ/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgBzgWAAtAFigIMCAAQARh_IBMoIjAP&rs=AOn4CLAAr68V4w6MybewKJ3m_6rqbaEbDw",
@@ -54,6 +90,17 @@
       "hqImage": "",
       "smuleUrl": "https://www.smule.com/recording/burnout-syndromes-ohayou-sekai-good-morning-world/1083937565_4688725555",
       "uploadDate": ""
+    },
+    {
+      "videoId": "SMA00000029",
+      "title": "29   Go!!! - GO",
+      "singers": [
+        "COFGroup"
+      ],
+      "source": "smule-audio",
+      "audioUrl": "https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/smule/29%20Go!!!%20GO.m4a",
+      "image": "https://c-cf.cdn.smule.com/smule-gg-uw1-s-5/sing_google/performance/cover/64/7f/8c2daab0-5f35-4a76-a2cb-1fd3ca3167ea.jpg",
+      "smuleUrl": "https://www.smule.com/recording/flow-go-go/1083937565_4688174203"
     },
     {
       "videoId": "u2nW4A9QWtA",
