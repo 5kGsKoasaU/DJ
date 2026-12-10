@@ -119,7 +119,8 @@ Run scripts from the repository root unless their own docstring says otherwise. 
 
 ### Tests and GitHub Actions
 
-- `tests/test_build_albums.py` — tests album catalogue parsing and exclusion directives.\n- `tests/test_build_jp_song_catalog.py` — tests JP catalogue-building helpers.
+- `tests/test_build_albums.py` — tests album catalogue parsing and exclusion directives.
+- `tests/test_build_jp_song_catalog.py` — tests JP catalogue-building helpers.
 - `tests/test_build_jp_song_unavailable.py` — tests unavailable-video list helpers.
 - `.github/workflows/repository-checks.yml` — compiles Python, runs unit tests, checks the JP song catalogue, generated unavailable-ID list and uploader-romaji outputs for drift, syntax-checks inline JavaScript in `pages/*.html` and `references/ROOM.html`, rebuilds the active unavailable list, validates JSON, and may commit the rebuilt active list on pushes to `main`.
 - `.github/workflows/build-albums.yml` — regenerates `albums.json` when `albums.txt`, `scripts/build-albums.py` or the workflow itself changes, or when manually dispatched.
@@ -128,7 +129,17 @@ Run scripts from the repository root unless their own docstring says otherwise. 
 
 The automated checks do not replace browser testing. They do not prove Blogger rendering, room interactions, iframe lifecycle, responsive layout, media playback or app-to-room message behaviour. The inline-JavaScript syntax step deliberately excludes `references/MAIN.html` (Blogger template expressions require Blogger rendering) and does not currently syntax-check `references/ROOM_clean.html`. The test suite has no dedicated album-generator or Smule-generator unit tests.
 
-## External runtime dependencies\n\n- Google Fonts supplies Press Start 2P and the room's Japanese/symbol fonts; the Blogger theme also loads Jersey 25.\n- The Blogger theme loads PhotoSwipe 5.4.2 from cdnjs for image viewing.\n- YouTube embeds, thumbnails and channel/livestream lookups are external runtime services.\n- Repository app pages, JSON data and audio are served from GitHub raw URLs.\n- Blogger itself supplies the theme runtime, blog feed and comment infrastructure.\n\nThese dependencies mean a successful local syntax check does not prove that third-party embeds, API quotas, CORS, referrer policy or Blogger template rendering will work in production.\n\n## Runtime and publishing model
+## External runtime dependencies
+
+- Google Fonts supplies Press Start 2P and the room's Japanese/symbol fonts; the Blogger theme also loads Jersey 25.
+- The Blogger theme loads PhotoSwipe 5.4.2 from cdnjs for image viewing.
+- YouTube embeds, thumbnails and channel/livestream lookups are external runtime services.
+- Repository app pages, JSON data and audio are served from GitHub raw URLs.
+- Blogger itself supplies the theme runtime, blog feed and comment infrastructure.
+
+These dependencies mean a successful local syntax check does not prove that third-party embeds, API quotas, CORS, referrer policy or Blogger template rendering will work in production.
+
+## Runtime and publishing model
 
 1. Blogger hosts the published blog/theme and the room page/embed workflow.
 2. The repository contains the HTML source documents and static data/media files.
@@ -138,7 +149,23 @@ The automated checks do not replace browser testing. They do not prove Blogger r
 
 Do not introduce GitHub Pages, a bundler, or a build pipeline as an assumed deployment target. Any future hosting/build change needs an explicit decision and a URL/MIME/CORS compatibility check.
 
-## Data-generation flow\n\nThe JP archive has a two-stage generated-data pipeline:\n\n1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.\n2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.\n\nThe music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.\n\nThe repository-check workflow rebuilds the JP catalogue and checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment. The album workflow was also exercised end-to-end: the example directive was clarified, the real `Blue Weekend` exclusion was restored to `albums.txt`, the generated `albums.json` was rebuilt, and the album workflow now rebases before pushing.\n\n## Known audit notes\n\n- The four local Smule audio files in `assets/audio/smule/` are currently **not wired into playback**. The music player and room contain a local-audio playback branch, but `generate_smule_catalog.py` does not copy `audioUrl` or `source` from its source/metadata, and `SMULE-METADATA.md` does not define those fields. The files therefore remain stored assets rather than active fallback tracks until the data contract and generator are deliberately extended.\n\n- The album build workflow was not previously triggered by generator-only edits. Its path filter now includes the generator and workflow file. The `albums.txt` example exclusion line was also clarified as an example comment after the workflow exposed that the generator interpreted it as a real directive; regression coverage now lives in `tests/test_build_albums.py`.\n- The repository-check workflow passed after the generated JP unavailable-ID file was synchronized to the builder's canonical compact output. The run verified Python tests, JP catalogue and unavailable-list drift checks, uploader-romaji drift checks, inline JavaScript syntax, active unavailable-list generation and JSON parsing.
+## Data-generation flow
+
+The JP archive has a two-stage generated-data pipeline:
+
+1. `wsilt*.json` → `build-jp-song-catalog.py` → `jp-song-catalog.json` and `jp-song-unavailable.json`. The latter contains IDs for source entries without a title.
+2. `jp-song-unavailable.json` + manually maintained `jp-song-unavailable-resolved.json` → `build-jp-song-unavailable.py` → `jp-song-unavailable-active.json`.
+
+The music player reads `jp-song-catalog.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable-resolved.json`, `uploader-romaji.json`, `albums.json`, `smule-catalog.json`, `spotifywrapped.json` and `JPtop100.json`. It also reads `livestream.json` and `utbep.json` for room media features hosted by the room.
+
+The repository-check workflow rebuilds the JP catalogue and checks both generated outputs (`jp-song-catalog.json` and `jp-song-unavailable.json`) for drift before rebuilding the active unavailable list. The inline-script checker strips HTML comments before locating script tags, avoiding false matches from the room source-map comment. The album workflow was also exercised end-to-end: the example directive was clarified, the real `Blue Weekend` exclusion was restored to `albums.txt`, the generated `albums.json` was rebuilt, and the album workflow now rebases before pushing.
+
+## Known audit notes
+
+- The four local Smule audio files in `assets/audio/smule/` are currently **not wired into playback**. The music player and room contain a local-audio playback branch, but `generate_smule_catalog.py` does not copy `audioUrl` or `source` from its source/metadata, and `SMULE-METADATA.md` does not define those fields. The files therefore remain stored assets rather than active fallback tracks until the data contract and generator are deliberately extended.
+
+- The album build workflow was not previously triggered by generator-only edits. Its path filter now includes the generator and workflow file. The `albums.txt` example exclusion line was also clarified as an example comment after the workflow exposed that the generator interpreted it as a real directive; regression coverage now lives in `tests/test_build_albums.py`.
+- The repository-check workflow passed after the generated JP unavailable-ID file was synchronized to the builder's canonical compact output. The run verified Python tests, JP catalogue and unavailable-list drift checks, uploader-romaji drift checks, inline JavaScript syntax, active unavailable-list generation and JSON parsing.
 
 - `README.md` was previously only a minimal title; this guide is the new repository entry point.
 - `css/` currently has no stylesheet files, and the proposed extracted room modules are not present in the current tree.
