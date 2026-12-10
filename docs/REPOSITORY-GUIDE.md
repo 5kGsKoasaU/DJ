@@ -127,7 +127,7 @@ Run scripts from the repository root unless their own docstring says otherwise. 
 - `.github/workflows/generate-smule-catalog.yml` — regenerates the Smule catalogue when its source/metadata/script changes or when manually dispatched.
 - `.github/workflows/generate-uploader-romaji.yml` — manually dispatched uploader romanization generation.
 
-The automated checks do not replace browser testing. They do not prove Blogger rendering, room interactions, iframe lifecycle, responsive layout, media playback or app-to-room message behaviour. The inline-JavaScript syntax step deliberately excludes `references/MAIN.html` (Blogger template expressions require Blogger rendering) and does not currently syntax-check `references/ROOM_clean.html`. The test suite has no dedicated album-generator or Smule-generator unit tests.
+The automated checks do not replace browser testing. They do not prove Blogger rendering, room interactions, iframe lifecycle, responsive layout, media playback or app-to-room message behaviour. The inline-JavaScript syntax step deliberately excludes `references/MAIN.html` (Blogger template expressions require Blogger rendering) and does not currently syntax-check `references/ROOM_clean.html`. The test suite now includes album-generator tests, but there are still no dedicated Smule-generator unit tests.
 
 ## External runtime dependencies
 
