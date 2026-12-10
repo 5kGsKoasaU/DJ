@@ -2012,8 +2012,8 @@ button.px:disabled {
           uploadDate:String(song.uploadDate||'')
         };
       }).filter(function(song){return song.id;}).sort(function(a,b){
-        var aNumber=Number((a.title.match(/^\\s*(\\d+)/)||[])[1]||0);
-        var bNumber=Number((b.title.match(/^\\s*(\\d+)/)||[])[1]||0);
+        var aNumber=Number((a.title.match(/^\s*(\d+)/)||[])[1]||0);
+        var bNumber=Number((b.title.match(/^\s*(\d+)/)||[])[1]||0);
         return bNumber-aNumber;
       });
       S.smuleLoaded=true;
