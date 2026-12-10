@@ -2428,7 +2428,7 @@ button.px:disabled {
   }
   function loadUploaderRomaji(){getJson(RAW+'uploader-romaji.json').then(function(d){S.uploaderRomaji=d&&d.uploaderRomaji&&typeof d.uploaderRomaji==='object'?d.uploaderRomaji:{};if(S.view==='archive'&&(S.archiveMode==='uploaders'||S.query))archive();}).catch(function(){S.uploaderRomaji={};});
   }
-  function loadTitleRomaji(){getJson(RAW+'title-romaji.json').then(function(d){S.titleRomaji=d&&d.titleRomaji&&typeof d.titleRomaji==='object'?d.titleRomaji:{};if(S.view==='archive'&&S.query)archive();}).catch(function(){S.titleRomaji={};});
+  function loadTitleRomaji(){getJson(RAW+'title-romaji.json').then(function(d){S.titleRomaji=d&&d.titleRomaji&&typeof d.titleRomaji==='object'?d.titleRomaji:{};if(S.view==='archive')archive();}).catch(function(){S.titleRomaji={};});
   }
   function syncResolvedCatalog(){
     if(!S.catalogLoaded||!S.resolvedLoaded)return;
