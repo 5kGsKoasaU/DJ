@@ -237,3 +237,11 @@ However, the current Smule data pipeline does not complete that contract:
 
 **Audit status:** local audio playback infrastructure exists, but the repository assets are not wired into it. Do not treat the files as active fallback audio until the metadata schema, generator output and Smule player source selection are updated together and tested.
 
+
+
+## 15. Livestream API key exposure
+
+`data/playlists/livestream.json` contains a populated Google YouTube Data API key, which the room reads in browser code for YouTube channel/live-stream lookups. This key is necessarily visible to visitors because it is delivered to the browser and the repository is public.
+
+**Required configuration:** verify the key in Google Cloud Console is restricted by HTTP referrer to the published Blogger site(s) and restricted to the YouTube Data API services actually used. Apply appropriate quota limits and monitor usage. Do not place a server-side secret or an unrestricted key in this public JSON file. The repository source cannot verify the cloud-side restriction settings.
+
