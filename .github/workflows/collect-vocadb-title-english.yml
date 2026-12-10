@@ -1,0 +1,50 @@
+name: Collect VocaDB English song titles
+
+on:
+  push:
+    paths:
+      - "scripts/build-title-english-vocadb.py"
+      - ".github/workflows/collect-vocadb-title-english.yml"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Maximum new lookups (0 = all remaining)"
+        required: true
+        default: "25"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vocadb-title-english-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect verified English names
+        env:
+          LOOKUP_LIMIT: ${{ github.event.inputs.limit || '25' }}
+        run: python scripts/build-title-english-vocadb.py --limit "$LOOKUP_LIMIT"
+      - name: Commit collected names
+        run: |
+          if git diff --quiet -- data/playlists/title-english.json; then
+            echo "No new English titles found."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/playlists/title-english.json
+          git commit -m "Collect verified VocaDB English song titles"
+          git push
