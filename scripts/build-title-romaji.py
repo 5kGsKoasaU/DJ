@@ -5,8 +5,9 @@ Run from the repository root:
     python -m pip install -r scripts/requirements-uploader-romaji.txt
     python scripts/build-title-romaji.py
 
-The output is keyed by YouTube video ID and is used only for search. Original
-catalogue titles remain untouched.
+The output is keyed by YouTube video ID. Every non-empty catalogue title is
+passed through the romanizer, including kanji-only titles; uncertain readings
+are best-effort guesses. Original catalogue titles remain untouched.
 """
 from __future__ import annotations
 
@@ -20,14 +21,6 @@ from pykakasi import kakasi
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE = ROOT / "data" / "playlists" / "jp-song-catalog.json"
 OUTPUT = ROOT / "data" / "playlists" / "title-romaji.json"
-JAPANESE_KANA_RE = re.compile(r"[\u3040-\u30ff\uff66-\uff9f]")
-
-
-def has_japanese_kana(value: str) -> bool:
-    """Return whether text contains hiragana or katakana, including half-width."""
-    return bool(JAPANESE_KANA_RE.search(unicodedata.normalize("NFKC", value)))
-
-
 def main() -> None:
     if not CATALOGUE.is_file():
         raise SystemExit(f"Catalogue not found: {CATALOGUE}")
@@ -55,14 +48,6 @@ def main() -> None:
         video_id = str(song.get("videoId") or song.get("id") or "").strip()
         title = str(song.get("title") or "").strip()
         if not video_id or not title:
-            continue
-
-        # Kana is a reliable signal that the title contains Japanese. Preserve
-        # existing curated readings for titles without kana, but do not guess
-        # readings for CJK-only text.
-        if not has_japanese_kana(title):
-            if video_id in existing and str(existing[video_id]).strip():
-                readings[video_id] = str(existing[video_id]).strip()
             continue
 
         try:
