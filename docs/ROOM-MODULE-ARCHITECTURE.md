@@ -2,7 +2,7 @@
 
 > Target structure for the gradual migration of `references/ROOM.html`.
 >
- > The current HTML file remains the source of truth until each extracted module is integrated and checked. This document describes the intended boundaries; it does not claim the modules already exist. This is specifically a plan for decomposing the room runtime, not an inventory of every application in the repository. See [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md) for the repository-wide map and [ROOM-DEPENDENCIES.md](ROOM-DEPENDENCIES.md) for the live room/app integration contracts.
+> The current HTML file remains the source of truth until each extracted module is integrated and checked. This document describes the intended boundaries; it does not claim the modules already exist. This is specifically a plan for decomposing the room runtime, not an inventory of every application in the repository. See [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md) for the repository-wide map and [ROOM-DEPENDENCIES.md](ROOM-DEPENDENCIES.md) for the live room/app integration contracts.
 
 ## Target files
 
