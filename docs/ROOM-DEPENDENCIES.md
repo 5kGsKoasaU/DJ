@@ -4,7 +4,7 @@
 >
  > This is a room-runtime maintenance map, not a whole-repository inventory or a proposal to split the room into modules. For the complete repository inventory, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md). It records the current coupling that must be preserved unless a deliberate interface change is made.
 >
-> Baseline inspected: `main` at `802d1e6195f9980f168747c421a05da4e87d8e74` (2026-12-10).
+> Baseline inspected: `main` at `399e470a3b6f3dec80c33790d7fb1749be67ea76` (2026-12-10).
 
 ## 1. Runtime shape
 
@@ -161,11 +161,6 @@ The first browser regression suite should cover at least:
 9. Record-player instance movement while its attached video window is open.
 10. Responsive layout checks for desktop and mobile viewports.
 
----
-
-This document intentionally records coupling rather than prescribing an immediate refactor. Update it when a shared contract changes.
-
-
 ## 10. Where the room integrations live
 
 The three app documents are real tracked files, not room modules:
@@ -182,4 +177,4 @@ For the full inventory of root folders, source/reference HTML, app pages, data f
 
 ## 11. External URL maintenance note
 
-A repository scan at the baseline commit found `pages/ufo-catcher.html` still pointing its BGM `<source>` at the former `Rm3SAogb04/DJ` raw GitHub URL. The current repository is `5kGsKoasaU/DJ`. This is a stale asset reference to verify and migrate; it is not a reason to change the room/app lifecycle contract.
+The UFO catcher BGM reference that previously used the former `Rm3SAogb04/DJ` owner was updated to `5kGsKoasaU/DJ` in commit `399e470a3b6f3dec80c33790d7fb1749be67ea76`. Keep the canonical owner consistent when adding or moving repository-hosted assets.
