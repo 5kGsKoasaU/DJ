@@ -111,7 +111,7 @@ def main():
         if isinstance(song, dict)
         and song.get("videoId")
         and song.get("title")
-        and re.search(r"[\\u3040-\\u30ff\\u3400-\\u9fff]", song["title"])
+        and re.search(r"[\u3040-\u30ff\u3400-\u9fff]", song["title"])
         and song["videoId"] not in translations
     ]
     if args.limit:
