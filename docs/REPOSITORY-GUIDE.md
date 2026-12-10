@@ -162,6 +162,8 @@ The repository-check workflow rebuilds the JP catalogue and checks both generate
 
 ## Known audit notes
 
+- `data/playlists/livestream.json` contains a populated Google YouTube Data API key. Because the room uses it from browser code, it is publicly visible by design; verify in Google Cloud that it is restricted to the intended HTTP referrers and only the required API/quota. The repository cannot prove the cloud-side restrictions.
+
 - The four local Smule audio files in `assets/audio/smule/` are currently **not wired into playback**. The music player and room contain a local-audio playback branch, but `generate_smule_catalog.py` does not copy `audioUrl` or `source` from its source/metadata, and `SMULE-METADATA.md` does not define those fields. The files therefore remain stored assets rather than active fallback tracks until the data contract and generator are deliberately extended.
 
 - The album build workflow was not previously triggered by generator-only edits. Its path filter now includes the generator and workflow file. The `albums.txt` example exclusion line was also clarified as an example comment after the workflow exposed that the generator interpreted it as a real directive; regression coverage now lives in `tests/test_build_albums.py`.
