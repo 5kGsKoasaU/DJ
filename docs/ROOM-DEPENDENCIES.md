@@ -2,9 +2,9 @@
 
 > Scope: `references/ROOM.html` and the three standalone applications it hosts.
 >
-> This is a maintenance map, not a proposal to split the room into modules. It records the current coupling that must be preserved unless a deliberate interface change is made.
+ > This is a room-runtime maintenance map, not a whole-repository inventory or a proposal to split the room into modules. For the complete repository inventory, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md). It records the current coupling that must be preserved unless a deliberate interface change is made.
 >
-> Baseline inspected: `main` at `2225e2c2b90b72833c7b1a26d3bfb1ce8c8ef81c`.
+> Baseline inspected: `main` at `802d1e6195f9980f168747c421a05da4e87d8e74` (2026-12-10).
 
 ## 1. Runtime shape
 
@@ -164,3 +164,22 @@ The first browser regression suite should cover at least:
 ---
 
 This document intentionally records coupling rather than prescribing an immediate refactor. Update it when a shared contract changes.
+
+
+## 10. Where the room integrations live
+
+The three app documents are real tracked files, not room modules:
+
+| App document | App-side responsibilities | Important external data / storage |
+|---|---|---|
+| `pages/music-player.html` | Music library UI, playlist/archive browsing, queue and player controls, local library and recent-play state | Reads catalogues from `data/playlists/`; keeps personal library/preferences and unavailable-video notes in browser localStorage. |
+| `pages/dress-up.html` | Wardrobe UI and outfit selection | Exchanges outfit state with the room; the room remains authoritative for the NPC's applied outfit. |
+| `pages/ufo-catcher.html` | Arcade game, prize collection and scrapbook | Reads `data/images/gft.json`; persists unlocked prizes in browser localStorage and synchronizes them with the room. |
+
+The room source is `references/ROOM.html`. The app pages are fetched by the room and mounted into app frames; they have their own HTML, CSS and JavaScript. Their responsibilities therefore belong in this dependency map, but they are not entries in the proposed `room-*.js` extraction plan.
+
+For the full inventory of root folders, source/reference HTML, app pages, data files, media, scripts, tests and workflows, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md).
+
+## 11. External URL maintenance note
+
+A repository scan at the baseline commit found `pages/ufo-catcher.html` still pointing its BGM `<source>` at the former `Rm3SAogb04/DJ` raw GitHub URL. The current repository is `5kGsKoasaU/DJ`. This is a stale asset reference to verify and migrate; it is not a reason to change the room/app lifecycle contract.
