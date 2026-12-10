@@ -178,3 +178,47 @@ For the full inventory of root folders, source/reference HTML, app pages, data f
 ## 11. External URL maintenance note
 
 The UFO catcher BGM reference was normalized to the canonical `5kGsKoasaU/DJ` repository in commit `399e470a3b6f3dec80c33790d7fb1749be67ea76`. Keep the canonical owner consistent when adding or moving repository-hosted assets.
+
+
+## 12. App message protocol
+
+The following discriminators are present in the current room/app source. Treat them as a shared interface: update both sender and receiver when changing a message name or payload.
+
+| Direction | Message discriminator | Purpose |
+|---|---|---|
+| Music player → room | `musicReady` | Player has initialized and can receive room state. |
+| Music player → room | `musicPlay` | Request room-managed playback for a queue, including track metadata and source information. |
+| Music player → room | `musicStop`, `musicPrevious`, `musicNext`, `musicToggle` | Playback controls for the room-owned player. |
+| Music player → room | `musicLikeState` | Return like-state information requested by the room. |
+| Music player → room | `closeMusicPlayer` | Request player-window closure. |
+| Room → music player | `musicRoomState` | Send current playback status, queue and track metadata. |
+| Room → music player | `musicRefreshLikes` | Ask the player to refresh a like state after a change. |
+| Room → music player | `musicOpenUploader` | Navigate the player to an uploader/channel view. |
+| Dress-up → room | `dressUpReady` | Wardrobe has initialized and reports its current outfit. |
+| Dress-up → room | `dressUpApplyOutfit` | Request an outfit change. |
+| Dress-up → room | `closeDressUp` | Request wardrobe closure. |
+| Room → dress-up | `dressUpState` | Send the room-owned current outfit. |
+| UFO catcher → room | `ufoReady` | Report game readiness and prize-catalogue status. |
+| UFO catcher → room | `prizeAlbumUpdated` | Send the updated unlocked-prize collection. |
+| UFO catcher → room | `closeUfo` | Request game closure. |
+| Room → UFO catcher | `roomPrizeAlbumSync` | Synchronize the room-owned prize collection. |
+| Room → UFO catcher | `roomOpenScrapbook` | Open the scrapbook-only view. |
+
+This table is an observed protocol inventory, not a substitute for reading the payload construction and validation at both ends. Some additional music-player messages are exchanged for like-state queries; preserve those handlers when changing the player library integration.
+
+## 13. Browser persistence ownership
+
+The room and apps use browser `localStorage`; these values are local to the browser profile/origin and are not a cloud account database.
+
+| Key / key family | Owner | Purpose |
+|---|---|---|
+| `danjoshiRoom.v1` | Room | Main saved room state, including room layout and NPC state. |
+| `danjoshiRoom.v1.*` | Room | Related persisted tools and feature state, including desk notes/tasks, build presets, art/standee selections, audio preferences, poster designs, hourly chime and meal check-ins. |
+| `danjoshiMusicLibraryV1` | Music player + room bridge | Personal music library/likes/playlists/recents; the room reads and updates the same-origin library state. |
+| `danjoshiWrappedArtistImagesV1` | Music player | Cached artist images. |
+| `danjoshiWrappedAlbumImagesV1` | Music player | Cached album images. |
+| `jpSongUnavailableNotesV1` | Music player | Personal notes attached to unavailable-song entries; separate from public repository metadata. |
+| `danjoshiRoom.ufoPrizeAlbum.v1` | UFO catcher + room | Unlocked prize collection synchronized between the game and room. |
+
+Do not rename a key or change its stored shape as part of a refactor without a compatibility migration. The wardrobe page itself does not write localStorage; the room owns and persists the applied outfit state.
+
