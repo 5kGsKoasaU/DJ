@@ -2,7 +2,7 @@
 
 > Target structure for the gradual migration of `references/ROOM.html`.
 >
-> The current HTML file remains the source of truth until each extracted module is integrated and checked. This document describes the intended boundaries; it does not claim the modules already exist.
+ > The current HTML file remains the source of truth until each extracted module is integrated and checked. This document describes the intended boundaries; it does not claim the modules already exist. This is specifically a plan for decomposing the room runtime, not an inventory of every application in the repository. See [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md) for the repository-wide map and [ROOM-DEPENDENCIES.md](ROOM-DEPENDENCIES.md) for the live room/app integration contracts.
 
 ## Target files
 
@@ -18,7 +18,7 @@
 
 The names above are the intended public filenames. Their final repository location and Blogger loading URLs must be settled before HTML is switched over; do not silently rename or move the existing `references/ROOM.html` source.
 
-## Current source map
+## Existing standalone applications (outside the proposed room module set)\n\nThe repository also contains three independent HTML application documents:\n\n| Existing file | Responsibility | Relationship to the room |\n|---|---|---|\n| `pages/music-player.html` | Music library, catalogues, playlists, queue and playback interface | Loaded by the room in an app frame; communicates playback and player state through the room/app message protocol. |\n| `pages/dress-up.html` | NPC wardrobe and outfit selection | Loaded by the room; sends outfit choices and receives the current outfit state. |\n| `pages/ufo-catcher.html` | UFO catcher game and prize scrapbook | Loaded by the room; synchronizes prize progress and audio lifecycle with the host. |\n\nThese pages are not omitted from the repository architecture. They are deliberately outside the `room-*.js` extraction plan because each is a separate HTML document with its own UI/runtime. Their detailed handshake, ownership and lifecycle dependencies belong in `ROOM-DEPENDENCIES.md`.\n\n## Current source map
 
 The current `references/ROOM.html` is one HTML document with one large JavaScript runtime closure and a later extension closure. The extension closure has private local helpers, but it is not an independent module: it closes over core variables and hooks.
 
