@@ -1504,7 +1504,7 @@
       "title": "Blue Weekend",
       "artist": "Wolf Alice",
       "image": "https://i.ytimg.com/vi/cuCyl4j_hfw/hqdefault.jpg",
-      "favorite": false,
+      "favorite": true,
       "songs": [
         {
           "videoId": "cuCyl4j_hfw",
