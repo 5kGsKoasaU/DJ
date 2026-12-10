@@ -222,3 +222,18 @@ The room and apps use browser `localStorage`; these values are local to the brow
 
 Do not rename a key or change its stored shape as part of a refactor without a compatibility migration. The wardrobe page itself does not write localStorage; the room owns and persists the applied outfit state.
 
+
+
+## 14. Local-audio playback path and current gap
+
+The music player can pass per-track `source`, `audioUrl` and `audioImage` values to the room in its `musicPlay` message. The room's record-player integration uses native `Audio` playback only when the current source is exactly `smule-audio`; other sources follow the YouTube-player path. This branch participates in the same record-player media ownership, volume and interruption lifecycle.
+
+However, the current Smule data pipeline does not complete that contract:
+
+- `pages/music-player.html` reads `audioUrl` and `source` from each Smule catalogue entry and forwards them.
+- `scripts/generate_smule_catalog.py` currently emits neither `audioUrl` nor `source`.
+- `data/playlists/smule-metadata.json` and `data/playlists/SMULE-METADATA.md` do not currently define a local-audio field.
+- The four tracked files under `assets/audio/smule/` therefore have no active catalogue mapping and are not selected by the existing Smule playback path.
+
+**Audit status:** local audio playback infrastructure exists, but the repository assets are not wired into it. Do not treat the files as active fallback audio until the metadata schema, generator output and Smule player source selection are updated together and tested.
+
