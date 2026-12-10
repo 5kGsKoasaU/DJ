@@ -73,6 +73,25 @@ jobs:
           print(f"Readings changed: {changed}")
           PY
           git diff --exit-code -- data/playlists/uploader-romaji.json
+      - name: Inspect video title romanization rebuild
+        run: |
+          git show HEAD:data/playlists/title-romaji.json > "$RUNNER_TEMP/title-romaji-before.json"
+          python scripts/build-title-romaji.py
+          python - "$RUNNER_TEMP/title-romaji-before.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          before = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("titleRomaji", {})
+          after = json.loads(Path("data/playlists/title-romaji.json").read_text(encoding="utf-8")).get("titleRomaji", {})
+          old_keys, new_keys = set(before), set(after)
+          changed = sum(before[key] != after[key] for key in old_keys & new_keys)
+          print(f"Before/after title romanization counts: {len(old_keys)} / {len(new_keys)}")
+          print(f"Video IDs added: {len(new_keys - old_keys)}")
+          print(f"Video IDs removed: {len(old_keys - new_keys)}")
+          print(f"Readings changed: {changed}")
+          PY
+          git diff --exit-code -- data/playlists/title-romaji.json
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
