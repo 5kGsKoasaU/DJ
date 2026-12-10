@@ -39,7 +39,13 @@ The repository is **not currently a conventional bundled web application**: the 
 - `scripts/` — Python data-generation and maintenance tools.
 - `tests/` — Python unit tests for data-generation helpers.
 
-### Documentation in `docs/`\n\n- `docs/REPOSITORY-GUIDE.md` — this repository-wide map.\n- `docs/ROOM-DEPENDENCIES.md` — current room runtime dependencies, app message protocol, persistence ownership and lifecycle contracts.\n- `docs/ROOM-MODULE-ARCHITECTURE.md` — proposed future room-module extraction plan.\n\n### Main HTML documents
+### Documentation in `docs/`
+
+- `docs/REPOSITORY-GUIDE.md` — this repository-wide map.
+- `docs/ROOM-DEPENDENCIES.md` — current room runtime dependencies, app message protocol, persistence ownership and lifecycle contracts.
+- `docs/ROOM-MODULE-ARCHITECTURE.md` — proposed future room-module extraction plan.
+
+### Main HTML documents
 
 | File | Role | Status / relationship |
 |---|---|---|
@@ -95,12 +101,18 @@ Treat JSON files as data contracts. Check their consuming page/script before cha
 
 ### Media in `assets/`
 
-- `assets/audio/bgm/` — room and UFO-catcher background music files.
-- `assets/audio/smule/` — locally hosted Smule audio tracks.
-- `assets/audio/ukulele/` — ukulele audio.
-- `assets/audio/sfx/` — reserved for sound effects; currently only a placeholder.
-- `assets/audio/voice/` — reserved for voice audio; currently only a placeholder.
-- `assets/.gitkeep` — keeps the otherwise-empty assets directory present.
+| File | Role / status |
+|---|---|
+| `assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a` | Room background music. |
+| `assets/audio/bgm/nocturneop9no2chopin8bitclassics .m4a` | UFO catcher background music. The filename contains a space immediately before `.m4a`; its URL encodes that space as `%20`. |
+| `assets/audio/smule/29 Go!!! GO.m4a` | Local track asset; not currently connected to the Smule catalogue playback path. |
+| `assets/audio/smule/44 Komi san wa, Comyushou Desu ED2 TV Size.m4a` | Local track asset; not currently connected to the Smule catalogue playback path. |
+| `assets/audio/smule/45 唱／Show Instrumental.m4a` | Local track asset; not currently connected to the Smule catalogue playback path. |
+| `assets/audio/smule/46 ass #2 Aqua Terrarium.m4a` | Local track asset; not currently connected to the Smule catalogue playback path. |
+| `assets/audio/ukulele/uk1.m4a` | Ukulele audio used by a room feature. |
+| `assets/audio/sfx/.gitkeep` | Placeholder for future sound-effect assets. |
+| `assets/audio/voice/.gitkeep` | Placeholder for future voice assets. |
+| `assets/audio/smule/.gitkeep`, `assets/.gitkeep` | Directory placeholders. |
 
 The HTML currently references some media through raw GitHub URLs. The scanned references in `ROOM.html`, `ROOM_clean.html` and the three app pages resolve to tracked files in this repository. The UFO BGM filename contains a literal space before `.m4a`, encoded as `%20` in its URL; preserve that exact path unless both the file and every reference are deliberately renamed.
 
