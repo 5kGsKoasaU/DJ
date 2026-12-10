@@ -12,7 +12,6 @@ are best-effort guesses. Original catalogue titles remain untouched.
 from __future__ import annotations
 
 import json
-import re
 import unicodedata
 from pathlib import Path
 
