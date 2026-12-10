@@ -67,10 +67,10 @@ def english_localized_title(video: dict, original_title: str) -> str:
 
 def fetch_videos(video_ids: list[str], api_key: str) -> dict[str, dict]:
     query = urlencode({
-        "part": "snippet,localizations",
+        "part": "localizations",
         "id": ",".join(video_ids),
         "key": api_key,
-        "fields": "items(id,snippet(title),localizations)",
+        "fields": "items(id,localizations)",
     })
     request = Request(
         f"{API}?{query}",
