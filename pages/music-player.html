@@ -1866,9 +1866,8 @@ button.px:disabled {
       :song.artist||song.channel||song.uploader||'';
     var title=options.unavailable===true&&id?'https://www.youtube.com/watch?v='+id:(song.title||'UNKNOWN SONG');
     var romanizedTitle=S.titleRomaji[id]||'';
-    var hasJapaneseKana=/[\u3040-\u30ff\uff66-\uff9f]/.test(title);
     romanizedTitle=romanizedTitle.replace(/^(\s*[^A-Za-z]*)([a-z])/,function(_,prefix,letter){return prefix+letter.toUpperCase();});
-    var romanizedTitleMarkup=hasJapaneseKana&&romanizedTitle?' <em class="romanized-title">(rom: '+esc(romanizedTitle)+')</em>':'';
+    var romanizedTitleMarkup=romanizedTitle?' <em class="romanized-title">(rom: '+esc(romanizedTitle)+')</em>':'';
     var resolved=options.unavailable!==true?resolvedInfo(id):null;
     var resolvedMarkup=resolved
       ?'<small class="resolved-details">ORIGINAL VIDEO ID: '+esc(resolved.original)+
