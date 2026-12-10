@@ -1,4 +1,5 @@
 # Example: nonfavorite|Album Name|Artist Name
+# nonfavorite|Blue Weekend|Wolf Alice
 ei0PTLzdnWw|The 1975|The 1975|The 1975
 CykdA5_Ve10|The City|The 1975|The 1975
 NTO3cMfHSeQ|M.O.N.E.Y.|The 1975|The 1975
