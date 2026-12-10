@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Hepburn romanization for Japanese video titles.
+"""Generate best-effort Hepburn romanization for video titles.
 
 Run from the repository root:
     python -m pip install -r scripts/requirements-uploader-romaji.txt
@@ -20,6 +20,8 @@ from pykakasi import kakasi
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE = ROOT / "data" / "playlists" / "jp-song-catalog.json"
 OUTPUT = ROOT / "data" / "playlists" / "title-romaji.json"
+
+
 def main() -> None:
     if not CATALOGUE.is_file():
         raise SystemExit(f"Catalogue not found: {CATALOGUE}")
