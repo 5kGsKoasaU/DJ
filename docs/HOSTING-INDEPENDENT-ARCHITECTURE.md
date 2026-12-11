@@ -504,3 +504,45 @@ The room source constructs several key names from `danjoshiRoom.v1`; this list r
 - [ ] Decide and document the portable URL/base-path strategy before implementation.
 
 No runtime code was changed.
+
+
+### 2026-12-12 — Integration audit pass 1 (message trust and shared-state flow)
+
+Cross-checked the app protocol table in `docs/ROOM-DEPENDENCIES.md` against the active room and mini-app message handlers.
+
+**Verified message-handling pattern**
+
+- The room checks `event.source` against the specific iframe's `contentWindow` before processing messages from each mini-app.
+- Music player, dress-up and UFO catcher check that incoming messages originate from `window.parent`.
+- The current senders use `postMessage(..., '*')`. The receiver-side source-window checks constrain which window may send, but wildcard target origins are still an explicit part of the current protocol. Do not change origin policy casually while changing iframe loading.
+- The room validates outfit IDs against its known outfit catalogue before applying and saving them.
+- The room validates prize updates against its own prize catalogue, rejects unknown and duplicate prize URLs, and reconstructs accepted entries from its catalogue rather than trusting arbitrary fields sent by the iframe.
+- The UFO catcher validates incoming prize entries against its own master catalogue and merges them into its unlocked collection.
+- The room sends the saved outfit after the dress-up page reports readiness.
+- The room sends the saved prize collection after the UFO catcher reports readiness; scrapbook-only launch is a separate follow-up message.
+- The music player and room both access the shared `danjoshiMusicLibraryV1` key. The room can update likes directly even when the music-player iframe has been closed.
+
+**Lifecycle and standalone implications**
+
+- The app pages already distinguish embedded from standalone operation using `window.parent !== window` for close/navigation and parent messaging.
+- Embedded close requests are app-specific (`closeMusicPlayer`, `closeDressUp`, `closeUfo`); a standalone page must not assume a room listener exists.
+- Readiness messages are part of the room's open lifecycle. A portable implementation must preserve readiness handling, timeout/failure cleanup and close/reopen behavior.
+- The app pages are currently fetched and assigned to `srcdoc` by the room. Directly opening the tracked HTML file is a separate launch path and does not, by itself, prove that the room's embedded loader can be replaced without changing its contracts.
+
+**Protocol audit status**
+
+The message discriminator inventory already exists in `docs/ROOM-DEPENDENCIES.md`. This pass verified representative sender/receiver handlers and trust checks, but it is not yet a complete field-by-field payload specification for every music-player message. In particular, the music playback/room-state messages carry parallel arrays and track metadata whose field alignment must be documented before changing the transport or message schema.
+
+**Progress update**
+
+- [x] Confirm room-side source-window checks for the three mini-apps.
+- [x] Confirm app-side parent-window checks for incoming messages.
+- [x] Confirm room validation of outfit IDs and prize catalogue membership.
+- [x] Confirm room-to-app state restoration after readiness.
+- [ ] Document every message payload field and music queue array alignment.
+- [ ] Trace complete open/close/failure/timeout lifecycle for each app.
+- [ ] Finish local asset reference verification and remaining repository resource scan.
+- [ ] Complete storage field-shape/read-write trace.
+- [ ] Decide and document the portable URL/base-path strategy before implementation.
+
+No runtime code was changed.
