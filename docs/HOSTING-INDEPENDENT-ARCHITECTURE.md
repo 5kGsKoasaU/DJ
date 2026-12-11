@@ -390,3 +390,38 @@ This is resource map pass 1, not a claim that every asset URL has been enumerate
 - [ ] Complete storage-key inventory and ownership/read-write map.
 - [ ] Complete iframe message-name/payload and lifecycle map.
 - [ ] Decide and document the portable URL/base-path strategy before implementation.
+
+
+### 2026-12-12 — Resource map pass 2 (URLs embedded in data catalogues)
+
+The major playlist and image catalogues were fetched from main and scanned for absolute HTTPS URLs. These URLs are content values (thumbnails, source video links, album artwork or hosted prize/art images), not internal fetch locations. They must not be indiscriminately rewritten as if they were application files.
+
+| Data file | Observed URL inventory | Portability implication |
+|---|---|---|
+| data/playlists/albums.json | 57 YouTube thumbnail URLs (i.ytimg.com). | Intentional remote thumbnails. |
+| data/playlists/wsilt1.json | 19,985 YouTube thumbnail URLs and 10,878 YouTube URLs. | Source archive content; YouTube remains the media provider. |
+| data/playlists/wsilt2.json | 7,111 YouTube thumbnail URLs and 3,822 YouTube URLs. | Source archive content; YouTube remains the media provider. |
+| data/playlists/jp-song-catalog.json | 6,719 YouTube thumbnail URLs. | Generated catalogue content; retain as remote thumbnails. |
+| data/playlists/spotifywrapped.json | 40 YouTube URLs plus one each from contents.oricon.co.jp, ichef.bbci.co.uk and topmusic.jp. | Mixed external media links; preserve the source URLs unless the content itself is intentionally migrated. |
+| data/playlists/smule.json | 204 YouTube thumbnail URLs and 154 YouTube URLs. | Source export content; preserve external video references. |
+| data/playlists/smule-metadata.json | 50 Smule URLs. | Intentional Smule source/recording links. |
+| data/playlists/smule-catalog.json | 50 YouTube thumbnail URLs and 21 Smule URLs. | Generated catalogue with external thumbnail and recording references. |
+| data/images/artrepo.json | 16 Blogger-hosted image URLs. | Current artwork content is hosted on Blogger; a move to another image host is a separate content migration. |
+| data/images/oshirepo.json | 2 Blogger-hosted image URLs. | Current standee content is hosted on Blogger. |
+| data/images/gft.json | 39 Blogger-hosted image URLs and two YouTube URLs. | Prize catalogue primarily depends on Blogger-hosted images; preserve or deliberately migrate those media files. |
+
+**Interpretation**
+
+- The large wsilt source files and generated JP catalogue contain thousands of YouTube links/thumbnails. These are expected catalogue values, not signs that the application itself is hosted on YouTube.
+- The room's JSON fetch URLs and the URLs stored *inside* those JSON files are two separate portability layers. The first layer should become deployment-relative; the second layer should remain external where it points to the original content provider.
+- The art, standee and prize catalogues currently depend on Blogger's image CDN. A static-host move can still work while those URLs remain reachable, but the image library would not be fully provider-independent. If that dependency is undesirable, migrate the actual images and update catalogue records as a distinct task.
+- User-added art/standee URLs are user data. They should not be mass-rewritten or treated as repository resources.
+
+**Progress update**
+
+- [x] Scan major playlist and image JSON catalogues for embedded absolute HTTPS URLs.
+- [x] Separate internal JSON-loading URLs from external URLs stored as catalogue content.
+- [ ] Verify local asset references against the full tracked file tree and finish scanning remaining data/scripts.
+- [ ] Complete storage-key inventory and ownership/read-write map.
+- [ ] Complete iframe message-name/payload and lifecycle map.
+- [ ] Decide and document the portable URL/base-path strategy before implementation.
