@@ -232,3 +232,85 @@ The independent version is not ready to replace Blogger until:
 - Prefer portable web standards and static files over provider-specific services.
 
 **Guiding principle:** DJ should belong to the project, not to Blogger, Cloudflare, or any other host. A host should be replaceable without rewriting the application.
+
+---
+
+## 12. Audit log and verified current state
+
+This section is updated as the audit and migration progress. Entries distinguish observations from decisions and completed implementation.
+
+### 2026-12-12 — Initial repository and runtime audit
+
+**Scope inspected**
+
+- Default branch: `main`.
+- Planning branch: `docs/hosting-independent-architecture`.
+- `docs/REPOSITORY-GUIDE.md`.
+- `docs/ROOM-DEPENDENCIES.md`.
+- `references/ROOM.html`, including the room/app loading section and core storage/BGM declarations.
+- `pages/music-player.html`, including its data base URL and local-storage initialization.
+- `pages/ufo-catcher.html`, including its BGM and prize-catalogue loading.
+- Confirmed the documented standalone app pages are `pages/music-player.html`, `pages/ufo-catcher.html`, and `pages/dress-up.html`.
+
+**Verified current structure and constraints**
+
+- The room source of truth on `main` is `references/ROOM.html`; there is currently no root `room.html` or `index.html`.
+- The room is designed around Blogger page/theme layout assumptions. The Blogger theme source is `references/MAIN.html`.
+- The room fetches standalone app HTML and mounts it into dynamically created iframe documents. The apps are separate HTML documents, but their room integration is not independent of the room's lifecycle and message protocol.
+- The current app frames use `srcdoc` and are not sandboxed. They inherit the room origin; do not treat the current setup as a security boundary.
+- Internal repository data, app HTML and media are referenced through hardcoded `raw.githubusercontent.com/5kGsKoasaU/DJ` URLs in the inspected runtime files.
+- The room's current BGM track is also loaded from a GitHub Raw URL.
+- The music player uses a hardcoded GitHub Raw data base URL for playlist/catalogue JSON.
+- The UFO catcher loads its prize catalogue from GitHub Raw and its BGM from GitHub Raw.
+- Browser storage is origin-scoped. A new deployment origin will not automatically inherit Blogger-origin localStorage or other browser storage.
+
+**Known persistence inventory from the existing dependency documentation**
+
+The current dependency guide identifies, among others:
+
+- `danjoshiRoom.v1` — room state.
+- `danjoshiMusicLibraryV1` — music library.
+- `danjoshiRoom.ufoPrizeAlbum.v1` — UFO prize collection.
+- `jpSongUnavailableNotesV1` — unavailable-song notes.
+- Separate keys for cached artist/album images and other app preferences/state.
+
+This is not yet a complete storage audit. Before migration, re-check the full current key inventory and trace which page owns each read/write.
+
+**Initial portability blockers**
+
+1. Host-specific Blogger layout assumptions are embedded in the current room document.
+2. Internal data, media and app HTML depend on GitHub Raw URLs tied to the repository and branch.
+3. The room's app-loading flow assumes it can fetch app HTML and assign it to `iframe.srcdoc`.
+4. The app pages and room rely on existing same-origin iframe messaging and shared lifecycle/audio coordination.
+5. Existing browser storage will not follow users automatically to a different origin.
+
+**Decisions for the audit**
+
+- Do not edit the live room or mini-app runtime as part of this initial audit.
+- Do not change iframe sandboxing, message names/payloads, audio ownership, storage keys or saved-data formats during URL portability work without a separate compatibility plan.
+- Keep `main` and the Blogger implementation unchanged while the audit continues on this documentation branch.
+- Do not replace every URL mechanically. First classify each URL as an internal project resource, intentional external service, Blogger-only integration, or obsolete/unused reference.
+- Treat the findings above as an initial verified subset, not a claim that every URL and storage key has been enumerated.
+
+**Progress**
+
+- [x] Confirm current room and mini-app source locations.
+- [x] Inspect initial room/app loading and integration documentation.
+- [x] Identify hardcoded GitHub Raw dependencies in the inspected runtime sections.
+- [x] Confirm that a root independent entry point does not currently exist.
+- [ ] Complete repository-wide resource URL inventory (HTML, CSS, JS, JSON, generated paths and workflows).
+- [ ] Complete storage-key inventory and ownership/read-write map.
+- [ ] Complete iframe message-name/payload and lifecycle map.
+- [ ] Decide and document the portable URL/base-path strategy before implementation.
+- [ ] Build and test an independent room prototype.
+
+### Next audit task: complete the resource map
+
+The next pass should enumerate all URL-like references and dynamic resource loads across the room, mini-apps, styles, data, scripts and workflows. Each finding should be classified as:
+
+- **Internal project resource** — should resolve from the deployed application.
+- **Intentional external service** — for example YouTube or another provider that supplies a feature.
+- **Blogger integration** — only needed by the Blogger-hosted version.
+- **Legacy/unused/uncertain** — requires usage tracing before removal.
+
+No runtime changes should be made until this inventory is reviewed.
