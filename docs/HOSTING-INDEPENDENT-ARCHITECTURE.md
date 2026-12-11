@@ -66,18 +66,27 @@ Navigation should use ordinary links or explicit application navigation. Avoid l
 
 The independent `room.html` should contain the actual room application without depending on Blogger's page layout, theme, or wrapper. The Blogger-specific version should remain in `references/` until the replacement is validated.
 
-## 4. Mini-applications and UFO catcher
+## 4. Mini-applications
 
-Keep the UFO catcher as one implementation. Do not copy its game logic into `room.html` or create a second independent copy just for standalone mode.
+Treat the pages under `pages/` as peer mini-applications. The music player, UFO catcher, and dress-up page follow the same broad architectural pattern: each is a separate HTML application that can be opened directly and can also be launched from the room with room-specific integration.
 
-It should support two contexts:
+Do not give one mini-app a separate hosting architecture merely because its features differ. Keep each implementation in one place; do not duplicate app logic inside `room.html` or create parallel copies for standalone mode.
 
-1. **Opened from the room:** retain the existing room integration, including the message protocol, shared progress/state expectations, and audio coordination.
+Each mini-app has its own feature-specific responsibilities and dependencies:
+
+| Mini-app | Feature-specific responsibilities |
+|---|---|
+| `pages/music-player.html` | Music playback, playlists/catalogues, queue and media coordination with the room. |
+| `pages/ufo-catcher.html` | Arcade game, prize collection/scrapbook and arcade audio coordination with the room. |
+| `pages/dress-up.html` | Closet/dress-up interface and outfit selection coordination with the room. |
+
+The shared architectural requirements are:
+
+1. **Opened from the room:** preserve the existing room integration, including the iframe lifecycle, message protocol, shared state expectations, close behavior and audio coordination where applicable.
 2. **Opened directly:** work as a standalone page with sensible behavior when no parent room exists.
+3. **Shared source and data:** reuse each page's existing implementation and shared project data rather than maintaining duplicate standalone and embedded versions.
 
-Before changing its integration, inspect and document the current iframe lifecycle, `postMessage` message names and payloads, origin checks, close behavior, prize persistence, scrapbook behavior, and audio ownership. Preserve existing contracts unless a specific defect requires a change.
-
-Apply the same principle to the music player and dress-up page: reuse their current implementations and shared data rather than duplicating them.
+Before changing the integration, inspect and document the iframe lifecycle, `postMessage` message names and payloads, origin handling, close behavior, persistence and audio ownership for all three mini-apps. Preserve existing contracts unless a specific defect requires a change.
 
 ## 5. Hosting independence requirements
 
@@ -168,9 +177,8 @@ Work incrementally and keep the current Blogger version usable throughout.
    - Verify nested pages resolve assets correctly.
 
 4. **Standalone mini-app checks**
-   - Verify UFO catcher both embedded and directly opened.
-   - Verify music player and dress-up pages directly and through their existing room entry points.
-   - Preserve messaging and audio coordination.
+   - Verify all three mini-apps (music player, UFO catcher and dress-up) both directly opened and launched through their existing room entry points.
+   - Preserve each app's messaging, lifecycle, persistence and audio coordination.
 
 5. **Entry point**
    - Add `index.html` and decide whether it is a landing/menu page or redirects into the room.
@@ -201,8 +209,7 @@ The independent version is not ready to replace Blogger until:
 - [ ] The application opens from its own `index.html` on a static host.
 - [ ] No essential internal resource depends on a Blogger URL or a hardcoded GitHub raw URL.
 - [ ] Room visuals and mechanics match the current version.
-- [ ] UFO catcher works both embedded and standalone.
-- [ ] Music player and dress-up work both directly and through their intended entry points.
+- [ ] All three mini-apps (music player, UFO catcher and dress-up) work both directly and through their intended room entry points.
 - [ ] Existing iframe messaging and audio ownership behave correctly.
 - [ ] YouTube playback, fallback, queue, and unavailable-video behavior are checked.
 - [ ] Existing saved user data is preserved or can be exported/imported.
@@ -425,3 +432,18 @@ The major playlist and image catalogues were fetched from main and scanned for a
 - [ ] Complete storage-key inventory and ownership/read-write map.
 - [ ] Complete iframe message-name/payload and lifecycle map.
 - [ ] Decide and document the portable URL/base-path strategy before implementation.
+
+
+### 2026-12-12 — Architecture wording clarification: mini-apps are peers
+
+The mini-app section previously gave the UFO catcher its own heading and described its two launch contexts separately, then added that the same principle applied to the music player and dress-up page. That presentation could imply that UFO catcher had a distinct hosting architecture.
+
+**Clarification:** all three pages are peer mini-applications. They share the same broad pattern: separate HTML pages that can be opened directly or launched by the room, with app-specific integration for their own features. Their differences belong in a feature/dependency inventory, not in separate top-level architecture rules.
+
+**Documentation changes**
+- Replaced the UFO-catcher-centered section with a shared mini-app architecture section.
+- Added a concise table of each mini-app's feature-specific responsibilities.
+- Made the embedded/standalone verification requirement apply equally to all three.
+- Kept UFO-specific prize collection and arcade audio details as feature-level responsibilities, not special hosting rules.
+
+No application code or runtime behavior was changed.
