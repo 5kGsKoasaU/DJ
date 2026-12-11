@@ -447,3 +447,60 @@ The mini-app section previously gave the UFO catcher its own heading and describ
 - Kept UFO-specific prize collection and arcade audio details as feature-level responsibilities, not special hosting rules.
 
 No application code or runtime behavior was changed.
+
+
+### 2026-12-12 — Persistence audit pass 1 (key ownership and shared state)
+
+Inspected the current `main` versions of `references/ROOM.html`, `pages/music-player.html`, `pages/ufo-catcher.html`, `pages/dress-up.html`, and the persistence section of `docs/ROOM-DEPENDENCIES.md`.
+
+**Verified storage ownership and key families**
+
+| Key / key family | Owner / access pattern | Purpose and migration note |
+|---|---|---|
+| `danjoshiRoom.v1` | Room | Main room/build state, including layout and room object state. Preserve its current stored shape. |
+| `danjoshiRoom.v1.deskNotes`, `danjoshiRoom.v1.deskTasks` | Room | Desk companion notes and task list. Separate keys derived from the room storage prefix. |
+| `danjoshiRoom.v1.buildPresets` | Room | Saved build presets. |
+| `danjoshiRoom.v1.posterDesigns.v1` | Room | Poster design customization. |
+| `danjoshiRoom.v1.artFrameUrl`, `danjoshiRoom.v1.artPersonalUrls` | Room | Selected art-frame image and personal art URLs. |
+| `danjoshiRoom.v1.oshiStandeeUrls`, `danjoshiRoom.v1.oshiPersonalUrls` | Room | Standee image selection and personal standee URLs. |
+| `danjoshiRoom.v1.mediaVolumes.v1`, `danjoshiRoom.v1.mediaMuted.v1` | Room | Shared media volume and mute preferences. |
+| `danjoshiRoom.v1.audioNormalization.v1` | Room | Audio-normalization migration marker. |
+| `danjoshiRoom.v1.youtube-channel.*`, `danjoshiRoom.v1.youtube-live.*` | Room | YouTube channel/live lookup cache entries. Dynamic suffixes identify the cached channel/handle. |
+| `danjoshiRoom.v1.hourlyChime` | Room | Hourly clock chime preference. |
+| `danjoshiRoom.v1.mealCheckins` | Room | Meal check-in state. |
+| `danjoshiMusicLibraryV1` | Music player + room bridge | Shared personal music library state. The room reads/writes the same-origin library for integration with room controls. |
+| `danjoshiWrappedArtistImagesV1` | Music player | Cached artist images. |
+| `danjoshiWrappedAlbumImagesV1` | Music player | Cached album images. |
+| `jpSongUnavailableNotesV1` | Music player | Personal notes for unavailable JP-song entries. |
+| `danjoshiRoom.ufoPrizeAlbum.v1` | UFO catcher + room | Shared unlocked-prize collection; game updates it and synchronizes with the room. |
+| None observed | Dress-up page | The page sends outfit selections to the room; the room owns and persists the applied outfit as part of room state. |
+
+The room source constructs several key names from `danjoshiRoom.v1`; this list records the concrete suffixes observed in the current source. The separate dependency guide also groups them under the `danjoshiRoom.v1.*` family. This is a source-level inventory, not yet a complete audit of every stored field or every read/write path.
+
+**Important shared-state relationships**
+
+- The room and music player share `danjoshiMusicLibraryV1`; this is not two independent copies of a library.
+- The room and UFO catcher share `danjoshiRoom.ufoPrizeAlbum.v1`; prize updates are synchronized between the app and room.
+- The dress-up page does not independently persist the outfit. It reports the selected outfit and the room stores the applied state.
+- The music player's artist/album image caches and unavailable-song notes are player-owned preferences/data.
+- The room's related keys are all tied to the same room storage prefix, but several are separate keys rather than fields inside `danjoshiRoom.v1`.
+
+**Migration implications**
+
+1. A new origin will not inherit any of these keys automatically.
+2. Export/import should preserve both key names and raw stored values where possible, including separate subkeys and dynamic cache keys.
+3. The shared library and prize collection must be migrated once per origin, not duplicated per mini-app.
+4. Outfit state should migrate with room state; there is no separate dress-up storage record to move.
+5. Treat cache keys as lower priority than user-created state, but do not delete them as part of an unreviewed migration.
+
+**Progress update**
+
+- [x] Identify concrete storage keys and derived room key families in the active room and mini-app source.
+- [x] Identify shared persistence between room/music player and room/UFO catcher.
+- [x] Confirm the dress-up page delegates persistence to the room.
+- [ ] Trace stored object shapes and every read/write path for all keys.
+- [ ] Complete repository-wide scan for additional storage mechanisms and dynamic keys.
+- [ ] Complete iframe message-name/payload and lifecycle map.
+- [ ] Decide and document the portable URL/base-path strategy before implementation.
+
+No runtime code was changed.
