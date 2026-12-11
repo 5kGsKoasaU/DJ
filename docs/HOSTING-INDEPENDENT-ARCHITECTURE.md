@@ -314,3 +314,79 @@ The next pass should enumerate all URL-like references and dynamic resource load
 - **Legacy/unused/uncertain** — requires usage tracing before removal.
 
 No runtime changes should be made until this inventory is reviewed.
+
+
+### 2026-12-12 — Resource map pass 1 (runtime entry points and integrations)
+
+**Scope inspected**
+
+- Full current main source documents: references/ROOM.html, references/ROOM_clean.html, references/MAIN.html, pages/music-player.html, pages/ufo-catcher.html, and pages/dress-up.html.
+- Runtime dependency and persistence sections in docs/ROOM-DEPENDENCIES.md.
+- Relevant data files: data/playlists/title-romaji.json, JPtop100.json, livestream.json, utbep.json, and data/images/artrepo.json, oshirepo.json, gft.json.
+- Existing GitHub Actions workflows under .github/workflows/.
+
+**Verified internal project resources currently pinned to GitHub Raw**
+
+| Consumer | Resource | Current use |
+|---|---|---|
+| Room | pages/music-player.html, pages/dress-up.html, pages/ufo-catcher.html | Fetches HTML, then assigns the result to iframe srcdoc. |
+| Room | data/images/gft.json | UFO prize catalogue; room preloads/uses the data. |
+| Room | data/playlists/jp-song-catalog.json | Music-player/room integration catalogue. |
+| Room | data/images/artrepo.json, oshirepo.json | Wall-art and standee galleries. |
+| Room | data/playlists/livestream.json, utbep.json | Curated livestream configuration and fallback video IDs. |
+| Room | assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a, assets/audio/ukulele/uk1.m4a | Room BGM and ukulele audio. |
+| UFO catcher | data/images/gft.json | Prize catalogue. |
+| UFO catcher | assets/audio/bgm/nocturneop9no2chopin8bitclassics .m4a | Arcade BGM; the filename includes a space before .m4a, URL-encoded as %20. |
+| Music player | data/playlists/smule-catalog.json, albums.json, spotifywrapped.json, JPtop100.json, uploader-romaji.json, title-romaji.json, jp-song-unavailable-resolved.json, jp-song-catalog.json | Playlist, album, Wrapped, romanization and archive catalogues loaded through the shared RAW base URL. |
+
+These are runtime dependencies, not merely documentation links. Their present URLs include the repository owner/name and main branch, so a repository rename, branch change, or future move of assets would require coordinated edits. The data files remain in the repository and should be addressed by a portable base-path strategy rather than copied into each app.
+
+**External services and hosted content observed**
+
+| Service / host | Observed role | Classification |
+|---|---|---|
+| Google Fonts (fonts.googleapis.com, fonts.gstatic.com) | Press Start 2P, Noto Sans JP/Symbols and Blogger theme Jersey 25 fonts. | Intentional external service; optional graceful font fallback should remain. |
+| YouTube (youtube.com, youtube-nocookie.com, youtube.com/iframe_api, i.ytimg.com) | Video playback, iframe API, links, playlists and thumbnails. | Intentional external service; core music/video features depend on it. |
+| YouTube Data API (googleapis.com/youtube/v3) | Room livestream/channel discovery. | Intentional external API; depends on the configured API key, quota and API restrictions. |
+| Twitch (player.twitch.tv, Twitch embed script) | Optional livestream provider/player. | Intentional external service. |
+| TheAudioDB | Music-player artist and album image lookup. | Intentional external API. |
+| StreamAudio | OPM radio stream. | Intentional external audio service. |
+| Blogger image host (blogger.googleusercontent.com) | Art, oshi/standee and UFO prize images in JSON catalogues; Blogger theme imagery. | External hosted media with a Blogger dependency in the content URLs. |
+| Blogger platform/resources | Theme template expressions, blog feed, comment/reply infrastructure, platform-provided resources and page-relative navigation. | Blogger integration; keep confined to the Blogger theme/reference path. |
+| cdnjs PhotoSwipe 5.4.2 | Image lightbox CSS and scripts in references/MAIN.html. | External theme dependency; not identified as a room runtime dependency. |
+
+**Important portability distinction**
+
+The app HTML/data/audio URLs are hardcoded GitHub Raw references, but some catalogue contents also contain absolute Blogger image URLs. Converting only the JSON fetch paths will not make those images host-independent. Personal art/standee URLs are also user-supplied HTTPS URLs and must remain valid user content rather than being rewritten.
+
+**Observed implementation details relevant to the migration**
+
+- The room creates the app iframes and fetches the app HTML itself; it does not simply navigate to the standalone page URL. A standalone version can use ordinary local page URLs, but the embedded mode still needs a deliberate loading strategy and preserved message/lifecycle contracts.
+- Current app frames use srcdoc; the room and app exchange postMessage messages. The wildcard target origin is part of the current implementation and is not being changed during this audit.
+- references/ROOM_clean.html is a separate reference copy with overlapping but non-identical content and line structure. It is not the active room source; do not apply edits to it automatically.
+- references/MAIN.html is a Blogger theme, not a portable application entry point. Its Blogger template expressions, blog-feed API, comment/reply code, page-relative archive links and Blogger image references are intentionally host-specific.
+- The music player requests title-romaji.json; this file exists on main even though it was absent from the earlier repository-guide data-file summary. The repository guide's playlist inventory should be corrected in a later documentation-maintenance pass.
+- GitHub Actions workflows use GitHub-hosted actions and run Python/Node checks and data generators. They are development/maintenance automation, not runtime hosting dependencies. No workflow is required for the browser to load the current static pages once generated data is committed.
+
+**Classification summary**
+
+- **Internal project resource:** app HTML, JSON catalogues, room/arcade audio and generated data. These should become deployment-relative resources.
+- **Intentional external service:** YouTube, Twitch, Google Fonts, YouTube Data API, TheAudioDB and StreamAudio. Keep these external unless a feature is deliberately retired.
+- **Blogger integration:** references/MAIN.html, Blogger theme/feed/comment runtime, Blogger-specific layout assumptions, and Blogger-hosted image URLs in catalogues. Separate the theme integration from the independent app; decide separately whether hosted images are migrated or intentionally retained.
+- **Legacy/uncertain:** references/ROOM_clean.html is a reference copy rather than the active source. Its future purpose should be confirmed before removal or synchronization.
+
+**Coverage limits**
+
+This is resource map pass 1, not a claim that every asset URL has been enumerated. The room and app HTML were scanned for URL-like references, dynamic fetches, storage access and iframe operations. A complete asset-content audit still needs to inspect every JSON record for embedded image/media URLs, verify all referenced local files against the tracked tree, and review any remaining scripts/styles/data files not directly fetched in this pass. Search-index results were unavailable, so the pass used direct file retrieval and targeted source inspection.
+
+**Progress update**
+
+- [x] Inspect active room and mini-app HTML for resource-loading patterns.
+- [x] Identify current hardcoded GitHub Raw app/data/audio dependencies.
+- [x] Identify major third-party runtime services and Blogger-specific theme dependencies.
+- [x] Confirm the music player's title-romaji.json dependency exists on main.
+- [ ] Complete embedded URL inventory inside all JSON catalogues and verify every referenced asset path.
+- [ ] Complete repository-wide scan of remaining scripts, styles, data and workflow configuration.
+- [ ] Complete storage-key inventory and ownership/read-write map.
+- [ ] Complete iframe message-name/payload and lifecycle map.
+- [ ] Decide and document the portable URL/base-path strategy before implementation.
