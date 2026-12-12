@@ -1152,8 +1152,21 @@ button {
   border: 1.5px solid var(--ink)
 }
 .album-card {cursor:pointer}
-.smule-art {position:relative;display:block;width:100%;aspect-ratio:1}
-.smule-art img {width:100%;height:100%;object-fit:cover}
+.smule-art {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden
+}
+.smule-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover
+}
 .smule-hq-button {
   position:absolute;top:5px;right:5px;z-index:1;display:grid;place-items:center;
   width:27px;height:27px;padding:3px;border:2px solid var(--ink);
