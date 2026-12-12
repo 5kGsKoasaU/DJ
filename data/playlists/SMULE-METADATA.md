@@ -4,6 +4,27 @@ The Smule archive is generated automatically from `smule.json`.
 
 Do not edit `smule-catalog.json` directly; GitHub Actions regenerates it whenever the source playlist or metadata changes.
 
+## Recreating `smule.json`
+
+The original playlist export was created manually with **yt-dlp** using its flat-playlist JSON output:
+
+```bash
+yt-dlp --flat-playlist -J "https://www.youtube.com/playlist?list=PLdff3md3f__U" > smule.json
+```
+
+What the command does:
+
+- `yt-dlp` reads the YouTube playlist.
+- `--flat-playlist` exports playlist-entry information without downloading each video's media or fully extracting every video page.
+- `-J` outputs the playlist information as JSON.
+- `> smule.json` saves that JSON output to a file named `smule.json` in the current working directory.
+
+To recreate the file later, run the command from the repository root (or move the resulting file into `data/playlists/smule.json`). You need yt-dlp installed and available in your terminal. This command exports the playlist's current contents; it does not download the songs or create the manual Smule metadata.
+
+After replacing `data/playlists/smule.json`, commit and push it. The GitHub Action will regenerate `smule-catalog.json`.
+
+## Adding manual metadata
+
 Edit `smule-metadata.json` to add your own details. Use each YouTube video ID as the key:
 
 ```json
