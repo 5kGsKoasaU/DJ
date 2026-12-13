@@ -563,3 +563,14 @@ This checkpoint supersedes the earlier Blogger-wrapper notes above that describe
 - `index-blogger.html` has been restored to the prior fetch-and-`srcdoc` implementation (the room-only wrapper with CDN JSON/audio fallbacks). The prior implementation was known to load the room, although embedded app launching remained faulty.
 - The direct-navigation experiment is not an accepted solution. Do not reintroduce it without first verifying the CDN response's HTML MIME type and testing the actual Blogger page.
 - The earlier “Blogger iframe-origin correction” entry above describes an attempted change, not the current implementation; this rollback note supersedes it.
+
+
+**Blogger embedded-app loading fix — 2026-12-13**
+
+- [x] Keep the working room wrapper strategy: fetch `pages/room.html` as text, inject the repository `/pages/` base URL, and mount it in the wrapper iframe with `srcdoc`.
+- [x] Change the room's dress-up, music-player, and UFO-catcher launchers to fetch each standalone app HTML as text and mount it in the app iframe with `srcdoc`.
+- [x] Inject the same repository `/pages/` base URL into each fetched app document so its relative `../data/`, `../assets/`, and sibling-page references resolve from the repository structure.
+- [x] Add abortable loading, request checks, and explicit fetch errors so a slow or stale app load cannot replace a newer/closed app window.
+- [ ] User-test all three app launchers in the actual Blogger page. This change is committed but not browser-verified in Blogger.
+
+**Reason:** direct navigation of a jsDelivr `.html` URL can display the response as plain text when the CDN serves it with a text MIME type. Fetching the HTML source and assigning it to `iframe.srcdoc` makes the browser parse it as a document. The injected `<base>` keeps the app's relative data and asset URLs anchored at the repository's `/pages/` directory. The app-to-room integration continues to use the existing `postMessage` handshake.
