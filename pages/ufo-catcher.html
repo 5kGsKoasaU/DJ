@@ -1894,7 +1894,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   // Keep this URL in sync with the room's catalogue setting.
   const UFO_PRIZE_JSON_URL = '../data/images/gft.json';
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const repoPath = String(localPath).replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '').split('?')[0];
+    const rawPath = String(localPath).split('?')[0];
+    const pathPart = /^https?:\/\//i.test(rawPath) ? new URL(rawPath).pathname : rawPath;
+    const dataMarker = pathPart.lastIndexOf('/data/');
+    const repoPath = dataMarker >= 0 ? pathPart.slice(dataMarker + 1) : pathPart.replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
     const urls = [localPath, 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/' + repoPath];
     let lastError;
     for (const url of [...new Set(urls)]) {
