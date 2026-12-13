@@ -1,12 +1,12 @@
 # DJ Repository Guide
 
-> Repository-wide orientation for the Blogger-hosted DJ project.
+ > Repository-wide orientation for the DJ browser application and its current Blogger deployment.
 > Verified against `main` at commit `6d89f623` (2026-12-10).
 > This guide describes files that currently exist. Proposed room modules are documented separately and are not presented as implemented files.
 
 ## What this repository contains
 
-DJ is a static, browser-based virtual room and collection of connected mini-applications. Blogger is the intended publishing host. The repository stores the HTML source documents, standalone app pages, data catalogues, media assets, generation scripts, automated checks and technical documentation.
+DJ is a static, browser-based virtual room and collection of connected mini-applications. The current published version uses Blogger, but the project is being prepared to run as a hosting-independent static web application. The repository stores the HTML source documents, standalone app pages, data catalogues, media assets, generation scripts, automated checks and technical documentation.
 
 The repository is **not currently a conventional bundled web application**: the live room is maintained as a large HTML document under `references/`; the three mini-apps are separate HTML documents under `pages/`; and data/media are loaded from repository-hosted raw URLs. There is no root `room.html`, `room.css`, or extracted `room-*.js` module set in the current tree.
 
@@ -17,6 +17,7 @@ The repository is **not currently a conventional bundled web application**: the 
 | Understand the whole repository | This guide |
 | Understand the live room's runtime dependencies and lifecycle | [ROOM-DEPENDENCIES.md](ROOM-DEPENDENCIES.md) |
 | Understand the proposed future room-module split | [ROOM-MODULE-ARCHITECTURE.md](ROOM-MODULE-ARCHITECTURE.md) |
+| Understand the hosting-independent migration plan | [HOSTING-INDEPENDENT-ARCHITECTURE.md](HOSTING-INDEPENDENT-ARCHITECTURE.md) |
 | Inspect the current room implementation | [references/ROOM.html](../references/ROOM.html) |
 | Inspect the Blogger theme/template source | [references/MAIN.html](../references/MAIN.html) |
 | Inspect the music player | [pages/music-player.html](../pages/music-player.html) |
@@ -44,6 +45,7 @@ The repository is **not currently a conventional bundled web application**: the 
 - `docs/REPOSITORY-GUIDE.md` — this repository-wide map.
 - `docs/ROOM-DEPENDENCIES.md` — current room runtime dependencies, app message protocol, persistence ownership and lifecycle contracts.
 - `docs/ROOM-MODULE-ARCHITECTURE.md` — proposed future room-module extraction plan.
+- `docs/HOSTING-INDEPENDENT-ARCHITECTURE.md` — staged plan for a portable static application and gradual transition away from Blogger-specific runtime dependencies.
 
 ### Main HTML documents
 
