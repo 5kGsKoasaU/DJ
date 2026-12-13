@@ -300,6 +300,18 @@ Do not bulk-download or rewrite these image URLs without checking original-file 
 
 The UFO loader's stale source comments and error text that described fetching/injecting a raw HTML file were corrected to describe direct page navigation. Commit: `c2df1ec0`. No loader behaviour was changed in that cleanup.
 
+#### G. Storage schema follow-up — 2026-12-13
+
+A focused source review of the current storage read/write paths adds these migration details:
+
+- `danjoshiRoom.v1` is a JSON snapshot of the room state, plus `audio` preferences and `layoutVersion: 2`. The loader treats missing/older layout versions as legacy and applies a world-coordinate offset. It also maps the old `wallClock` prop ID to `analogClock`, normalizes props/inventory/instances, and migrates older decorations by inferring support attachment where possible.
+- Room build presets are stored separately under `danjoshiRoom.v1.buildPresets`. Each preset contains a room-state snapshot and captured values for the poster-design, selected-art, standee, and personal-gallery keys. Restore writes those captured values back to localStorage and refreshes the live variables.
+- `danjoshiMusicLibraryV1` currently writes a normalized object containing `likes` and `recents`. The loader also reads a legacy `playlists[].songs[]` structure and folds those songs into `likes`, then immediately calls the normalized save routine. That means legacy playlist containers are not preserved after this normalization. Before designing import/export or changing this logic, confirm whether any user-created playlist information beyond the flattened songs needs to survive.
+- `danjoshiWrappedArtistImagesV1` and `danjoshiWrappedAlbumImagesV1` store cached artwork maps; `jpSongUnavailableNotesV1` stores user-authored unavailable-song notes. The room and UFO catcher share `danjoshiRoom.ufoPrizeAlbum.v1` for unlocked prizes.
+- The room also stores desk notes/tasks, gallery selections and user-added image URLs, poster designs, media volume/mute preferences, audio-normalization marker, hourly-chime preference, meal check-ins, and YouTube lookup caches under the keys inventoried in section C.
+
+This is still a source-level schema review, not a full versioned export/import specification. The music legacy-playlist normalization is a specific preservation question to resolve before any storage migration or cleanup.
+
 **Remaining Phase 1 checks:** enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; verify YouTube API-key restrictions; inspect all dynamically assembled asset paths in a browser network trace; and test direct same-origin iframe loading under a local static server. The current source review pass 3 below updates the URL/CSS/JSON findings. Do not mark Phase 1 complete until the remaining checks and runtime verification are addressed.
 
 **Current Phase 1 status:** in progress. The source-level inventory has been refreshed, but storage-schema review, API-key restriction verification, browser network inspection, and runtime/browser verification remain outstanding. Implementation has begun in root `room.html` and the existing mini-app pages: their direct-page loading and project-relative URL changes are recorded in the Phase 2 implementation checkpoint below. Do not treat those changes as browser-verified.
