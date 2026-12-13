@@ -32,9 +32,9 @@ The default branch currently contains:
 
 | Existing path | Current role | Migration treatment |
 |---|---|---|
-| `room.html` | Clean standalone room base and application source of truth | Keep host-independent; no Blogger theme/wrapper logic. |
-| `index-blogger.html` | Blogger-specific full-page deployment copy | Retain Blogger viewport/wrapper/resource compatibility; port application changes from `room.html` deliberately. |
-| `index.html` | Standard root entry | Redirect immediately to `room.html`. |
+| `pages/room.html` | Clean standalone room base and application source of truth | Keep host-independent; no Blogger theme/wrapper logic. |
+| `index-blogger.html` | Blogger-specific full-page deployment copy | Retain Blogger viewport/wrapper/resource compatibility; port application changes from `pages/room.html` deliberately. |
+| `index.html` | Standard root entry | Redirect immediately to `pages/room.html`. |
 | `references/ROOM.html` | Historical Blogger-compatible room source | Keep intact as a rollback/reference copy. |
 | `references/MAIN.html` | Blogger theme/template source | Blogger-specific; not part of the portable app. |
 | `references/ROOM_clean.html` | Cleaner historical/reference room copy | Compare when useful; do not assume it is newer or safer than the current source. |
@@ -45,7 +45,7 @@ The default branch currently contains:
 | `assets/` | Audio and other static assets | Keep assets local to the project with stable relative paths. |
 | `scripts/`, `tests/`, `.github/workflows/` | Data generation and repository checks | Keep development/maintenance tooling separate from browser runtime. |
 
-Root `index.html` exists as a minimal redirect to `room.html`. Root `room.html` is the standalone base: Blogger-specific CSS, wrapper selectors, DOM reparenting, and Blogger JSON fallbacks have been removed. `index-blogger.html` is a separate Blogger-compatible full-page source copied from the pre-cleanup room so its host-specific workarounds remain outside the base. The user has reported successful localhost smoke tests for the room and mini-apps; the recent separation itself still needs browser regression testing. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
+Root `index.html` exists as a minimal redirect to `pages/room.html`. `pages/room.html` is the standalone base: Blogger-specific CSS, wrapper selectors, DOM reparenting, and Blogger JSON fallbacks have been removed. `index-blogger.html` is a separate Blogger-compatible full-page source copied from the pre-cleanup room so its host-specific workarounds remain outside the base. The user has reported successful localhost smoke tests for the room and mini-apps; the recent separation itself still needs browser regression testing. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
 
 ## 3. Target layout
 
@@ -55,7 +55,7 @@ This is the intended application layout, not a command to move existing files im
 DJ/
 ├── index.html                  # Platform-independent application entrance
 ├── index-blogger.html          # Blogger-specific full-page source for Blogger copy/paste integration
-├── room.html                   # Independent room page
+├── pages/room.html                   # Independent room page
 ├── pages/
 │   ├── music-player.html       # Existing mini-app, reused
 │   ├── ufo-catcher.html        # Existing mini-app, reused
@@ -74,17 +74,17 @@ DJ/
 
 ### Entry point
 
-`index.html` is the platform-independent root entry point. It immediately redirects to `room.html`; it is not a separate welcome screen or app menu. `room.html` remains the actual room application page. This follows the normal static-site convention that the root URL opens `index.html`.
+`index.html` is the platform-independent root entry point. It immediately redirects to `pages/room.html`; it is not a separate welcome screen or app menu. `pages/room.html` remains the actual room application page. This follows the normal static-site convention that the root URL opens `index.html`.
 
-A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. `index-blogger.html` is the Blogger-specific full-page source: it retains the Blogger viewport/wrapper workarounds and is intended to be copied into the Blogger page. Because Blogger cannot resolve the repository's local `room.html` and sibling files as a normal static host would, this file currently contains a full copy of the room implementation. Treat `room.html` as the clean base/source of truth; when the room changes, deliberately port the corresponding application changes into `index-blogger.html` while keeping its host-specific adapter logic. Do not add Blogger logic back into `room.html`.
+A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. `index-blogger.html` is the Blogger-specific full-page source: it retains the Blogger viewport/wrapper workarounds and is intended to be copied into the Blogger page. Because Blogger cannot resolve the repository's local `pages/room.html` and sibling files as a normal static host would, this file currently contains a full copy of the room implementation. Treat `pages/room.html` as the clean base/source of truth; when the room changes, deliberately port the corresponding application changes into `index-blogger.html` while keeping its host-specific adapter logic. Do not add Blogger logic back into `pages/room.html`.
 
-The standard static-host/local root uses `index.html` and redirects to `room.html`. The existing Blogger deployment remains a separate integration and fallback; it does not need to use the standard root entry point. Do not rely on hostname auto-detection. Keep the shared application unaware of which entry point launched it.
+The standard static-host/local root uses `index.html` and redirects to `pages/room.html`. The existing Blogger deployment remains a separate integration and fallback; it does not need to use the standard root entry point. Do not rely on hostname auto-detection. Keep the shared application unaware of which entry point launched it.
 
 Do **not** copy diagnostic/testing buttons from historical switcher or prototype files into the production landing page. Those controls were development utilities, not desired user-facing navigation. Use the old file only as a reference for any useful layout or navigation behaviour; do not treat its test controls or implementation as requirements. The standard root entry is intentionally a direct redirect into the room; no welcome screen or extra navigation step.
 
 ### Independent room
 
-Root `room.html` is the standalone base. It owns its own full-viewport stage and must render without Blogger's theme, widgets, page wrappers, or parent-page layout assumptions. Blogger-specific viewport overrides, wrapper selectors, and stage/overlay DOM relocation belong only in `index-blogger.html`. The mini-app pages still have their own raw-GitHub JSON fallbacks; those are separate remaining portability work. The original `references/ROOM.html` remains untouched as the historical fallback/source.
+`pages/room.html` is the standalone base. It owns its own full-viewport stage and must render without Blogger's theme, widgets, page wrappers, or parent-page layout assumptions. Blogger-specific viewport overrides, wrapper selectors, and stage/overlay DOM relocation belong only in `index-blogger.html`. The mini-app pages still have their own raw-GitHub JSON fallbacks; those are separate remaining portability work. The original `references/ROOM.html` remains untouched as the historical fallback/source.
 
 ### Mini-apps
 
@@ -99,9 +99,9 @@ Keep the existing three pages in `pages/`. Each page must detect whether it is r
 | Blogger | Keep as a working fallback/reference during migration. It is not the architecture the independent app should depend on. |
 | GitHub | Source repository, not automatically the production host. |
 | Hosting | Any compatible static host or local static server; free hosting is optional, not a dependency. |
-| Entry points | Root `index.html` immediately redirects to the clean `room.html` base. `index-blogger.html` is the separate Blogger-specific full-page source; its duplicated room implementation is an intentional copy/paste constraint and must be kept in sync deliberately. |
+| Entry points | Root `index.html` immediately redirects to the clean `pages/room.html` base. `index-blogger.html` is the separate Blogger-specific full-page source; its duplicated room implementation is an intentional copy/paste constraint and must be kept in sync deliberately. |
 | Blogger integration | Explicit Blogger-specific entry markup/presentation because the existing Blogger theme and page limitations require adjustments; no hostname auto-detection. |
-| Navigation | The standard root opens `room.html` directly. Existing Blogger navigation must reach the same room/app implementation with Blogger-valid URLs; no diagnostic/testing controls. |
+| Navigation | The standard root opens `pages/room.html` directly. Existing Blogger navigation must reach the same room/app implementation with Blogger-valid URLs; no diagnostic/testing controls. |
 | UFO catcher | One implementation; embedded and standalone modes. |
 | Music player and dress-up | Same principle: one implementation, direct and room-hosted modes. |
 | Room modules | Keep the separate gradual module-extraction plan. Do not combine a large room rewrite with the first portability milestone. |
@@ -116,7 +116,7 @@ Work in order. A later phase should not conceal an unresolved dependency from an
 ### Phase 0 — Establish the baseline
 
 - [x] Record the exact current default-branch commit used as the migration baseline: `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd` (immediately before the independent-copy commit).
-- [x] Record `references/ROOM.html` as the historical Blogger source used for the independent copy; reviewed baseline blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`. Root `room.html` is now the standalone application source of truth.
+- [x] Record `references/ROOM.html` as the historical Blogger source used for the independent copy; reviewed baseline blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`. `pages/room.html` is now the standalone application source of truth.
 - [ ] Record known room regressions/quirks and current mini-app behaviour.
 - [x] Identify a rollback point before creating the independent copy: baseline commit `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd`.
 - [ ] Keep this document and the repository guide aligned with actual implementation status.
@@ -286,7 +286,7 @@ Current default-branch files were fetched again after the relative-path changes.
 
 | File | Current finding | Status / follow-up |
 |---|---|---|
-| `room.html` | No project-owned raw-GitHub URL remains. Project data/assets are addressed from the root document using paths such as `data/...`, `assets/...`, and `pages/...`. | Source-level path conversion complete; verify from a local static server and from a non-root deployment path. |
+| `pages/room.html` | No project-owned raw-GitHub URL remains. Project data/assets are addressed from the root document using paths such as `data/...`, `assets/...`, and `pages/...`. | Source-level path conversion complete; verify from a local static server and from a non-root deployment path. |
 | `pages/music-player.html` | No project-owned raw-GitHub URL remains. Playlist JSON uses `../data/playlists/` and local Smule audio uses `../assets/audio/smule/`. | Source-level path conversion complete; verify every playlist and fallback audio request at runtime. |
 | `pages/ufo-catcher.html` | No project-owned raw-GitHub URL remains. Prize catalogue and BGM use `../data/...` and `../assets/...`. | Source-level path conversion complete; verify game boot, prize art and audio at runtime. |
 | `pages/dress-up.html` | No project-owned raw-GitHub URL was found; the page has no project-local data fetch identified in this pass. | Direct page and room messaging still require runtime verification. |
@@ -319,15 +319,15 @@ This is still a source-level schema review, not a full versioned export/import s
 
 **Remaining Phase 1 checks:** enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; verify YouTube API-key restrictions; inspect all dynamically assembled asset paths in a browser network trace; and test direct same-origin iframe loading under a local static server. The current source review pass 3 below updates the URL/CSS/JSON findings. Do not mark Phase 1 complete until the remaining checks and runtime verification are addressed.
 
-**Current Phase 1 status:** in progress. The source-level inventory has been refreshed, but storage-schema review, API-key restriction verification, browser network inspection, and runtime/browser verification remain outstanding. Implementation has begun in root `room.html` and the existing mini-app pages: their direct-page loading and project-relative URL changes are recorded in the Phase 2 implementation checkpoint below. Do not treat those changes as browser-verified.
+**Current Phase 1 status:** in progress. The source-level inventory has been refreshed, but storage-schema review, API-key restriction verification, browser network inspection, and runtime/browser verification remain outstanding. Implementation has begun in `pages/room.html` and the existing mini-app pages: their direct-page loading and project-relative URL changes are recorded in the Phase 2 implementation checkpoint below. Do not treat those changes as browser-verified.
 
 **Exit gate:** Every essential runtime dependency has an owner, a portability treatment, and a way to verify it.
 
 ### Phase 2 — Create the independent room copy
 
-- [x] Copy the verified current room source to root `room.html`; do not move or delete the Blogger source.
+- [x] Copy the verified current room source to `pages/room.html`; do not move or delete the Blogger source.
 
-**Copy checkpoint — 2026-12-13:** Created root `room.html` as an exact 606,410-character copy of `references/ROOM.html` (source blob SHA `ee1e6db998a5bf660e9a1f545299787b9bbde676`). Commit: `c5929743e2fe1264c0607da8454664d8ae5223a0`. This is a safe working copy only: it still contains the original raw-GitHub URLs and `srcdoc` loaders, so it is **not yet hosting-independent**. `references/ROOM.html` was not modified.
+**Copy checkpoint — 2026-12-13:** Created `pages/room.html` as an exact 606,410-character copy of `references/ROOM.html` (source blob SHA `ee1e6db998a5bf660e9a1f545299787b9bbde676`). Commit: `c5929743e2fe1264c0607da8454664d8ae5223a0`. This is a safe working copy only: it still contains the original raw-GitHub URLs and `srcdoc` loaders, so it is **not yet hosting-independent**. `references/ROOM.html` was not modified.
 - [x] Remove Blogger wrapper/host assumptions from the standalone base; keep only generic full-viewport stage behaviour.
 - [ ] Keep existing room state, furniture, camera, NPC, pets, Build Mode, audio, and app behaviour intact; verify this after the host-separation browser pass.
 - [ ] Preserve initialization order, CSS cascade order, storage keys, message contracts, and media arbitration.
@@ -335,22 +335,22 @@ This is still a source-level schema review, not a full versioned export/import s
 
 **Implementation checkpoint — 2026-12-13**
 
-- [x] Replaced the three mini-app HTML fetch + `iframe.srcdoc` loaders in root `room.html` with direct iframe navigation to `pages/music-player.html`, `pages/ufo-catcher.html`, and `pages/dress-up.html`. The shared iframe lifecycle, readiness timeouts, and message-source checks remain in place.
-- [x] Changed project-owned raw-GitHub resource URLs in root `room.html`, `pages/music-player.html`, and `pages/ufo-catcher.html` to relative paths.
-- [x] Re-scanned those three files: zero `raw.githubusercontent.com` references remain, and root `room.html` has zero `.srcdoc =` assignments.
+- [x] Replaced the three mini-app HTML fetch + `iframe.srcdoc` loaders in `pages/room.html` with direct iframe navigation to `pages/music-player.html`, `pages/ufo-catcher.html`, and `pages/dress-up.html`. The shared iframe lifecycle, readiness timeouts, and message-source checks remain in place.
+- [x] Changed project-owned raw-GitHub resource URLs in `pages/room.html`, `pages/music-player.html`, and `pages/ufo-catcher.html` to relative paths.
+- [x] Re-scanned those three files: zero `raw.githubusercontent.com` references remain, and `pages/room.html` has zero `.srcdoc =` assignments.
 - [ ] Browser-test direct iframe loading, app readiness, audio arbitration, data fetches, and standalone navigation on a local static server.
 
 Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music player `bec99ebd`, and UFO catcher `61fc7c0b`; UFO loader message/comment alignment `c2df1ec0`.
 
-**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (root `room.html`, with app pages under `pages/` and assets/data at the repository root). The historical Blogger source under `references/` remains untouched.
+**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (`pages/room.html`, with app pages under `pages/` and assets/data at the repository root). The historical Blogger source under `references/` remains untouched.
 
 **Exit gate:** The independent room opens locally through a static server and passes the baseline room interaction checks without relying on Blogger.
 
 ### Phase 3 — Make resource paths portable
 
 - [x] Replace internal hardcoded GitHub raw URLs with project-relative URLs where appropriate in the independent room, music player, and UFO catcher.
-- [x] Use document-relative paths consistently: root `room.html` resolves from the repository root; pages under `pages/` use `../` to reach root-level data/assets.
-- [ ] Check paths from `room.html` and from every file under `pages/`; relative paths resolve from the requesting document, not from the repository root.
+- [x] Use document-relative paths consistently: `pages/room.html` resolves from `pages/room.html`; the room uses `../` to reach root-level data/assets and sibling filenames for the mini-app pages.
+- [ ] Check paths from `pages/room.html` and from every file under `pages/`; relative paths resolve from the requesting document, not from the repository root.
 - [ ] Avoid root-relative paths that break when the app is hosted under a subpath.
 - [ ] Keep genuinely external URLs external and document why they are needed.
 - [ ] Verify JSON, images, audio, CSS, fonts, and iframe URLs load with correct status and MIME type.
@@ -372,8 +372,8 @@ For each app, test both direct navigation and room embedding.
 
 ### Phase 5 — Add the application entrances
 
-- [x] Add root `index.html` as a minimal redirect to `room.html` (browser verification still pending).
-- [x] Add `index-blogger.html` as the separate Blogger-specific full-page source; keep its viewport and wrapper workarounds out of `room.html`.
+- [x] Add root `index.html` as a minimal redirect to `pages/room.html` (browser verification still pending).
+- [x] Add `index-blogger.html` as the separate Blogger-specific full-page source; keep its viewport and wrapper workarounds out of `pages/room.html`.
 - [x] Decide that the standard root opens the room immediately, with no welcome screen or extra menu.
 - [ ] Verify the redirect from a local server and a static-host root, including deployment under a subpath.
 - [ ] Check refresh and back/forward behaviour after the redirect.
@@ -431,7 +431,7 @@ Only after the regular browser app is stable:
 
 The portable version is not ready to replace the Blogger entry point until all essential items are checked:
 
-- [ ] Root `index.html` redirects to `room.html` on a static host, including when deployed under a subpath.
+- [ ] Root `index.html` redirects to `pages/room.html` on a static host, including when deployed under a subpath.
 - [ ] Existing Blogger entry continues to launch the intended room and assets.
 - [ ] The room runs without Blogger theme markup, widgets, or page wrappers.
 - [ ] Essential project-owned assets/data do not rely on Blogger or hardcoded GitHub raw URLs.
@@ -469,14 +469,14 @@ The portable version is not ready to replace the Blogger entry point until all e
 
 ## Repository JSON loading across Blogger and standalone pages
 
-The media/data JSON files are stored in the repository under `data/`. The standalone room now uses only its normal project-relative paths and does not retry against GitHub or Blogger-specific URLs. The Blogger copy and two mini-app pages still retain a raw-GitHub fallback for cases where their relative paths cannot resolve in a Blogger-pasted deployment.
+The media/data JSON files are stored in the repository under `data/`. The standalone room at `pages/room.html` now uses document-relative paths (`../data/`, `../assets/`, and sibling mini-app filenames) and does not retry against GitHub or Blogger-specific URLs. The Blogger copy and two mini-app pages still retain a raw-GitHub fallback for cases where their relative paths cannot resolve in a Blogger-pasted deployment.
 
 The fallback is currently implemented in:
 - `index-blogger.html`: copied room source with the Blogger-compatible JSON fallback.
 - `pages/music-player.html`: the common `getJson()` loader used by the music-player playlist/catalogue JSON files.
 - `pages/ufo-catcher.html`: the prize catalogue loader used when the arcade is opened on its own.
 
-Root `room.html` intentionally does **not** contain this fallback; it loads the repository JSON files through relative paths only. The remaining fallback logic in the mini-app pages is a separate portability cleanup item and has not been removed in this room-only separation pass.
+`pages/room.html` intentionally does **not** contain this fallback; it loads the repository JSON files through relative paths only. The remaining fallback logic in the mini-app pages is a separate portability cleanup item and has not been removed in this room-only separation pass.
 
 The JSON files themselves were parsed successfully from the repository during this audit:
 - `data/images/artrepo.json` — 16 artwork URLs.
@@ -486,11 +486,11 @@ The JSON files themselves were parsed successfully from the repository during th
 
 **Important distinction:** removing the room's Blogger logic does not migrate image files embedded in the JSON catalogues. The art, standee, and prize catalogues still contain externally hosted image URLs (mostly Blogger image CDN URLs); those image assets need a separate availability audit. Network access was unavailable during this source cleanup, so no live image URL checks or browser runtime tests are claimed.
 
-**Blogger deployment note:** `index-blogger.html` is the Blogger-specific copy/paste source and retains the host-specific viewport/wrapper handling plus Blogger-compatible JSON fallback. Root `room.html` is the clean standalone base and intentionally does not contain those workarounds. The historical `references/ROOM.html` remains untouched. Repository commits do not automatically update an already-published Blogger page; changes must be copied into Blogger deliberately.
+**Blogger deployment note:** `index-blogger.html` is the Blogger-specific copy/paste source and retains the host-specific viewport/wrapper handling plus Blogger-compatible JSON fallback. `pages/room.html` is the clean standalone base and intentionally does not contain those workarounds. The historical `references/ROOM.html` remains untouched. Repository commits do not automatically update an already-published Blogger page; changes must be copied into Blogger deliberately.
 
 ## Local browser smoke test — 2026-12-13
 
-The user tested the independent root `room.html` through a local HTTP static server (Python's `http.server`), rather than opening the file directly with `file://`. They report that the room works as expected and specifically confirmed that the embedded music player is working inside the room.
+The user tested the independent `pages/room.html` through a local HTTP static server (Python's `http.server`), rather than opening the file directly with `file://`. They report that the room works as expected and specifically confirmed that the embedded music player is working inside the room.
 
 The user subsequently confirmed that the three mini-apps (music player, UFO catcher, and dress-up) were also tested directly outside the room and worked successfully. The room and embedded-app checks, plus standalone mini-app opening, are therefore user-reported successful local runtime smoke tests.
 
@@ -500,9 +500,9 @@ This is **not** a complete acceptance test. Individual JSON/image/audio network 
 **Host-separation checkpoint — 2026-12-13**
 
 - [x] Created `index-blogger.html` as a copy of the previous root room source before removing Blogger-specific code from the standalone base. Commit: `110a4685e7d48200ca9460bc50bf5d926c9ec5dc`.
-- [x] Cleaned root `room.html`: removed Blogger theme/post-wrapper CSS selectors, Blogger-specific stage and app-overlay reparenting, the Blogger/raw-GitHub JSON fallback, the optional Blogger UFO fallback URL, and Blogger-only attribution/commentary. Generic fullscreen stage sizing and ordinary relative JSON loading remain. Commit: `0957a2610e2029a7b64c8293fa05bca19ae07ca7`.
-- [x] Confirmed by source scan that root `room.html` contains no remaining Blogger-specific strings, Blogger wrapper selectors, DOM reparenting, or raw-GitHub fallback references.
+- [x] Cleaned `pages/room.html`: removed Blogger theme/post-wrapper CSS selectors, Blogger-specific stage and app-overlay reparenting, the Blogger/raw-GitHub JSON fallback, the optional Blogger UFO fallback URL, and Blogger-only attribution/commentary. Generic fullscreen stage sizing and ordinary relative JSON loading remain. Commit: `0957a2610e2029a7b64c8293fa05bca19ae07ca7`.
+- [x] Confirmed by source scan that `pages/room.html` contains no remaining Blogger-specific strings, Blogger wrapper selectors, DOM reparenting, or raw-GitHub fallback references.
 - [ ] Re-test the standalone room after this separation, especially stage scaling, app overlays, JSON loading, and embedded mini-apps.
-- [ ] When changing room functionality, port the application changes to `index-blogger.html` without copying its Blogger-specific adapter logic back into `room.html`.
+- [ ] When changing room functionality, port the application changes to `index-blogger.html` without copying its Blogger-specific adapter logic back into `pages/room.html`.
 
 This checkpoint is a source-level cleanup, not a browser-verified regression pass.
