@@ -149,7 +149,7 @@ A first source scan of the current room and three app pages found:
 
 The initial scan also found `postMessage` use in all four runtime documents and localStorage use in the room, music player, and UFO catcher. This is only a first-pass count, not a complete message-contract or storage-key inventory. Exact message names/payloads, all storage keys/schemas, dynamic URL construction, CSS URLs, and third-party service dependencies remain to be documented.
 
-**Detailed dependency inventory — 2026-12-13 (source review pass 2)**
+**Detailed dependency inventory — 2026-12-13 (source review pass 2; historical baseline)**
 
 The following is a source-level inventory from the current default-branch files. Line numbers refer to the versions listed here and will need refreshing after edits:
 
@@ -163,7 +163,7 @@ The following is a source-level inventory from the current default-branch files.
 
 #### A. Project-owned runtime URLs
 
-These are the 12 raw-GitHub references in the room, plus the app-page references. They are the first targets for portability work; do not replace them until the path strategy is chosen.
+These were the raw-GitHub references in the reviewed baseline files. This table is a historical inventory of what was found before the first portability edits; the current state is recorded in source review pass 3 below.
 
 | Current source | Location | Resource | Treatment |
 |---|---:|---|---|
@@ -275,9 +275,34 @@ This does not mean every Blogger-hosted image must be copied immediately. It mea
 - The room uses a hardcoded Jakarta coordinate in its Open-Meteo URL; this is a product/configuration choice rather than a hosting dependency, but should be reviewed separately before calling weather behaviour portable/personalizable.
 - No relative `src=`/`href=` project file references or CSS `url(...)` asset declarations were found in the three mini-app documents during this scan. The room constructs most images and media URLs in JavaScript. This is a source scan, not a browser network trace.
 
-**Remaining Phase 1 checks:** inspect all CSS declarations and dynamically assembled asset paths more systematically; enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; inspect JSON files for Blogger-hosted media URLs and third-party dependencies; verify YouTube API-key handling; and test direct same-origin iframe loading under a local static server. Do not mark Phase 1 complete until these checks are addressed.
+**Source review pass 3 — 2026-12-13 (post-portability edits)**
 
-**Current Phase 1 status:** in progress. The initial source-level inventory is substantially more detailed, but runtime/browser verification and the remaining checks listed above are still outstanding. Implementation has begun in root `room.html` and the existing mini-app pages: their direct-page loading and project-relative URL changes are recorded in the Phase 2 implementation checkpoint below. Do not treat those changes as browser-verified.
+Current default-branch files were fetched again after the relative-path changes. This is a source inspection only; it is not a browser network trace.
+
+| File | Current finding | Status / follow-up |
+|---|---|---|
+| `room.html` | No project-owned raw-GitHub URL remains. Project data/assets are addressed from the root document using paths such as `data/...`, `assets/...`, and `pages/...`. | Source-level path conversion complete; verify from a local static server and from a non-root deployment path. |
+| `pages/music-player.html` | No project-owned raw-GitHub URL remains. Playlist JSON uses `../data/playlists/` and local Smule audio uses `../assets/audio/smule/`. | Source-level path conversion complete; verify every playlist and fallback audio request at runtime. |
+| `pages/ufo-catcher.html` | No project-owned raw-GitHub URL remains. Prize catalogue and BGM use `../data/...` and `../assets/...`. | Source-level path conversion complete; verify game boot, prize art and audio at runtime. |
+| `pages/dress-up.html` | No project-owned raw-GitHub URL was found; the page has no project-local data fetch identified in this pass. | Direct page and room messaging still require runtime verification. |
+
+No CSS `url(...)` asset declaration was identified in the reviewed runtime HTML files by the targeted source scan. This does not replace a browser network trace and does not cover dynamically created image/audio URLs.
+
+The three image catalogues remain an explicit host-media dependency:
+
+| Data file | Current Blogger CDN references | Meaning |
+|---|---:|---|
+| `data/images/gft.json` | 39 of 42 prize image URLs | UFO game code/data can load independently, but most prize artwork still comes from Blogger's image CDN. |
+| `data/images/artrepo.json` | 16 of 16 image URLs | Room artwork gallery images remain Blogger-hosted. |
+| `data/images/oshirepo.json` | 2 of 2 image URLs | Room standee gallery images remain Blogger-hosted. |
+
+Do not bulk-download or rewrite these image URLs without checking original-file availability, image quality, licensing/ownership, and repository size. For the first portability milestone, treat them as external media dependencies and keep them documented; a later asset-migration decision can make the galleries self-contained. Other external integrations (Google Fonts, YouTube, Twitch, radio, weather, TheAudioDB) are also intentionally separate from project-owned resource paths.
+
+The UFO loader's stale source comments and error text that described fetching/injecting a raw HTML file were corrected to describe direct page navigation. Commit: `c2df1ec0`. No loader behaviour was changed in that cleanup.
+
+**Remaining Phase 1 checks:** enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; verify YouTube API-key restrictions; inspect all dynamically assembled asset paths in a browser network trace; and test direct same-origin iframe loading under a local static server. The current source review pass 3 below updates the URL/CSS/JSON findings. Do not mark Phase 1 complete until the remaining checks and runtime verification are addressed.
+
+**Current Phase 1 status:** in progress. The source-level inventory has been refreshed, but storage-schema review, API-key restriction verification, browser network inspection, and runtime/browser verification remain outstanding. Implementation has begun in root `room.html` and the existing mini-app pages: their direct-page loading and project-relative URL changes are recorded in the Phase 2 implementation checkpoint below. Do not treat those changes as browser-verified.
 
 **Exit gate:** Every essential runtime dependency has an owner, a portability treatment, and a way to verify it.
 
@@ -298,7 +323,7 @@ This does not mean every Blogger-hosted image must be copied immediately. It mea
 - [x] Re-scanned those three files: zero `raw.githubusercontent.com` references remain, and root `room.html` has zero `.srcdoc =` assignments.
 - [ ] Browser-test direct iframe loading, app readiness, audio arbitration, data fetches, and standalone navigation on a local static server.
 
-Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music player `bec99ebd`, and UFO catcher `61fc7c0b`.
+Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music player `bec99ebd`, and UFO catcher `61fc7c0b`; UFO loader message/comment alignment `c2df1ec0`.
 
 **Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (root `room.html`, with app pages under `pages/` and assets/data at the repository root). The Blogger source under `references/` remains untouched.
 
@@ -306,8 +331,8 @@ Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music
 
 ### Phase 3 — Make resource paths portable
 
-- [ ] Replace internal hardcoded GitHub raw URLs with project-relative URLs where appropriate.
-- [ ] Use one consistent path strategy that works from root and nested pages.
+- [x] Replace internal hardcoded GitHub raw URLs with project-relative URLs where appropriate in the independent room, music player, and UFO catcher.
+- [x] Use document-relative paths consistently: root `room.html` resolves from the repository root; pages under `pages/` use `../` to reach root-level data/assets.
 - [ ] Check paths from `room.html` and from every file under `pages/`; relative paths resolve from the requesting document, not from the repository root.
 - [ ] Avoid root-relative paths that break when the app is hosted under a subpath.
 - [ ] Keep genuinely external URLs external and document why they are needed.
