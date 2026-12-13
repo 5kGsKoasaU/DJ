@@ -5,13 +5,6 @@
     <span id="pl_04_m" aria-live="polite"></span>
   </div>
 
-  <!-- [LOCAL-TEST-START] -->
-  <div id="local_debug_bar">
-    <span id="local_source_label" aria-live="polite">SRC: —</span>
-    <button type="button" id="local_mode_toggle" aria-pressed="false">MODE: GITHUB</button>
-  </div>
-  <!-- [LOCAL-TEST-END] -->
-
   <iframe id="kv_77_w" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
 </div>
 
@@ -106,52 +99,6 @@
     background: #ffd6e7;
   }
 
-  /* [LOCAL-TEST-START] */
-  #local_debug_bar {
-    position: fixed !important;
-    top: max(12px, env(safe-area-inset-top, 0px));
-    right: max(12px, env(safe-area-inset-right, 0px));
-    z-index: 2147483647 !important;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: calc(100vw - 220px);
-  }
-
-  #local_source_label {
-    padding: 6px 10px;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: #fff4e8;
-    background: rgba(20, 17, 31, 0.88);
-    border: 2px solid rgba(255, 244, 232, 0.35);
-    border-radius: 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
-  }
-
-  #local_mode_toggle {
-    flex-shrink: 0;
-    padding: 6px 10px;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 12px;
-    font-weight: 700;
-    color: #2c243b;
-    background: #caffbf;
-    border: 2px solid #2c243b;
-    border-radius: 6px;
-    box-shadow: 0 3px 0 #2c243b;
-    cursor: pointer;
-  }
-
-  #local_mode_toggle[aria-pressed="true"] {
-    background: #fff9b0;
-  }
-  /* [LOCAL-TEST-END] */
-
   #pl_04_m {
     padding: 5px 10px;
     font-family: "Courier New", Courier, monospace;
@@ -188,73 +135,6 @@
   // No second, duplicated room implementation is stored here. The wrapper loads
   // the canonical standalone pages from the DJ repository.
 
-  /* [LOCAL-TEST-START] */
-  // These controls are retained from SWITCH1123-1817 for local testing.
-  var LOCAL_STORAGE_KEY = "dj_switcher_local_mode";
-  var LOCAL_SCENE_FILES = {
-    dan: "./pages/room.html",
-    ufo: "./pages/ufo-catcher.html"
-  };
-  var localToggleBtn = doc.getElementById("local_mode_toggle");
-  var sourceLabelEl = doc.getElementById("local_source_label");
-
-  function setSourceLabel(text) {
-    if (!sourceLabelEl) return;
-    sourceLabelEl.textContent = text || "SRC: —";
-    sourceLabelEl.title = sourceLabelEl.textContent;
-  }
-
-  function formatSourceLabel(url, modeLabel, via) {
-    if (!url) return "SRC: " + modeLabel + " (none)";
-    var shortName = url;
-    try {
-      var parsed = new URL(url, win.location.href);
-      shortName = parsed.pathname.split("/").pop() || url;
-    } catch (_) {
-      shortName = url.split("/").pop() || url;
-    }
-    return "SRC [" + modeLabel + "]: " + shortName + " (" + url + ")" + (via ? " · " + via : "");
-  }
-
-  function isLocalMode() {
-    try {
-      var saved = win.localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (saved === "1" || saved === "0") return saved === "1";
-    } catch (_) {}
-    return win.location.protocol === "file:";
-  }
-
-  function setLocalMode(enabled) {
-    try { win.localStorage.setItem(LOCAL_STORAGE_KEY, enabled ? "1" : "0"); } catch (_) {}
-    syncLocalToggleUi();
-  }
-
-  function syncLocalToggleUi() {
-    if (!localToggleBtn) return;
-    var active = isLocalMode();
-    localToggleBtn.setAttribute("aria-pressed", active ? "true" : "false");
-    localToggleBtn.textContent = active ? "MODE: LOCAL" : "MODE: GITHUB";
-  }
-
-  function getSceneSourceUrl(scene) {
-    if (isLocalMode() && LOCAL_SCENE_FILES[scene]) {
-      return LOCAL_SCENE_FILES[scene];
-    }
-    return URLS[scene];
-  }
-
-  function rewriteInnerHtmlForLocal(html) {
-    return html;
-  }
-
-  function handleLocalLoadError(url) {
-    setStatus("LOCAL FETCH BLOCKED — TRYING DIRECT FRAME");
-    setSourceLabel(formatSourceLabel(url, "LOCAL", "direct src"));
-    try { frameEl.removeAttribute("srcdoc"); } catch (_) {}
-    frameEl.src = url;
-  }
-  /* [LOCAL-TEST-END] */
-
   var wrapEl = doc.getElementById("xq_91_z");
   var frameEl = doc.getElementById("kv_77_w");
   var statusEl = doc.getElementById("pl_04_m");
@@ -269,10 +149,6 @@
   if (wrapEl.parentElement !== doc.body && doc.body) {
     doc.body.appendChild(wrapEl);
   }
-
-  /* [LOCAL-TEST-START] */
-  syncLocalToggleUi();
-  /* [LOCAL-TEST-END] */
 
   function setStatus(msg) {
     if (statusEl) statusEl.textContent = msg || "";
@@ -367,7 +243,6 @@
   function applySwitcherFullscreenState(active) {
     switcherPseudoFullscreen = !!active;
     var navBar = doc.getElementById("qm_58_n");
-    var debugBar = doc.getElementById("local_debug_bar");
 
     if (switcherPseudoFullscreen) {
       wrapEl.style.setProperty("position", "fixed", "important");
@@ -394,7 +269,6 @@
       frameEl.style.setProperty("z-index", "2147483647", "important");
 
       if (navBar) navBar.style.setProperty("display", "none", "important");
-      if (debugBar) debugBar.style.setProperty("display", "none", "important");
 
       doc.documentElement.style.setProperty("overflow", "hidden", "important");
       doc.body.style.setProperty("overflow", "hidden", "important");
@@ -407,7 +281,6 @@
         .forEach(function (prop) { frameEl.style.removeProperty(prop); });
 
       if (navBar) navBar.style.removeProperty("display");
-      if (debugBar) debugBar.style.removeProperty("display");
 
       doc.documentElement.style.removeProperty("overflow");
       doc.body.style.removeProperty("overflow");
@@ -420,8 +293,7 @@
   }
 
   function addDocumentBase(html, sourceUrl) {
-    // LOCAL scene URLs are relative (for example ./pages/room.html), while
-    // GITHUB scene URLs are absolute. Resolve both against the wrapper first.
+    // Resolve project-relative resources against the fetched page location.
     var absoluteSourceUrl = new URL(sourceUrl, win.location.href);
     var baseUrl = new URL(".", absoluteSourceUrl).href;
     var baseTag = '<base href="' + baseUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
@@ -431,9 +303,6 @@
   }
 
   function renderInFrame(html, sourceUrl, isLocal) {
-    /* [LOCAL-TEST-START] */
-    setSourceLabel(formatSourceLabel(sourceUrl, isLocal ? "LOCAL" : "GITHUB", "srcdoc"));
-    /* [LOCAL-TEST-END] */
     frameEl.removeAttribute("src");
     frameEl.srcdoc = addDocumentBase(html, sourceUrl);
     setStatus("");
@@ -460,20 +329,7 @@
     var target = scene === "ufo" ? "ufo" : "dan";
     currentScene = target;
 
-    /* [LOCAL-TEST-START] */
-    var url = getSceneSourceUrl(target);
-    var cacheKey = (isLocalMode() ? "local:" : "gh:") + target;
-    var localActive = isLocalMode();
-    /* [LOCAL-TEST-END] */
-
     if (!url) {
-      /* [LOCAL-TEST-START] */
-      if (localActive) {
-        setStatus("MISSING LOCAL URL");
-        setSourceLabel("SRC [LOCAL]: missing");
-        return;
-      }
-      /* [LOCAL-TEST-END] */
       fallbackToPage();
       return;
     }
@@ -482,24 +338,15 @@
     setActiveButton(target);
 
     if (!skipCache && cache[cacheKey]) {
-      renderInFrame(cache[cacheKey], url, localActive);
+      renderInFrame(cache[cacheKey], url);
       return;
     }
 
     setStatus("LOADING...");
-    /* [LOCAL-TEST-START] */
-    setSourceLabel(formatSourceLabel(url, localActive ? "LOCAL" : "GITHUB", "loading"));
-    /* [LOCAL-TEST-END] */
     var finished = false;
     var timer = setTimeout(function () {
       if (finished || currentToken !== token) return;
       finished = true;
-      /* [LOCAL-TEST-START] */
-      if (localActive) {
-        handleLocalLoadError(url);
-        return;
-      }
-      /* [LOCAL-TEST-END] */
       fallbackToPage();
     }, 15000);
 
@@ -513,29 +360,16 @@
         finished = true;
         clearTimeout(timer);
         if (!html || !html.trim()) {
-          /* [LOCAL-TEST-START] */
-          if (localActive) {
-            setStatus("LOCAL FILE IS EMPTY");
-            setSourceLabel(formatSourceLabel(url, "LOCAL", "empty"));
-            return;
-          }
-          /* [LOCAL-TEST-END] */
           fallbackToPage();
           return;
         }
         cache[cacheKey] = html;
-        renderInFrame(html, url, localActive);
+        renderInFrame(html, url);
       })
       .catch(function () {
         if (finished || currentToken !== token) return;
         finished = true;
         clearTimeout(timer);
-        /* [LOCAL-TEST-START] */
-        if (localActive) {
-          handleLocalLoadError(url);
-          return;
-        }
-        /* [LOCAL-TEST-END] */
         fallbackToPage();
       });
   }
@@ -545,15 +379,6 @@
       loadScene(btn.getAttribute("data-q_v"));
     });
   });
-
-  /* [LOCAL-TEST-START] */
-  if (localToggleBtn) {
-    localToggleBtn.addEventListener("click", function () {
-      setLocalMode(!isLocalMode());
-      loadScene(currentScene, true);
-    });
-  }
-/* [LOCAL-TEST-END] */
 
   frameEl.addEventListener("load", function () {
     postViewportMetricsToFrame();
