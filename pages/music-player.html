@@ -2011,6 +2011,14 @@ button.px:disabled {
         '<div class="album-grid">'+(cards||(!S.smuleLoading?'<p class="note">No videos found.</p>':'') )+'</div>'+
       '</section>';
   }
+  // These entries have local audio backups. Keep their YouTube IDs and metadata
+  // in the catalogue; the room uses the local file for playback instead.
+  var LOCAL_SMULE_AUDIO={
+    'Q3j1Cdfe2WU':'29 Go!!! GO.m4a',
+    '5t3xPr5ZuTA':'44 Komi san wa, Comyushou Desu ED2 TV Size.m4a',
+    'vFFKFl43XKo':'45 唱／Show Instrumental.m4a',
+    '47dpNmtuzes':'46 ass #2 Aqua Terrarium.m4a'
+  };
   async function loadSmule(){
     if(S.smuleLoaded||S.smuleLoading)return;
     S.smuleLoading=true;
@@ -2026,9 +2034,11 @@ button.px:disabled {
           title:String(song.title||'UNKNOWN VIDEO'),
           singers:Array.isArray(song.singers)?song.singers.map(function(name){return String(name||'').trim();}).filter(Boolean):[],
           uploader:Array.isArray(song.singers)&&song.singers.length?String(song.singers[0]||'').trim():'',
-          source:String(song.source||'smule'),
+          source:LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)]?'smule-audio':String(song.source||'smule'),
           smuleUrl:String(song.smuleUrl||''),
-          audioUrl:String(song.audioUrl||''),
+          audioUrl:LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)]
+            ?'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/smule/'+encodeURIComponent(LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)])
+            :String(song.audioUrl||''),
           image:String(song.image||''),
           hqImage:String(song.hqImage||''),
           uploadDate:String(song.uploadDate||'')
