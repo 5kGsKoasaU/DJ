@@ -302,7 +302,7 @@
     return baseTag + html;
   }
 
-  function renderInFrame(html, sourceUrl, isLocal) {
+  function renderInFrame(html, sourceUrl) {
     frameEl.removeAttribute("src");
     frameEl.srcdoc = addDocumentBase(html, sourceUrl);
     setStatus("");
@@ -328,6 +328,8 @@
   function loadScene(scene, skipCache) {
     var target = scene === "ufo" ? "ufo" : "dan";
     currentScene = target;
+    var url = URLS[target];
+    var cacheKey = target;
 
     if (!url) {
       fallbackToPage();
