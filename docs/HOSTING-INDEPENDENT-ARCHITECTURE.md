@@ -466,3 +466,23 @@ The portable version is not ready to replace the Blogger entry point until all e
 7. Report what was actually tested; syntax checks are not browser parity.
 
 **Guiding principle:** DJ should belong to the project, not to Blogger or any other host. A host should be replaceable without rewriting the application.
+
+## Repository JSON loading across Blogger and standalone pages
+
+The media/data JSON files are stored in the repository under `data/`. A page opened from the repository layout can load them using relative paths, but those same relative paths do not resolve when the HTML is pasted into a Blogger page. The loaders now use a two-step strategy:
+
+1. Try the page's existing relative URL, preserving local development and ordinary static hosting.
+2. If the request fails **or returns non-JSON content** (for example, a Blogger-hosted 404 page with HTTP 200), retry the corresponding path from the public `main` branch on `raw.githubusercontent.com/5kGsKoasaU/DJ`.
+
+This fallback is implemented in:
+- `room.html`: shared room JSON loader for the prize catalogue, JP song catalogue, art collection, standee collection, livestream catalogue, and TV fallback playlist.
+- `pages/music-player.html`: the common `getJson()` loader used by the music-player playlist/catalogue JSON files.
+- `pages/ufo-catcher.html`: the prize catalogue loader used when the arcade is opened on its own.
+
+The JSON files themselves were parsed successfully from the repository during this audit:
+- `data/images/artrepo.json` — 16 artwork URLs.
+- `data/images/oshirepo.json` — 2 avatar URLs.
+- `data/images/gft.json` — 42 prize entries.
+- Music-player data checked: `smule-catalog.json`, `albums.json`, `spotifywrapped.json`, `JPtop100.json`, `uploader-romaji.json`, `title-romaji.json`, `jp-song-unavailable-resolved.json`, `jp-song-unavailable-active.json`, and `jp-song-catalog.json`.
+
+**Important distinction:** this fixes JSON document retrieval when the page is served from either the repository folder structure or Blogger. It does not guarantee that every image URL contained inside those JSON files is still reachable. The art, standee, and prize catalogues still contain externally hosted image URLs (mostly Blogger image CDN URLs); those image assets need a separate availability audit. Network access was unavailable during this code audit, so no live image URL checks or browser runtime tests are claimed.
