@@ -17,7 +17,7 @@ The file has two major JavaScript scopes:
 
 The extension IIFE is **not an independent module**. Its local scope prevents its helpers from leaking globally; it does not remove its dependencies on core variables, functions, DOM nodes, or lifecycle hooks.
 
-The standalone app HTML files are fetched by the room and mounted into iframes. They have separate UI documents, but the current `srcdoc` frames are not sandboxed and inherit the room origin. Treat them as trusted room-origin code, not as security-isolated third-party applications.
+The standalone app HTML files are loaded through direct same-origin iframe navigation. Each has its own document and relative resource base; they are not injected through `srcdoc`. The pages still share the room's origin, so treat them as trusted first-party code rather than security-isolated third-party applications.
 
 ## 2. High-level dependency map
 
