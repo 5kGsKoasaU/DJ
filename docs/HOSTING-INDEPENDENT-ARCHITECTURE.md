@@ -140,7 +140,121 @@ A first source scan of the current room and three app pages found:
 
 The initial scan also found `postMessage` use in all four runtime documents and localStorage use in the room, music player, and UFO catcher. This is only a first-pass count, not a complete message-contract or storage-key inventory. Exact message names/payloads, all storage keys/schemas, dynamic URL construction, CSS URLs, and third-party service dependencies remain to be documented.
 
-**Current Phase 1 status:** in progress. No runtime URLs or application code have been changed as part of this scan.
+**Detailed dependency inventory — 2026-12-13 (source review pass 2)**
+
+The following is a source-level inventory from the current default-branch files. Line numbers refer to the versions listed here and will need refreshing after edits:
+
+| File | Blob SHA reviewed |
+|---|---|
+| `references/ROOM.html` | `ee1e6db998a5bf660e9a1f545299787b9bbde676` |
+| `pages/music-player.html` | `f731407cb1109505521147addfc2930830167e0f` |
+| `pages/ufo-catcher.html` | `c9adffbbe8eb23add8e3b0be37c147d25bfc13cf` |
+| `pages/dress-up.html` | `b3bd1404d7403e011938c71d7cd4c75d9c927903` |
+| `references/MAIN.html` | `8bb5fd2f5fdb30987938b30a5cd8caf09edd6d3a` |
+
+#### A. Project-owned runtime URLs
+
+These are the 12 raw-GitHub references in the room, plus the app-page references. They are the first targets for portability work; do not replace them until the path strategy is chosen.
+
+| Current source | Location | Resource | Treatment |
+|---|---:|---|---|
+| Room | 1701 | `assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a` | Relative project asset |
+| Room | 4084 | `pages/dress-up.html` | Prefer direct same-origin iframe URL rather than fetching HTML into `srcdoc` |
+| Room | 4092 | `data/images/gft.json` | Relative project data; shared with UFO game |
+| Room | 4095 | `pages/ufo-catcher.html` | Prefer direct same-origin iframe URL rather than fetching HTML into `srcdoc` |
+| Room | 4282 | `pages/music-player.html` | Prefer direct same-origin iframe URL rather than fetching HTML into `srcdoc` |
+| Room | 4283 | `data/playlists/jp-song-catalog.json` | Relative project data |
+| Room | 8233 | `data/images/artrepo.json` | Relative project data |
+| Room | 8359, 8408 | `assets/audio/ukulele/uk1.m4a` | Relative project asset; same URL appears in initial source and error fallback |
+| Room | 8599 | `data/images/oshirepo.json` | Relative project data |
+| Room | 8608 | `data/playlists/livestream.json` | Relative project data |
+| Room | 8925 | `data/playlists/utbep.json` | Relative project data |
+| Music player | 1691 | `data/playlists/` base URL | Replace with a path resolved from the app document, not a hardcoded host |
+| Music player | 2046 | `assets/audio/smule/` plus mapped filenames | Relative project asset path |
+| UFO catcher | 1681 | `assets/audio/bgm/nocturneop9no2chopin8bitclassics .m4a` | Relative project asset; preserve the existing encoded space in the filename |
+| UFO catcher | 1895 | `data/images/gft.json` | Relative project data; same catalogue used by room |
+
+The music player's playlist base currently loads these JSON files: `smule-catalog.json`, `albums.json`, `spotifywrapped.json`, `JPtop100.json`, `uploader-romaji.json`, `title-romaji.json`, `jp-song-unavailable-resolved.json`, `jp-song-unavailable-active.json`, and `jp-song-catalog.json`.
+
+Other URLs are genuine external integrations rather than project-host dependencies: Google Fonts; YouTube watch/embed/thumbnail/iframe API; YouTube no-cookie embeds; Twitch player; Open-Meteo weather API; YouTube Data API v3; TheAudioDB artist/album artwork lookup; StreamAudio radio stream; user-supplied image URLs; and the image URLs stored in project JSON catalogues. Keep these classified separately. Some may fail due to API keys, browser restrictions, ad blockers, embed permissions, or provider policy even when DJ is hosted correctly.
+
+#### B. Room ↔ mini-app message contracts
+
+The room checks `event.source` against the specific iframe's `contentWindow` before handling messages. Mini-apps check that the sender is `window.parent`. Messages currently use target origin `*`; the source-window checks are the actual sender filter. Once all pages are served from the same origin, consider using an explicit origin where practical, but preserve the message names and payloads during the first port.
+
+| Direction | Message | Payload / effect |
+|---|---|---|
+| Music player → room | `musicReady` | No required payload; readiness handshake |
+| Room → music player | `musicGetLikeState` | `id`; request current liked state |
+| Music player → room | `musicLikeState` | `id`, `liked` |
+| Room → music player | `musicToggleLike` | `id`, `title`, `uploader` |
+| Room → music player | `musicRefreshLikes` | No required payload; reload app library |
+| Room → music player | `musicOpenUploader` | `uploader` |
+| Room → music player | `musicRoomState` | Playback state: `playing`, `queue`, `index`, `status`, `hasQueue`, `titles`, `uploaders`, `sources`, `songIds` |
+| Music player → room | `musicPlay` | Playback request; room handler passes the complete message to `startRoomMusicPlayback(data)` |
+| Music player → room | `musicStop`, `musicPrevious`, `musicNext`, `musicToggle` | No additional payload required |
+| Music player → room | `closeMusicPlayer` | Close the room app window |
+| Dress-up → room | `dressUpReady` | `outfit` |
+| Room → dress-up | `dressUpState` | `outfit` |
+| Dress-up → room | `dressUpApplyOutfit` | `outfit` |
+| Dress-up → room | `closeDressUp` | Close the room app window |
+| UFO catcher → room | `ufoReady` | `catalogOk`, `catalogCount` |
+| Room → UFO catcher | `roomPrizeAlbumSync` | `prizes` array |
+| Room → UFO catcher | `roomOpenScrapbook` | No additional payload; opens scrapbook-only mode |
+| UFO catcher → room | `prizeAlbumUpdated` | `prizes` array |
+| UFO catcher → room | `closeUfo` | Close the room app window |
+
+YouTube iframe API messages (JSON strings such as `command/setVolume` and `command/playVideo`) are a separate provider protocol, not part of the DJ mini-app message contract.
+
+#### C. Browser storage inventory
+
+The room and UFO game intentionally share the prize-album key. The music player owns a separate library key family. Keep every key and its serialized shape stable during migration; a domain change will still create a separate browser-storage origin and therefore requires export/import or an explicit migration path.
+
+| Owner | Key | Stored value / role |
+|---|---|---|
+| Room | `danjoshiRoom.v1` | Main room state JSON; includes room state, audio preferences and `layoutVersion: 2` |
+| Room | `danjoshiRoom.v1.deskNotes` | Plain-text desk notes |
+| Room | `danjoshiRoom.v1.deskTasks` | JSON array of task objects; accepted entries have string `text`, capped at 100 |
+| Room | `danjoshiRoom.v1.buildPresets` | JSON array of named room presets, including room state and selected local data |
+| Room | `danjoshiRoom.v1.posterDesigns.v1` | JSON poster-design data |
+| Room | `danjoshiRoom.v1.artFrameUrl` | Selected artwork URL |
+| Room | `danjoshiRoom.v1.artPersonalUrls` | JSON array of user-added artwork URLs, capped at 100 |
+| Room | `danjoshiRoom.v1.oshiStandeeUrls` | JSON array of standee URL slots |
+| Room | `danjoshiRoom.v1.oshiPersonalUrls` | JSON array of user-added standee URLs, capped at 100 |
+| Room | `danjoshiRoom.v1.mediaVolumes.v1` | JSON object currently saved as `{ shared: number }` |
+| Room | `danjoshiRoom.v1.mediaMuted.v1` | String boolean |
+| Room | `danjoshiRoom.v1.audioNormalization.v1` | One-time migration marker; string `done` |
+| Room | `danjoshiRoom.v1.hourlyChime` | String boolean |
+| Room | `danjoshiRoom.v1.mealCheckins` | JSON object keyed by local-day/meal check-in |
+| Room | `danjoshiRoom.v1.youtube-channel.<handle>` | JSON cache `{ time, channelId }`, one-day freshness |
+| Room | `danjoshiRoom.v1.youtube-live.<channelId>` | JSON cache `{ time, videoId }`, bounded by live lookup cache policy |
+| Room + UFO catcher | `danjoshiRoom.ufoPrizeAlbum.v1` | JSON array of unlocked prize records; validated against `gft.json` |
+| Room | `danjoshiMusicLibraryV1` | Music-player library JSON (likes, recents, legacy playlists and related user library data) |
+| Music player | `danjoshiWrappedArtistImagesV1` | JSON object of cached artist artwork |
+| Music player | `danjoshiWrappedAlbumImagesV1` | JSON object of cached album artwork |
+| Music player | `jpSongUnavailableNotesV1` | JSON object of user-authored unavailable-song notes |
+
+No IndexedDB or sessionStorage use was found in these four runtime documents in this pass. The room also has an in-memory prize-message cache; it is not a persistent storage key. The room's build preset snapshots include several other local keys, listed above, so those values must be included in any preset/export compatibility review.
+
+#### D. iframe lifecycle and the important `srcdoc` path issue
+
+The shared launcher creates a plain iframe (autoplay permission, strict-origin referrer policy, eager load, no scrolling). On close it navigates the frame to `about:blank`, removes it, and clears the viewport. The room separately manages open/close state, abort controllers, request counters, and 18-second readiness timeouts.
+
+Music player and dress-up: the room fetches the full HTML from raw GitHub, validates a few marker strings, then assigns the result to `iframe.srcdoc`. UFO catcher follows the same pattern, with an optional Blogger-page fallback currently set to an empty string. The UFO page also has its own prize-catalogue load before launch; the room separately loads the same catalogue for the bookshelf.
+
+**Path hazard:** a document loaded through `srcdoc` does not automatically use the fetched file's raw-GitHub URL as its base URL. Relative URLs inside the injected document resolve relative to the embedding document's base (unless the HTML supplies a `<base>`). A simple replacement of raw-GitHub asset URLs with `../assets/...` inside these fetched pages would therefore be unsafe. The cleanest candidate is to load the same-origin page directly using `iframe.src` (e.g. `pages/music-player.html`) and keep the existing readiness/message lifecycle. Validate that same-origin direct iframe loading preserves styling, app state, focus, audio arbitration, and message source checks before removing the fetch/validation path. If `srcdoc` is retained, it needs a deliberate base-URL strategy and a test for every nested asset/data request.
+
+#### E. Blogger coupling and other portability observations
+
+- `references/MAIN.html` is unambiguously a Blogger theme: Blogger XML namespaces/template expressions (`b:`, `data:`, `expr:`), Blogger comment editor/action iframes, Blogger resource URLs, blog-feed usage, and the Blogger domain appear throughout. It remains reference/deployment material, not a file to transplant into the portable app.
+- The four runtime documents do not contain direct Blogger-domain literals in this scan. The room does contain one comment describing a Blogger fallback for UFO catcher, but the fallback URL is currently blank. This is not proof that no runtime behaviour depends on Blogger-hosted assets: inspect the JSON image URLs and room-specific selectors/layout before declaring the runtime fully independent.
+- The room's artwork thumbnail helper contains a comment about normalizing Blogger image URL formats. User-supplied and catalogued Blogger-hosted images may continue to load as external images, but the portable app must not require Blogger to serve its own HTML or application code.
+- The room uses a hardcoded Jakarta coordinate in its Open-Meteo URL; this is a product/configuration choice rather than a hosting dependency, but should be reviewed separately before calling weather behaviour portable/personalizable.
+- No relative `src=`/`href=` project file references or CSS `url(...)` asset declarations were found in the three mini-app documents during this scan. The room constructs most images and media URLs in JavaScript. This is a source scan, not a browser network trace.
+
+**Remaining Phase 1 checks:** inspect all CSS declarations and dynamically assembled asset paths more systematically; enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; inspect JSON files for Blogger-hosted media URLs and third-party dependencies; verify YouTube API-key handling; and test direct same-origin iframe loading under a local static server. Do not mark Phase 1 complete until these checks are addressed.
+
+**Current Phase 1 status:** in progress. This source-level inventory is substantially more detailed, but runtime/browser verification and the remaining checks listed above are still outstanding. No runtime URLs or application code have been changed.
 
 **Exit gate:** Every essential runtime dependency has an owner, a portability treatment, and a way to verify it.
 
