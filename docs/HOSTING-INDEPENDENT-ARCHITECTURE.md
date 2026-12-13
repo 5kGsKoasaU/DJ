@@ -469,10 +469,10 @@ The portable version is not ready to replace the Blogger entry point until all e
 
 ## Repository JSON loading across Blogger and standalone pages
 
-The media/data JSON files are stored in the repository under `data/`. The standalone room at `pages/room.html` now uses document-relative paths (`../data/`, `../assets/`, and sibling mini-app filenames) and does not retry against GitHub or Blogger-specific URLs. The Blogger copy and two mini-app pages still retain a raw-GitHub fallback for cases where their relative paths cannot resolve in a Blogger-pasted deployment.
+The media/data JSON files are stored in the repository under `data/`. The standalone room at `pages/room.html` now uses document-relative paths (`../data/`, `../assets/`, and sibling mini-app filenames) and does not retry against GitHub or Blogger-specific URLs. The two mini-app pages still retain raw-GitHub JSON fallbacks for cases where their relative data paths cannot resolve in a Blogger-pasted deployment. The Blogger wrapper separately fetches the standalone HTML documents from GitHub.
 
 The fallback is currently implemented in:
-- `index-blogger.html`: compact Blogger wrapper that fetches the room/UFO standalone pages from GitHub and injects a `/pages/` base URL.
+- `pages/music-player.html` and `pages/ufo-catcher.html`: app-specific JSON loaders for their playlist/catalogue data.
 - `pages/music-player.html`: the common `getJson()` loader used by the music-player playlist/catalogue JSON files.
 - `pages/ufo-catcher.html`: the prize catalogue loader used when the arcade is opened on its own.
 
@@ -514,3 +514,12 @@ This checkpoint is a source-level cleanup, not a browser-verified regression pas
 - [x] Updated root `index.html` to redirect to `pages/room.html`.
 - [x] Updated the README, room module/dependency docs, hosting architecture, and Blogger source note.
 - [ ] Re-test the moved room through the local HTTP server. Previous smoke tests were performed before this move and do not verify the new paths.
+
+
+**Blogger wrapper correction — 2026-12-13**
+
+- [x] Replaced the oversized duplicated-room version of `index-blogger.html` with a compact wrapper based on `references/SWITCH1123-1817.html`.
+- [x] Added DAN/UFO switching through one iframe, canonical raw-GitHub URLs for `pages/room.html` and `pages/ufo-catcher.html`, and a dynamic `<base>` element so fetched pages resolve `../assets/`, `../data/`, and sibling mini-app paths correctly.
+- [x] Retained the reference file's local/GitHub testing toggle and viewport/fullscreen bridge.
+- [x] Checked the wrapper script for JavaScript syntax; this does not replace testing the snippet inside Blogger.
+- [ ] Test the wrapper locally in both LOCAL and GITHUB modes, then test the copied snippet in an actual Blogger page.
