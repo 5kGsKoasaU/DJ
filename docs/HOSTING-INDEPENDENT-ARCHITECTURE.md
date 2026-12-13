@@ -523,3 +523,11 @@ This checkpoint is a source-level cleanup, not a browser-verified regression pas
 - [x] Retained the reference file's local/GitHub testing toggle and viewport/fullscreen bridge.
 - [x] Checked the wrapper script for JavaScript syntax; this does not replace testing the snippet inside Blogger.
 - [ ] Test the wrapper locally in both LOCAL and GITHUB modes, then test the copied snippet in an actual Blogger page.
+
+
+**Blogger wrapper simplification — 2026-12-13**
+
+- [x] Removed the local/GitHub mode toggle and all source-diagnostic UI from `index-blogger.html`.
+- [x] Removed local-mode storage and local-file fallback logic. The wrapper now always fetches the canonical `pages/room.html` and `pages/ufo-catcher.html` documents from the repository.
+- [x] Kept the functional DAN/UFO scene switcher, one iframe, dynamic base-URL injection for relative assets/data/sibling pages, viewport synchronization, fullscreen bridge, and UFO close message handling.
+- [x] Checked the wrapper script syntax and scanned for local-mode/debug-control remnants. Browser testing in Blogger is still required.
