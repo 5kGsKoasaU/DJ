@@ -4662,14 +4662,19 @@
   }
   function playRoomMusicTrack(index) {
     if (!Number.isInteger(index) || index < 0 || index >= roomMusicQueue.length || !roomMusicPlayer) return;
+    if (!requestBackgroundMedia('record', 'Record Player')) return;
+    roomMusicInterrupted = false;
+    claimBackgroundMedia('record');
     roomMusicIndex = index;
     updateRoomMusicUploaderOption();
-    roomMusicPlaying = true;
+    roomMusicPlaying = false;
     setRoomMusicStatus('NOW PLAYING: ' + (roomMusicTitles[roomMusicIndex] || 'UNKNOWN SONG'));
     try {
       showRoomMusicBlackTransition();
       loadRoomMusicQueueItem(roomMusicPlayer);
     } catch (error) {
+      roomMusicPlaying = false;
+      releaseBackgroundMedia('record');
       setRoomMusicStatus('Could not change tracks: ' + (error.message || String(error)));
     }
   }
