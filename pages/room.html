@@ -5252,6 +5252,12 @@
               roomMusicPlaying=true;
               setRoomMusicStatus('NOW PLAYING: '+(roomMusicTitles[roomMusicIndex]||'UNKNOWN SONG'));
             } else if (event.data === 2) {
+              // YouTube can deliver a delayed PAUSED event from the previous
+              // video after loadVideoById() has already started the next one.
+              // Only treat it as a real pause if the player is still paused now.
+              let currentPlayerState = null;
+              try { currentPlayerState = event.target.getPlayerState(); } catch (_) { }
+              if (currentPlayerState !== null && currentPlayerState !== 2) return;
               roomMusicPlaying=false;
               releaseBackgroundMedia('record');
               if (!roomMusicTransitionPending) showRoomMusicPausedTransition();
