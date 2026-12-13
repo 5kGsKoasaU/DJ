@@ -1,6 +1,6 @@
 # DJ Hosting-Independent Migration Plan
 
-**Status:** Active migration; the independent room copy has been created, but portability changes and browser verification are not yet complete.  
+**Status:** Active migration; the independent room and mini-apps have passed initial user-reported localhost smoke tests. Broader portability and acceptance checks remain.  
 **Repository:** `5kGsKoasaU/DJ`  
 **Last reviewed:** 2026-12-13
 
@@ -42,7 +42,7 @@ The default branch currently contains:
 | `assets/` | Audio and other static assets | Keep assets local to the project with stable relative paths. |
 | `scripts/`, `tests/`, `.github/workflows/` | Data generation and repository checks | Keep development/maintenance tooling separate from browser runtime. |
 
-There is currently no root `index.html` or `index-blogger.html`. Root `room.html` now exists as the independent working copy; it has not yet passed browser verification. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
+Root `index.html` now exists as a minimal redirect to `room.html`. Root `room.html` is the independent working copy and has passed an initial user-reported localhost smoke test, along with direct and room-embedded mini-app smoke tests. `index-blogger.html` has not been created. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
 
 ## 3. Target layout
 
@@ -71,13 +71,13 @@ DJ/
 
 ### Entry point
 
-`index.html` is the platform-independent front door. It should be a small, intentional user-facing landing page that gives visitors a clear way into DJ. It must not contain a second implementation of any app.
+`index.html` is the platform-independent root entry point. It immediately redirects to `room.html`; it is not a separate welcome screen or app menu. `room.html` remains the actual room application page. This follows the normal static-site convention that the root URL opens `index.html`.
 
-`index-blogger.html` is a separate Blogger-adjusted presentation of that same front door. It is maintained in the repository as the source to copy into a Blogger static page's HTML editor; it is not intended to be a second application or necessarily a page served from the repository. Blogger's existing site theme and its limited page-layout/styling control require adjustments to the entry-page markup and presentation. The Blogger version may use different resource/navigation URLs or embedding/layout techniques where required by that environment, but it must launch the same shared `room.html` and `pages/*.html` implementations and use the same project data/assets. Do not duplicate the room or mini-app code.
+A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. If we retain a repository source such as `index-blogger.html`, it should contain only the Blogger-specific launch/presentation needed by the existing Blogger site and must lead to the same shared application implementation. Do not duplicate the room or mini-app code.
 
-The two entry points will be selected explicitly: the normal static-host/local entry is `index.html`, while the Blogger page uses the copied `index-blogger.html` content. Do not rely on hostname auto-detection; Blogger custom domains, embedding, and local previews make environment detection an unreliable substitute for an intentionally tailored entry point. Keep the shared application unaware of which entry point launched it.
+The standard static-host/local root uses `index.html` and redirects to `room.html`. The existing Blogger deployment remains a separate integration and fallback; it does not need to use the standard root entry point. Do not rely on hostname auto-detection. Keep the shared application unaware of which entry point launched it.
 
-Do **not** copy diagnostic/testing buttons from historical switcher or prototype files into the production landing page. Those controls were development utilities, not desired user-facing navigation. Use the old file only as a reference for any useful layout or navigation behaviour; do not treat its test controls or implementation as requirements. The landing page's final visual design and whether it opens on a welcome screen or enters the room should be decided separately.
+Do **not** copy diagnostic/testing buttons from historical switcher or prototype files into the production landing page. Those controls were development utilities, not desired user-facing navigation. Use the old file only as a reference for any useful layout or navigation behaviour; do not treat its test controls or implementation as requirements. The standard root entry is intentionally a direct redirect into the room; no welcome screen or extra navigation step.
 
 ### Independent room
 
@@ -96,9 +96,9 @@ Keep the existing three pages in `pages/`. Each page must detect whether it is r
 | Blogger | Keep as a working fallback/reference during migration. It is not the architecture the independent app should depend on. |
 | GitHub | Source repository, not automatically the production host. |
 | Hosting | Any compatible static host or local static server; free hosting is optional, not a dependency. |
-| Entry points | Two thin presentations: root `index.html` for ordinary static hosting/local use, and repository-maintained `index-blogger.html` copied into a Blogger static page. No duplicated application implementations. |
+| Entry points | Root `index.html` immediately redirects to `room.html` for ordinary static hosting/local use. Blogger remains a separate deployment integration; add a Blogger-specific source file only if the existing Blogger page needs one. No duplicated application implementations. |
 | Blogger integration | Explicit Blogger-specific entry markup/presentation because the existing Blogger theme and page limitations require adjustments; no hostname auto-detection. |
-| Navigation | Both entry points lead to the same `room.html` and existing `pages/*.html` mini-apps; user-facing navigation only, no diagnostic/testing controls. Blogger URLs must be valid from the Blogger page context. |
+| Navigation | The standard root opens `room.html` directly. Existing Blogger navigation must reach the same room/app implementation with Blogger-valid URLs; no diagnostic/testing controls. |
 | UFO catcher | One implementation; embedded and standalone modes. |
 | Music player and dress-up | Same principle: one implementation, direct and room-hosted modes. |
 | Room modules | Keep the separate gradual module-extraction plan. Do not combine a large room rewrite with the first portability milestone. |
@@ -369,15 +369,12 @@ For each app, test both direct navigation and room embedding.
 
 ### Phase 5 — Add the application entrances
 
-- [ ] Add root `index.html` as the platform-independent landing page with links to the room and mini-apps.
-- [ ] Add `index-blogger.html` as the Blogger-adjusted source/template, intended to be copied into a Blogger static page's HTML editor.
-- [ ] Keep the two entry pages aligned in purpose and core navigation, while allowing Blogger-specific markup, styling and URL adjustments.
-- [ ] Do not use hostname auto-detection as the primary mechanism for choosing the presentation.
-- [ ] Ensure both entry points launch the same shared room and mini-app implementations; do not fork app code.
-- [ ] Decide whether each landing page is a simple menu or enters the room immediately; do not make this decision by silently redirecting users.
-- [ ] Check navigation from the static-host root, Blogger page context, room, and nested app pages.
-- [ ] Ensure refresh, back/forward navigation, and opening an app in a new tab behave sensibly.
-- [ ] Verify Blogger-version URLs from the actual Blogger static page context; repository-relative paths must not be assumed to work after copy-paste.
+- [x] Add root `index.html` as a minimal redirect to `room.html` (browser verification still pending).
+- [ ] Add a Blogger-specific launch source only if the existing Blogger deployment requires one; do not create a redundant second homepage by default.
+- [x] Decide that the standard root opens the room immediately, with no welcome screen or extra menu.
+- [ ] Verify the redirect from a local server and a static-host root, including deployment under a subpath.
+- [ ] Check refresh and back/forward behaviour after the redirect.
+- [ ] Confirm the existing Blogger entry continues to reach the intended room and assets.
 
 **Exit gate:** Visitors can enter DJ through either the standard static-host entry or the Blogger page, and both reach the same application implementation.
 
@@ -431,8 +428,8 @@ Only after the regular browser app is stable:
 
 The portable version is not ready to replace the Blogger entry point until all essential items are checked:
 
-- [ ] Root `index.html` opens the application on a static host.
-- [ ] `index-blogger.html` content can be pasted into a Blogger static page and its links/resources work within the Blogger theme/layout.
+- [ ] Root `index.html` redirects to `room.html` on a static host, including when deployed under a subpath.
+- [ ] Existing Blogger entry continues to launch the intended room and assets.
 - [ ] The room runs without Blogger theme markup, widgets, or page wrappers.
 - [ ] Essential project-owned assets/data do not rely on Blogger or hardcoded GitHub raw URLs.
 - [ ] Paths work from root and nested pages, including a deployment under a subpath.
