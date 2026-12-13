@@ -4081,7 +4081,7 @@
   let dressUpOpen = false, dressUpFrame = null, dressUpReady = false;
   let dressUpReadyTimer = null, dressUpFetchController = null, dressUpLoadRequest = 0;
   let dressUpInterruptedMediaKeys = [], dressUpShouldResumeBgm = false;
-  const DRESS_UP_RAW_HTML_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/pages/dress-up.html';
+  const DRESS_UP_PAGE_URL = 'pages/dress-up.html';
   const DRESS_UP_READY_TIMEOUT_MS = 18000;
   let ufoLoading = false;
   let ufoLoadRequest = 0;
@@ -4092,13 +4092,13 @@
   const UFO_PRIZE_JSON_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/images/gft.json';
   // The arcade is a normal .html file stored in the DJ repository (NOT GitHub Pages).
   // The room fetches its text and mounts it in iframe.srcdoc, preserving the game's isolation.
-  const UFO_GAME_RAW_HTML_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/pages/ufo-catcher.html';
+  const UFO_GAME_PAGE_URL = 'pages/ufo-catcher.html';
   // Optional fallback: a published Blogger Page containing the same standalone game.
   // Leave blank unless you publish a Blogger fallback page.
   const UFO_GAME_BLOGGER_FALLBACK_URL = '';
   const UFO_GAME_READY_TIMEOUT_MS = 18000;
   const UFO_GAME_SOURCES = [
-    { type: 'raw-html', url: UFO_GAME_RAW_HTML_URL },
+    { type: 'page', url: UFO_GAME_PAGE_URL },
     ...(UFO_GAME_BLOGGER_FALLBACK_URL ? [{ type: 'page', url: UFO_GAME_BLOGGER_FALLBACK_URL }] : [])
   ];
   let roomPrizeCatalog = [];
@@ -4197,31 +4197,9 @@
       return;
     }
 
-    const controller = new AbortController();
-    ufoFetchController = controller;
-    fetch(source.url, { cache: 'no-cache', mode: 'cors', signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`ufo-catcher.html request failed (${response.status})`);
-        return response.text();
-      })
-      .then((html) => {
-        if (!ufoOpen || !ufoFrame || controller.signal.aborted || ufoFetchController !== controller) return;
-        // Guard against uploading the wrong file or a GitHub 404/error page.
-        if (!/<!doctype\s+html/i.test(html) || !html.includes('id="arcadeStage"') || !html.includes('id="ufoCanvas"')) {
-          throw new Error('The fetched file is not the expected standalone UFO catcher HTML.');
-        }
-        ufoFetchController = null;
-        // srcdoc runs the fetched page in an isolated iframe while inheriting the room's origin.
-        // This keeps game logic separate but lets the room and game exchange prize progress safely.
-        ufoFrame.srcdoc = html;
-      })
-      .catch((error) => {
-        if (controller.signal.aborted || !ufoOpen) return;
-        console.error('Could not fetch standalone UFO catcher HTML:', error);
-        clearUfoReadyTimer();
-        if (index + 1 < UFO_GAME_SOURCES.length) loadUfoGameSource(index + 1);
-        else showUfoLoadError('CANNOT FETCH ufo-catcher.html FROM GITHUB RAW. CHECK THE FILE NAME, PUBLIC REPOSITORY, AND gft.json URL.');
-      });
+    // Load the app as a real same-origin page. Its own relative assets now resolve
+    // from /pages/ rather than from the room document or an injected srcdoc.
+    ufoFrame.src = source.url;
   }
 
   const ufoRoomApp = registerRoomApp('ufoCatcher', {
@@ -4279,7 +4257,7 @@
   const musicPlayerOverlay = $('#musicPlayerOverlay');
   const musicPlayerViewport = $('#musicPlayerViewport');
   const musicPlayerWindowClose = $('#musicPlayerWindowClose');
-  const MUSIC_PLAYER_RAW_HTML_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/pages/music-player.html';
+  const MUSIC_PLAYER_PAGE_URL = 'pages/music-player.html';
   const JP_SONG_CATALOG_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/data/playlists/jp-song-catalog.json';
   let musicPlayerFrame = null, musicPlayerOpen = false, musicPlayerReady = false;
   let musicPlayerLoadRequest = 0, musicPlayerFetchController = null, musicPlayerReadyTimer = null;
@@ -5388,24 +5366,13 @@
   function loadMusicPlayerPage(request) {
     clearMusicPlayerReadyTimer();
     if (musicPlayerFetchController) { try { musicPlayerFetchController.abort(); } catch (_) { } }
-    const controller = new AbortController(); musicPlayerFetchController = controller;
     musicPlayerReadyTimer = setTimeout(() => {
       if (musicPlayerOpen && !musicPlayerReady && request === musicPlayerLoadRequest) {
         showMusicPlayerLoadError('THE MUSIC PLAYER DID NOT FINISH INITIALIZING. CHECK pages/music-player.html AND YOUR CONNECTION.');
       }
     }, MUSIC_PLAYER_READY_TIMEOUT_MS);
-    fetch(MUSIC_PLAYER_RAW_HTML_URL, { cache:'no-cache', mode:'cors', signal:controller.signal })
-      .then(response => { if (!response.ok) throw new Error('music-player.html request failed (' + response.status + ')'); return response.text(); })
-      .then(html => {
-        if (!musicPlayerOpen || request !== musicPlayerLoadRequest || controller.signal.aborted || !musicPlayerFrame) return;
-        if (!html.toLowerCase().includes('<!doctype html') || !html.includes('musicReady') || !html.includes('musicPlay') || !html.includes('JP SONG ARCHIVE')) throw new Error('Unexpected standalone Music Player HTML.');
-        musicPlayerFetchController = null; musicPlayerFrame.srcdoc = html;
-      })
-      .catch(error => {
-        if (controller.signal.aborted || !musicPlayerOpen || request !== musicPlayerLoadRequest) return;
-        console.error('Could not fetch standalone Music Player HTML:', error);
-        showMusicPlayerLoadError('CANNOT LOAD pages/music-player.html FROM GITHUB RAW. CHECK THAT THE FILE IS COMMITTED TO THE DJ REPOSITORY.');
-      });
+    // Direct same-origin navigation keeps the page's own relative data and asset paths intact.
+    musicPlayerFrame.src = MUSIC_PLAYER_PAGE_URL;
   }
   const musicPlayerRoomApp = registerRoomApp('musicPlayer', {
     overlay: musicPlayerOverlay, viewport: musicPlayerViewport, closeButton: musicPlayerWindowClose, dismissAttribute: 'data-music-dismiss',
@@ -5517,32 +5484,13 @@
     clearDressUpReadyTimer();
     if (dressUpFetchController) { try { dressUpFetchController.abort(); } catch (_) { } dressUpFetchController = null; }
     dressUpReady = false;
-    const controller = new AbortController();
-    dressUpFetchController = controller;
     dressUpReadyTimer = setTimeout(() => {
       if (dressUpOpen && !dressUpReady && request === dressUpLoadRequest) {
-        showDressUpLoadError('THE WARDROBE STUDIO DID NOT FINISH LOADING. CHECK THE RAW dress-up.html FILE AND YOUR CONNECTION.');
+        showDressUpLoadError('THE WARDROBE STUDIO DID NOT FINISH LOADING. CHECK pages/dress-up.html AND YOUR CONNECTION.');
       }
     }, DRESS_UP_READY_TIMEOUT_MS);
-
-    fetch(DRESS_UP_RAW_HTML_URL, { cache: 'no-cache', mode: 'cors', signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`dress-up.html request failed (${response.status})`);
-        return response.text();
-      })
-      .then((html) => {
-        if (!dressUpOpen || request !== dressUpLoadRequest || controller.signal.aborted || !dressUpFrame) return;
-        if (!/<!doctype\s+html/i.test(html) || !html.includes('id="avatar"') || !html.includes('dressUpReady') || !html.includes('dressUpApplyOutfit')) {
-          throw new Error('The fetched file is not the expected standalone dress-up game HTML.');
-        }
-        dressUpFetchController = null;
-        dressUpFrame.srcdoc = html;
-      })
-      .catch((error) => {
-        if (controller.signal.aborted || !dressUpOpen || request !== dressUpLoadRequest) return;
-        console.error('Could not fetch standalone dress-up HTML:', error);
-        showDressUpLoadError('CANNOT LOAD dress-up.html FROM GITHUB RAW. CHECK THAT THE FILE IS COMMITTED TO THE DJ REPOSITORY.');
-      });
+    // Direct same-origin navigation preserves the app's own document URL and origin.
+    dressUpFrame.src = DRESS_UP_PAGE_URL;
   }
 
   const dressUpRoomApp = registerRoomApp('dressUp', {
