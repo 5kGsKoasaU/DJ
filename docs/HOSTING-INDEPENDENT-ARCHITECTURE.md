@@ -520,7 +520,7 @@ This checkpoint is a source-level cleanup, not a browser-verified regression pas
 
 - [x] Replaced the oversized duplicated-room version of `index-blogger.html` with a compact wrapper based on `references/SWITCH1123-1817.html`.
 - [x] Added DAN/UFO switching through one iframe, canonical raw-GitHub URLs for `pages/room.html` and `pages/ufo-catcher.html`, and a dynamic `<base>` element so fetched pages resolve `../assets/`, `../data/`, and sibling mini-app paths correctly.
-- [x] Retained the reference file's local/GitHub testing toggle and viewport/fullscreen bridge.
+- [x] Initially retained the reference file's local/GitHub testing toggle and viewport/fullscreen bridge; the local-testing controls were subsequently removed in the Blogger wrapper simplification checkpoint below.
 - [x] Checked the wrapper script for JavaScript syntax; this does not replace testing the snippet inside Blogger.
 - [ ] Test the wrapper locally in both LOCAL and GITHUB modes, then test the copied snippet in an actual Blogger page.
 
