@@ -2122,7 +2122,7 @@ button.px:disabled {
   }
   function getJson(url){
     var repoPath=String(url).replace(/^(?:\.\.\/)+/,'').replace(/^\/+/, '').split('?')[0];
-    var urls=[url,'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/'+repoPath];
+    var urls=[url,'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/'+repoPath];
     var attempt=function(index,lastError){
       if(index>=urls.length)return Promise.reject(lastError||Error('Could not load repository JSON: '+url));
       return fetch(urls[index],{cache:'no-store'}).then(function(response){
