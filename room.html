@@ -1698,7 +1698,7 @@
   const TRACKS = [
     {
       label: 'Gymnop\u00e9die No. 1 (Satie) - arr. 8-BIT CLASSICS',
-      url: 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a'
+      url: 'assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a'
     },
   ];
 
@@ -4089,7 +4089,7 @@
   let ufoReadyTimer = null;
   let ufoFetchController = null;
   // Public prize catalogue shared by the room bookshelf and separate arcade HTML.
-  const UFO_PRIZE_JSON_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/images/gft.json';
+  const UFO_PRIZE_JSON_URL = 'data/images/gft.json';
   // The arcade is a normal .html file stored in the DJ repository (NOT GitHub Pages).
   // The room fetches its text and mounts it in iframe.srcdoc, preserving the game's isolation.
   const UFO_GAME_PAGE_URL = 'pages/ufo-catcher.html';
@@ -4258,7 +4258,7 @@
   const musicPlayerViewport = $('#musicPlayerViewport');
   const musicPlayerWindowClose = $('#musicPlayerWindowClose');
   const MUSIC_PLAYER_PAGE_URL = 'pages/music-player.html';
-  const JP_SONG_CATALOG_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/data/playlists/jp-song-catalog.json';
+  const JP_SONG_CATALOG_URL = 'data/playlists/jp-song-catalog.json';
   let musicPlayerFrame = null, musicPlayerOpen = false, musicPlayerReady = false;
   let musicPlayerLoadRequest = 0, musicPlayerFetchController = null, musicPlayerReadyTimer = null;
   const MUSIC_PLAYER_READY_TIMEOUT_MS = 18000;
@@ -8178,7 +8178,7 @@
     let currentArtFrameInstanceId = null;
     const getCurrentArtFrameUrl = () => currentArtFrameInstanceId ? (getPropInstance(currentArtFrameInstanceId)?.imageUrl || '') : artFrameUrl;
     const setCurrentArtFrameUrl = (url) => { if (currentArtFrameInstanceId) { const copy = getPropInstance(currentArtFrameInstanceId); if (copy) copy.imageUrl = url; save(); renderPropInstance(copy); } else { artFrameUrl = url; try { localStorage.setItem(ART_FRAME_KEY, url); } catch (_) {} save(); renderProp(PROP_BY_ID.artFrame); } };
-    const ART_REPO_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/data/images/artrepo.json';
+    const ART_REPO_URL = 'data/images/artrepo.json';
     const ART_FRAME_KEY = STORE_KEY + '.artFrameUrl';
     const ART_PERSONAL_KEY = STORE_KEY + '.artPersonalUrls';
     let artPersonalUrls = []; let artGalleryTab = 'danjoshi';
@@ -8304,7 +8304,7 @@
     };
 
     // Let the NPC perform the supplied ukulele track with a small looping strum animation.
-    const ukuleleAudio = new Audio('https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/ukulele/uk1.m4a');
+    const ukuleleAudio = new Audio('assets/audio/ukulele/uk1.m4a');
     ukuleleAudio.preload = 'none';
     ukuleleAudio.volume = calibratedAudioVolume('ukulele', mediaVolumes.ukulele);
     let ukulelePlaybackRequest = 0;
@@ -8353,7 +8353,7 @@
         claimBackgroundMedia('ukulele');
         startAudio();
         // Force a fresh request so a previous failed/aborted attempt cannot leave a stale media state.
-        if (ukuleleAudio.error) { ukuleleAudio.src = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/ukulele/uk1.m4a'; ukuleleAudio.load(); }
+        if (ukuleleAudio.error) { ukuleleAudio.src = 'assets/audio/ukulele/uk1.m4a'; ukuleleAudio.load(); }
         await ukuleleAudio.play();
         if (request !== ukulelePlaybackRequest || ukuleleAudio.paused || roomAudioBlocked || ufoOpen) return;
         state.ukuleleLastPlayedMonth = currentMonth;
@@ -8544,7 +8544,7 @@
       applyAllMediaVolumes();
     });
     const STANDEE_URLS_KEY = STORE_KEY + '.oshiStandeeUrls';
-    const OSHI_REPO_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/data/images/oshirepo.json';
+    const OSHI_REPO_URL = 'data/images/oshirepo.json';
     const OSHI_PERSONAL_KEY = STORE_KEY + '.oshiPersonalUrls';
     let oshiStandeeUrls = ['']; let oshiRepoUrls=[]; let oshiPersonalUrls=[]; let oshiRepoLoading=false; let oshiRepoError=''; let oshiGalleryTab='danjoshi'; let oshiGalleryPage=0;
     const OSHI_GALLERY_PAGE_SIZE=8;
@@ -8553,7 +8553,7 @@
 
     // Livestream catalogue. Rank 1 is highest priority; disabled entries are ignored.
     // YouTube channel detection uses the free YouTube Data API search.list endpoint.
-    const LIVESTREAM_JSON_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/data/playlists/livestream.json';
+    const LIVESTREAM_JSON_URL = 'data/playlists/livestream.json';
     let livestreamItems = [];
     let livestreamChannelLinks = [];
     let livestreamAllEntries = [];
@@ -8870,7 +8870,7 @@
       return -1;
     }
 
-    const UNTALKATIVE_BUNNY_PLAYLIST_URL = 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/data/playlists/utbep.json';
+    const UNTALKATIVE_BUNNY_PLAYLIST_URL = 'data/playlists/utbep.json';
     let untalkativeBunnyPlaylistPromise = null;
 
     async function loadUntalkativeBunnyPlaylist() {
