@@ -555,3 +555,11 @@ This checkpoint is a source-level cleanup, not a browser-verified regression pas
 **Why this correction was needed:** a document loaded through `iframe.srcdoc` inherits the embedding Blogger page's origin. A `<base href="https://cdn.jsdelivr.net/...">` changes relative URL resolution, but it does not change that origin. Nested app pages loaded from jsDelivr were therefore cross-origin from the room document. Direct iframe navigation gives the room its actual jsDelivr origin, matching the nested app pages.
 
 This checkpoint supersedes the earlier Blogger-wrapper notes above that describe loading the room through `fetch()`, `srcdoc`, or dynamic base injection.
+
+
+**Blogger iframe-origin correction rollback — 2026-12-13**
+
+- The direct `iframe.src` experiment was reverted after the user reported that the hosted room document displayed as plain text and the room failed to load.
+- `index-blogger.html` has been restored to the prior fetch-and-`srcdoc` implementation (the room-only wrapper with CDN JSON/audio fallbacks). The prior implementation was known to load the room, although embedded app launching remained faulty.
+- The direct-navigation experiment is not an accepted solution. Do not reintroduce it without first verifying the CDN response's HTML MIME type and testing the actual Blogger page.
+- The earlier “Blogger iframe-origin correction” entry above describes an attempted change, not the current implementation; this rollback note supersedes it.
