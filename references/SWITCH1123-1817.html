@@ -1,0 +1,600 @@
+<div id="xq_91_z">
+  <div id="qm_58_n" role="navigation">
+    <button type="button" data-q_v="dan" aria-pressed="true">DAN</button>
+    <button type="button" data-q_v="ufo" aria-pressed="false">UFO</button>
+    <span id="pl_04_m" aria-live="polite"></span>
+  </div>
+
+  <!-- [LOCAL-TEST-START] -->
+  <div id="local_debug_bar">
+    <span id="local_source_label" aria-live="polite">SRC: —</span>
+    <button type="button" id="local_mode_toggle" aria-pressed="false">MODE: GITHUB</button>
+  </div>
+  <!-- [LOCAL-TEST-END] -->
+
+  <iframe id="kv_77_w" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
+</div>
+
+<style>
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    background: #14111f !important;
+  }
+
+  .site-header, header, footer, nav, aside,
+  .sidebar, #sidebar, .comments, #comments,
+  .Header, #header, .header-widget, .widget.Header,
+  #navbar-iframe, .navbar, .Navbar,
+  .titlewrapper, .page-title, .PageTitle, .page-header, .post-title, .entry-title,
+  .blog-pager, .post-footer, .post-feeds, .feed-links, .status-msg-wrap {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .post-body, .entry-content, .post, .blog-posts,
+  #main, main, .main-wrap, .content, .content-outer, .main-outer,
+  article, .hentry, .page, .Page, .section, .widget, .widget-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    width: auto !important;
+    position: static !important;
+    transform: none !important;
+  }
+
+  #xq_91_z {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #14111f;
+    z-index: 2147483647 !important;
+    overflow: hidden !important;
+  }
+
+  #xq_91_z:fullscreen,
+  #xq_91_z:-webkit-full-screen,
+  #xq_91_z:-moz-full-screen,
+  #xq_91_z:-ms-fullscreen {
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    background: #14111f !important;
+  }
+
+  #qm_58_n {
+    position: fixed !important;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    z-index: 2147483647 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #qm_58_n button {
+    padding: 6px 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2c243b;
+    background: #fff4e8;
+    border: 2px solid #2c243b;
+    border-radius: 6px;
+    box-shadow: 0 3px 0 #2c243b;
+    cursor: pointer;
+  }
+
+  #qm_58_n button[aria-pressed="true"] {
+    background: #ffd6e7;
+  }
+
+  /* [LOCAL-TEST-START] */
+  #local_debug_bar {
+    position: fixed !important;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    z-index: 2147483647 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 220px);
+  }
+
+  #local_source_label {
+    padding: 6px 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff4e8;
+    background: rgba(20, 17, 31, 0.88);
+    border: 2px solid rgba(255, 244, 232, 0.35);
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  #local_mode_toggle {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2c243b;
+    background: #caffbf;
+    border: 2px solid #2c243b;
+    border-radius: 6px;
+    box-shadow: 0 3px 0 #2c243b;
+    cursor: pointer;
+  }
+
+  #local_mode_toggle[aria-pressed="true"] {
+    background: #fff9b0;
+  }
+  /* [LOCAL-TEST-END] */
+
+  #pl_04_m {
+    padding: 5px 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    color: #fff4e8;
+    background: rgba(20, 17, 31, 0.85);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  #pl_04_m:empty {
+    display: none;
+  }
+
+  #kv_77_w {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block;
+  }
+</style>
+
+<script>
+(function (doc, win) {
+  var URLS = {
+    dan: "https://raw.githubusercontent.com/Rm3SAogb04/DJ/refs/heads/main/dan.html",
+    ufo: "https://raw.githubusercontent.com/Rm3SAogb04/DJ/refs/heads/main/ufocatcher.html"
+  };
+  var FALLBACK_URL = "https://danjoshi.blogspot.com/p/danjoshi.html";
+
+  /* [LOCAL-TEST-START] */
+  var LOCAL_STORAGE_KEY = "dj_switcher_local_mode";
+  var LOCAL_SCENE_FILES = {
+    dan: "./dan.html",
+    ufo: "./ufo.html"
+  };
+  var localToggleBtn = doc.getElementById("local_mode_toggle");
+  var sourceLabelEl = doc.getElementById("local_source_label");
+
+  function setSourceLabel(text) {
+    if (!sourceLabelEl) return;
+    sourceLabelEl.textContent = text || "SRC: —";
+    sourceLabelEl.title = sourceLabelEl.textContent;
+  }
+
+  function formatSourceLabel(url, modeLabel, via) {
+    if (!url) return "SRC: " + modeLabel + " (none)";
+    var shortName = url;
+    try {
+      var parsed = new URL(url, win.location.href);
+      shortName = parsed.pathname.split("/").pop() || url;
+    } catch (_) {
+      shortName = url.split("/").pop() || url;
+    }
+    return "SRC [" + modeLabel + "]: " + shortName + " (" + url + ")" + (via ? " · " + via : "");
+  }
+
+  function isLocalMode() {
+    try {
+      var saved = win.localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved === "1" || saved === "0") return saved === "1";
+    } catch (_) {}
+    return win.location.protocol === "file:";
+  }
+
+  function setLocalMode(enabled) {
+    try { win.localStorage.setItem(LOCAL_STORAGE_KEY, enabled ? "1" : "0"); } catch (_) {}
+    syncLocalToggleUi();
+  }
+
+  function syncLocalToggleUi() {
+    if (!localToggleBtn) return;
+    var active = isLocalMode();
+    localToggleBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    localToggleBtn.textContent = active ? "MODE: LOCAL" : "MODE: GITHUB";
+  }
+
+  function getSceneSourceUrl(scene) {
+    if (isLocalMode() && LOCAL_SCENE_FILES[scene]) {
+      return LOCAL_SCENE_FILES[scene];
+    }
+    return URLS[scene];
+  }
+
+  function rewriteInnerHtmlForLocal(html) {
+    if (!isLocalMode() || typeof html !== "string") return html;
+    return html.replace(
+      /https?:\/\/(?:raw\.githubusercontent\.com|github\.com)\/Rm3SAogb04\/DJ\/(?:refs\/heads\/|raw\/|blob\/)?[^"'?#\s>]+\/([^/"'?#\s>]+\.html)(?:[?#][^"'<\s>]*)?/gi,
+      function (_, fileName) {
+        return "./" + fileName;
+      }
+    );
+  }
+
+  function handleLocalLoadError(url) {
+    setStatus("LOCAL FETCH BLOCKED — TRYING DIRECT FRAME");
+    setSourceLabel(formatSourceLabel(url, "LOCAL", "direct src"));
+    try { frameEl.removeAttribute("srcdoc"); } catch (_) {}
+    frameEl.src = url;
+  }
+  /* [LOCAL-TEST-END] */
+
+  var wrapEl = doc.getElementById("xq_91_z");
+  var frameEl = doc.getElementById("kv_77_w");
+  var statusEl = doc.getElementById("pl_04_m");
+  var btns = Array.prototype.slice.call(doc.querySelectorAll("#qm_58_n button"));
+  var cache = {};
+  var token = 0;
+  var currentScene = "dan";
+  var switcherPseudoFullscreen = false;
+  var lastViewportSig = "";
+
+  if (!wrapEl || !frameEl) return;
+  if (wrapEl.parentElement !== doc.body && doc.body) {
+    doc.body.appendChild(wrapEl);
+  }
+
+  /* [LOCAL-TEST-START] */
+  syncLocalToggleUi();
+  /* [LOCAL-TEST-END] */
+
+  function setStatus(msg) {
+    if (statusEl) statusEl.textContent = msg || "";
+  }
+
+  function setActiveButton(scene) {
+    btns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-q_v") === scene ? "true" : "false");
+    });
+  }
+
+  function getSwitcherFullscreenElement() {
+    return doc.fullscreenElement ||
+      doc.webkitFullscreenElement ||
+      doc.mozFullScreenElement ||
+      doc.msFullscreenElement ||
+      null;
+  }
+
+  function isSwitcherNativeFullscreen() {
+    var fsEl = getSwitcherFullscreenElement();
+    return !!(fsEl && (fsEl === wrapEl || wrapEl.contains(fsEl)));
+  }
+
+  function requestSwitcherNativeFullscreen() {
+    if (!wrapEl || isSwitcherNativeFullscreen()) return;
+    var req = wrapEl.requestFullscreen ||
+      wrapEl.webkitRequestFullscreen ||
+      wrapEl.mozRequestFullScreen ||
+      wrapEl.msRequestFullscreen;
+    if (!req) return;
+    try {
+      var res = req.call(wrapEl);
+      if (res && typeof res.catch === "function") {
+        res.catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  function exitSwitcherNativeFullscreen() {
+    if (!isSwitcherNativeFullscreen()) return;
+    var exit = doc.exitFullscreen ||
+      doc.webkitExitFullscreen ||
+      doc.mozCancelFullScreen ||
+      doc.msExitFullscreen;
+    if (!exit) return;
+    try {
+      var res = exit.call(doc);
+      if (res && typeof res.catch === "function") {
+        res.catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  function postViewportMetricsToFrame() {
+    if (!frameEl || !frameEl.contentWindow) return;
+    var vw = win.innerWidth || doc.documentElement.clientWidth || 0;
+    var vh = win.innerHeight || doc.documentElement.clientHeight || 0;
+    var vv = win.visualViewport;
+    var vvw = vv ? vv.width : vw;
+    var vvh = vv ? vv.height : vh;
+    var sig = [
+      Math.round(vw),
+      Math.round(vh),
+      Math.round(vvw),
+      Math.round(vvh),
+      switcherPseudoFullscreen ? 1 : 0,
+      isSwitcherNativeFullscreen() ? 1 : 0
+    ].join(":");
+
+    try {
+      frameEl.contentWindow.postMessage({
+        djViewport: {
+          width: vw,
+          height: vh,
+          visualWidth: vvw,
+          visualHeight: vvh,
+          orientation: vh > vw ? "portrait" : "landscape",
+          fullscreen: switcherPseudoFullscreen || isSwitcherNativeFullscreen()
+        }
+      }, "*");
+      lastViewportSig = sig;
+    } catch (_) {}
+  }
+
+  function scheduleViewportSync() {
+    win.requestAnimationFrame(function () {
+      postViewportMetricsToFrame();
+    });
+  }
+
+  function applySwitcherFullscreenState(active) {
+    switcherPseudoFullscreen = !!active;
+    var navBar = doc.getElementById("qm_58_n");
+    var debugBar = doc.getElementById("local_debug_bar");
+
+    if (switcherPseudoFullscreen) {
+      wrapEl.style.setProperty("position", "fixed", "important");
+      wrapEl.style.setProperty("top", "0", "important");
+      wrapEl.style.setProperty("right", "0", "important");
+      wrapEl.style.setProperty("bottom", "0", "important");
+      wrapEl.style.setProperty("left", "0", "important");
+      wrapEl.style.setProperty("width", "100vw", "important");
+      wrapEl.style.setProperty("height", "100dvh", "important");
+      wrapEl.style.setProperty("max-width", "none", "important");
+      wrapEl.style.setProperty("max-height", "none", "important");
+      wrapEl.style.setProperty("z-index", "2147483647", "important");
+
+      frameEl.style.setProperty("position", "fixed", "important");
+      frameEl.style.setProperty("top", "0", "important");
+      frameEl.style.setProperty("right", "0", "important");
+      frameEl.style.setProperty("bottom", "0", "important");
+      frameEl.style.setProperty("left", "0", "important");
+      frameEl.style.setProperty("width", "100%", "important");
+      frameEl.style.setProperty("height", "100%", "important");
+      frameEl.style.setProperty("max-width", "none", "important");
+      frameEl.style.setProperty("max-height", "none", "important");
+      frameEl.style.setProperty("transform", "none", "important");
+      frameEl.style.setProperty("z-index", "2147483647", "important");
+
+      if (navBar) navBar.style.setProperty("display", "none", "important");
+      if (debugBar) debugBar.style.setProperty("display", "none", "important");
+
+      doc.documentElement.style.setProperty("overflow", "hidden", "important");
+      doc.body.style.setProperty("overflow", "hidden", "important");
+      requestSwitcherNativeFullscreen();
+    } else {
+      ["position", "top", "right", "bottom", "left", "width", "height", "max-width", "max-height", "z-index"]
+        .forEach(function (prop) { wrapEl.style.removeProperty(prop); });
+
+      ["position", "top", "right", "bottom", "left", "width", "height", "max-width", "max-height", "transform", "z-index"]
+        .forEach(function (prop) { frameEl.style.removeProperty(prop); });
+
+      if (navBar) navBar.style.removeProperty("display");
+      if (debugBar) debugBar.style.removeProperty("display");
+
+      doc.documentElement.style.removeProperty("overflow");
+      doc.body.style.removeProperty("overflow");
+      exitSwitcherNativeFullscreen();
+    }
+
+    lastViewportSig = "";
+    postViewportMetricsToFrame();
+    win.setTimeout(postViewportMetricsToFrame, 80);
+  }
+
+  function renderInFrame(html, sourceUrl, isLocal) {
+    /* [LOCAL-TEST-START] */
+    var rewritten = isLocal ? rewriteInnerHtmlForLocal(html) : html;
+    setSourceLabel(formatSourceLabel(sourceUrl, isLocal ? "LOCAL" : "GITHUB", "srcdoc"));
+    html = rewritten;
+    /* [LOCAL-TEST-END] */
+    frameEl.removeAttribute("src");
+    frameEl.srcdoc = html;
+    setStatus("");
+    win.setTimeout(postViewportMetricsToFrame, 60);
+    win.setTimeout(postViewportMetricsToFrame, 250);
+  }
+
+  function fallbackToPage() {
+    setStatus("");
+    /* [LOCAL-TEST-START] */
+    setSourceLabel("SRC [FALLBACK]: " + FALLBACK_URL);
+    /* [LOCAL-TEST-END] */
+    try { frameEl.removeAttribute("srcdoc"); } catch (_) {}
+    frameEl.src = FALLBACK_URL;
+  }
+
+  function getInitialScene() {
+    var params = new URLSearchParams(win.location.search);
+    var q = (params.get("scene") || params.get("page") || "").toLowerCase();
+    if (q === "dan" || q === "ufo") return q;
+    var h = win.location.hash.replace(/^#/, "").toLowerCase();
+    if (h === "dan" || h === "ufo") return h;
+    return "dan";
+  }
+
+  function loadScene(scene, skipCache) {
+    var target = scene === "ufo" ? "ufo" : "dan";
+    currentScene = target;
+
+    /* [LOCAL-TEST-START] */
+    var url = getSceneSourceUrl(target);
+    var cacheKey = (isLocalMode() ? "local:" : "gh:") + target;
+    var localActive = isLocalMode();
+    /* [LOCAL-TEST-END] */
+
+    if (!url) {
+      /* [LOCAL-TEST-START] */
+      if (localActive) {
+        setStatus("MISSING LOCAL URL");
+        setSourceLabel("SRC [LOCAL]: missing");
+        return;
+      }
+      /* [LOCAL-TEST-END] */
+      fallbackToPage();
+      return;
+    }
+
+    var currentToken = ++token;
+    setActiveButton(target);
+
+    if (!skipCache && cache[cacheKey]) {
+      renderInFrame(cache[cacheKey], url, localActive);
+      return;
+    }
+
+    setStatus("LOADING...");
+    /* [LOCAL-TEST-START] */
+    setSourceLabel(formatSourceLabel(url, localActive ? "LOCAL" : "GITHUB", "loading"));
+    /* [LOCAL-TEST-END] */
+    var finished = false;
+    var timer = setTimeout(function () {
+      if (finished || currentToken !== token) return;
+      finished = true;
+      /* [LOCAL-TEST-START] */
+      if (localActive) {
+        handleLocalLoadError(url);
+        return;
+      }
+      /* [LOCAL-TEST-END] */
+      fallbackToPage();
+    }, 15000);
+
+    fetch(url, { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(function (html) {
+        if (finished || currentToken !== token) return;
+        finished = true;
+        clearTimeout(timer);
+        if (!html || !html.trim()) {
+          /* [LOCAL-TEST-START] */
+          if (localActive) {
+            setStatus("LOCAL FILE IS EMPTY");
+            setSourceLabel(formatSourceLabel(url, "LOCAL", "empty"));
+            return;
+          }
+          /* [LOCAL-TEST-END] */
+          fallbackToPage();
+          return;
+        }
+        cache[cacheKey] = html;
+        renderInFrame(html, url, localActive);
+      })
+      .catch(function () {
+        if (finished || currentToken !== token) return;
+        finished = true;
+        clearTimeout(timer);
+        /* [LOCAL-TEST-START] */
+        if (localActive) {
+          handleLocalLoadError(url);
+          return;
+        }
+        /* [LOCAL-TEST-END] */
+        fallbackToPage();
+      });
+  }
+
+  btns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      loadScene(btn.getAttribute("data-q_v"));
+    });
+  });
+
+  /* [LOCAL-TEST-START] */
+  if (localToggleBtn) {
+    localToggleBtn.addEventListener("click", function () {
+      setLocalMode(!isLocalMode());
+      loadScene(currentScene, true);
+    });
+  }
+/* [LOCAL-TEST-END] */
+
+  frameEl.addEventListener("load", function () {
+    postViewportMetricsToFrame();
+    win.setTimeout(postViewportMetricsToFrame, 120);
+  });
+
+  win.addEventListener("resize", scheduleViewportSync);
+  win.addEventListener("orientationchange", function () {
+    postViewportMetricsToFrame();
+    win.setTimeout(postViewportMetricsToFrame, 140);
+  });
+
+  if (win.visualViewport) {
+    win.visualViewport.addEventListener("resize", scheduleViewportSync);
+    win.visualViewport.addEventListener("scroll", scheduleViewportSync);
+  }
+
+  ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(function (evName) {
+    doc.addEventListener(evName, function () {
+      if (!isSwitcherNativeFullscreen() && switcherPseudoFullscreen) {
+        applySwitcherFullscreenState(false);
+      } else {
+        postViewportMetricsToFrame();
+      }
+    });
+  });
+
+  win.addEventListener("message", function (ev) {
+    if (!ev || !ev.data) return;
+
+    if (ev.data.djScene === "dan" || ev.data.djScene === "ufo") {
+      loadScene(ev.data.djScene);
+    }
+
+    if (ev.data.djRequestViewport === true) {
+      postViewportMetricsToFrame();
+    }
+
+    if (typeof ev.data.djFullscreen === "boolean") {
+      applySwitcherFullscreenState(ev.data.djFullscreen);
+    }
+  });
+
+  loadScene(getInitialScene());
+})(document, window);
+</script>
