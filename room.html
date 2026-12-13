@@ -2062,6 +2062,25 @@
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
   const $ = (s, el = document) => el.querySelector(s);
+  // Repository JSON must work both from the repository's folder layout and
+  // when this page is pasted into Blogger, where relative data paths do not exist.
+  async function fetchRepoJsonResponse(localPath, options = {}) {
+    const repoPath = String(localPath).replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '').split('?')[0];
+    const urls = [localPath, 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/' + repoPath];
+    let lastError;
+    for (const url of [...new Set(urls)]) {
+      try {
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
+        // A Blogger 404 page can return HTTP 200; verify JSON before accepting it.
+        await response.clone().json();
+        return response;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
+  }
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -4107,7 +4126,7 @@
   async function loadRoomPrizeCatalog() {
     if (roomPrizeCatalog.length) return roomPrizeCatalog;
     if (!roomPrizeCatalogPromise) {
-      roomPrizeCatalogPromise = fetch(UFO_PRIZE_JSON_URL, { cache: 'no-cache' })
+      roomPrizeCatalogPromise = fetchRepoJsonResponse(UFO_PRIZE_JSON_URL, { cache: 'no-cache' })
         .then((response) => {
           if (!response.ok) throw new Error(`gft.json request failed (${response.status})`);
           return response.json();
@@ -4921,7 +4940,7 @@
   function loadRoomMusicCatalog() {
     if (roomMusicCatalogVideoIds) { updateRoomMusicUploaderOption(); return Promise.resolve(roomMusicCatalogVideoIds); }
     if (roomMusicCatalogLoadPromise) return roomMusicCatalogLoadPromise;
-    roomMusicCatalogLoadPromise = fetch(JP_SONG_CATALOG_URL).then(response => {
+    roomMusicCatalogLoadPromise = fetchRepoJsonResponse(JP_SONG_CATALOG_URL).then(response => {
       if (!response.ok) throw new Error('Could not load JP song catalogue (' + response.status + ').');
       return response.json();
     }).then(data => {
@@ -8228,7 +8247,7 @@
       if (artRepoLoading || (!force && artRepoUrls.length)) return;
       artRepoLoading = true; artRepoError = ''; buildArtDrawer();
       try {
-        const response = await fetch(ART_REPO_URL, { cache: force ? 'reload' : 'default' });
+        const response = await fetchRepoJsonResponse(ART_REPO_URL, { cache: force ? 'reload' : 'default' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error('artrepo.json should contain an array of image URLs');
@@ -8702,7 +8721,7 @@
           // Cache-busting avoids stale GitHub raw/CDN copies after livestream.json is replaced.
           const requestUrl = new URL(LIVESTREAM_JSON_URL);
           requestUrl.searchParams.set('_roomtv', String(Date.now()));
-          const response = await fetch(requestUrl.toString(), { cache: 'no-store', mode: 'cors' });
+          const response = await fetchRepoJsonResponse(requestUrl.toString(), { cache: 'no-store', mode: 'cors' });
           if (!response.ok) throw new Error(`livestream.json request failed (${response.status})`);
           const data = await response.json();
           livestreamYoutubeApiKey = String(data && (data.youtubeApiKey || (data.youtube && data.youtube.apiKey)) || '').trim();
@@ -8875,7 +8894,7 @@
 
     async function loadUntalkativeBunnyPlaylist() {
       if (!untalkativeBunnyPlaylistPromise) {
-        untalkativeBunnyPlaylistPromise = fetch(UNTALKATIVE_BUNNY_PLAYLIST_URL, { cache: 'no-store' })
+        untalkativeBunnyPlaylistPromise = fetchRepoJsonResponse(UNTALKATIVE_BUNNY_PLAYLIST_URL, { cache: 'no-store' })
           .then(response => {
             if (!response.ok) throw new Error(`utbep.json request failed (${response.status})`);
             return response.json();
@@ -9387,7 +9406,7 @@
       urls.slice(start,start+OSHI_GALLERY_PAGE_SIZE).forEach((url,offset)=>{const index=start+offset;const b=document.createElement('button');b.type='button';b.className='art-option'+(url===selected?' selected':'');b.dataset.oshiIndex=String(index);const img=document.createElement('img');img.src=artThumbUrl(url);img.alt=`Oshi avatar ${index+1}`;img.loading='lazy';img.decoding='async';img.width=200;img.height=200;const label=document.createElement('span');label.textContent=`OSHI ${String(index+1).padStart(2,'0')}`;b.append(img,label);if(own){const del=document.createElement('span');del.className='gallery-delete';del.dataset.oshiDelete=String(index);del.innerHTML=roomXIcon();del.setAttribute('role','button');del.setAttribute('tabindex','0');del.setAttribute('aria-label',`Delete avatar ${index+1}`);b.appendChild(del);}grid.appendChild(b);});
       const pager=$('#oshiGalleryPager',standeeDrawer);if(pageCount>1){const prev=document.createElement('button');prev.type='button';prev.className='pxb';prev.dataset.standeeAct='page';prev.dataset.page='-1';prev.textContent=' PREV';prev.disabled=oshiGalleryPage===0;const label=document.createElement('span');label.textContent=`PAGE ${oshiGalleryPage+1} / ${pageCount}`;const next=document.createElement('button');next.type='button';next.className='pxb';next.dataset.standeeAct='page';next.dataset.page='1';next.textContent='NEXT ';next.disabled=oshiGalleryPage>=pageCount-1;pager.append(prev,label,next);}decorateRetroIcons(standeeDrawer);
     }
-    async function loadOshiRepo(force=false){if(oshiRepoLoading||(!force&&oshiRepoUrls.length))return;oshiRepoLoading=true;oshiRepoError='';if(standeeDrawer.classList.contains('open'))buildStandeeDrawer();try{const r=await fetch(OSHI_REPO_URL,{cache:force?'reload':'no-cache'});if(!r.ok)throw new Error(`HTTP ${r.status}`);const data=await r.json();const arr=Array.isArray(data)?data:(Array.isArray(data.images)?data.images:[]);oshiRepoUrls=arr.filter(u=>typeof u==='string'&&/^https:\/\//i.test(u)).slice(0,300);if(!oshiRepoUrls.length)oshiRepoError='No HTTPS avatar URLs found';}catch(err){oshiRepoError=String(err?.message||'Network error');}finally{oshiRepoLoading=false;if(standeeDrawer.classList.contains('open'))buildStandeeDrawer();}}
+    async function loadOshiRepo(force=false){if(oshiRepoLoading||(!force&&oshiRepoUrls.length))return;oshiRepoLoading=true;oshiRepoError='';if(standeeDrawer.classList.contains('open'))buildStandeeDrawer();try{const r=await fetchRepoJsonResponse(OSHI_REPO_URL,{cache:force?'reload':'no-cache'});if(!r.ok)throw new Error(`HTTP ${r.status}`);const data=await r.json();const arr=Array.isArray(data)?data:(Array.isArray(data.images)?data.images:[]);oshiRepoUrls=arr.filter(u=>typeof u==='string'&&/^https:\/\//i.test(u)).slice(0,300);if(!oshiRepoUrls.length)oshiRepoError='No HTTPS avatar URLs found';}catch(err){oshiRepoError=String(err?.message||'Network error');}finally{oshiRepoLoading=false;if(standeeDrawer.classList.contains('open'))buildStandeeDrawer();}}
     function openStandeeDrawer(instanceId = null) { if(buildOpen)return; currentStandeeInstanceId=instanceId;oshiGalleryTab='danjoshi';buildStandeeDrawer();openFeatureDrawer(standeeDrawer);loadOshiRepo();retroSfx.play('blip'); }
     standeeDrawer.addEventListener('click',(e)=>{
       const tab=e.target.closest('[data-standee-act="tab"]');if(tab){oshiGalleryTab=tab.dataset.tab;oshiGalleryPage=0;buildStandeeDrawer();return;}
