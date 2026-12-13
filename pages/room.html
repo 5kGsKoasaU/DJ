@@ -2029,12 +2029,26 @@
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
   const $ = (s, el = document) => el.querySelector(s);
-  // Load project data from the repository's normal relative file structure.
+  // Try the document-relative URL first, then the public CDN copy.
+  // The Blogger wrapper sets the document base to jsDelivr so nested pages
+  // resolve data/assets against the repository rather than the Blogger domain.
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const response = await fetch(localPath, options);
-    if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + localPath);
-    await response.clone().json();
-    return response;
+    const repoPath = String(localPath).split('?')[0]
+      .replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
+    const primaryUrl = new URL(localPath, document.baseURI).href;
+    const fallbackUrl = 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath;
+    let lastError;
+    for (const url of [...new Set([primaryUrl, fallbackUrl])]) {
+      try {
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
+        await response.clone().json();
+        return response;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
   }
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -8253,7 +8267,8 @@
     };
 
     // Let the NPC perform the supplied ukulele track with a small looping strum animation.
-    const ukuleleAudio = new Audio('../assets/audio/ukulele/uk1.m4a');
+    const UKULELE_AUDIO_URL = 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/assets/audio/ukulele/uk1.m4a';
+    const ukuleleAudio = new Audio(UKULELE_AUDIO_URL);
     ukuleleAudio.preload = 'none';
     ukuleleAudio.volume = calibratedAudioVolume('ukulele', mediaVolumes.ukulele);
     let ukulelePlaybackRequest = 0;
@@ -8302,7 +8317,7 @@
         claimBackgroundMedia('ukulele');
         startAudio();
         // Force a fresh request so a previous failed/aborted attempt cannot leave a stale media state.
-        if (ukuleleAudio.error) { ukuleleAudio.src = '../assets/audio/ukulele/uk1.m4a'; ukuleleAudio.load(); }
+        if (ukuleleAudio.error) { ukuleleAudio.src = UKULELE_AUDIO_URL; ukuleleAudio.load(); }
         await ukuleleAudio.play();
         if (request !== ukulelePlaybackRequest || ukuleleAudio.paused || roomAudioBlocked || ufoOpen) return;
         state.ukuleleLastPlayedMonth = currentMonth;
