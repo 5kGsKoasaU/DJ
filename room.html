@@ -4090,8 +4090,8 @@
   let ufoFetchController = null;
   // Public prize catalogue shared by the room bookshelf and separate arcade HTML.
   const UFO_PRIZE_JSON_URL = 'data/images/gft.json';
-  // The arcade is a normal .html file stored in the DJ repository (NOT GitHub Pages).
-  // The room fetches its text and mounts it in iframe.srcdoc, preserving the game's isolation.
+  // The arcade is a normal HTML page in the DJ repository. Load it directly so
+  // its own relative data and asset paths resolve from /pages/.
   const UFO_GAME_PAGE_URL = 'pages/ufo-catcher.html';
   // Optional fallback: a published Blogger Page containing the same standalone game.
   // Leave blank unless you publish a Blogger fallback page.
@@ -4173,26 +4173,26 @@
     ufoGameReady = false;
 
     if (index >= UFO_GAME_SOURCES.length) {
-      showUfoLoadError('THE UFO CATCHER FILE COULD NOT LOAD. CHECK THAT ufo-catcher.html IS COMMITTED TO THE DJ REPOSITORY, OR ADD A BLOGGER FALLBACK URL.');
+      showUfoLoadError('THE UFO CATCHER FILE COULD NOT LOAD. CHECK pages/ufo-catcher.html AND YOUR CONNECTION.');
       return;
     }
 
     const source = UFO_GAME_SOURCES[index];
     ufoOverlay.classList.remove('ready');
 
-    // Timeout covers both downloading the separate HTML file and its game-ready handshake.
+    // Timeout covers page loading and the game's ready handshake.
     ufoReadyTimer = setTimeout(() => {
       if (!ufoOpen || ufoGameReady) return;
       if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } ufoFetchController = null; }
       if (index + 1 < UFO_GAME_SOURCES.length) {
         loadUfoGameSource(index + 1);
       } else {
-        showUfoLoadError('THE UFO CATCHER DID NOT FINISH INITIALIZING. CHECK THE RAW FILE URL, gft.json, AND YOUR INTERNET CONNECTION.');
+        showUfoLoadError('THE UFO CATCHER DID NOT FINISH INITIALIZING. CHECK pages/ufo-catcher.html, gft.json, AND YOUR CONNECTION.');
       }
     }, UFO_GAME_READY_TIMEOUT_MS);
 
     if (source.type === 'page') {
-      // Optional Blogger fallback: load a published page directly in the iframe.
+      // Optional compatibility entry: load a published fallback page directly in the iframe.
       ufoFrame.src = source.url;
       return;
     }
