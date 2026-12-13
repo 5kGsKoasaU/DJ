@@ -2044,7 +2044,7 @@
     const baseUrl = repositoryBaseUrl().replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     const tag = '<base href="' + baseUrl + '">';
     if (/<base\b/i.test(html)) return html.replace(/<base\b[^>]*>/i, tag);
-    if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, head => head + '\\n  ' + tag);
+    if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, head => head + '\n  ' + tag);
     return tag + html;
   }
   async function fetchRepoHtmlText(localPath, options = {}) {
