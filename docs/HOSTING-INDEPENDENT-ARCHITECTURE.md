@@ -120,7 +120,7 @@ Work in order. A later phase should not conceal an unresolved dependency from an
 
 **Exit gate:** We can identify exactly which source version is being ported and how to roll back.
 
-### Phase 1 — Audit portability dependencies (next task)
+### Phase 1 — Audit portability dependencies (in progress)
 
 Audit before changing runtime code. Inspect the room and all three mini-apps.
 
@@ -274,6 +274,8 @@ This does not mean every Blogger-hosted image must be copied immediately. It mea
 - The room's artwork thumbnail helper contains a comment about normalizing Blogger image URL formats. User-supplied and catalogued Blogger-hosted images may continue to load as external images, but the portable app must not require Blogger to serve its own HTML or application code.
 - The room uses a hardcoded Jakarta coordinate in its Open-Meteo URL; this is a product/configuration choice rather than a hosting dependency, but should be reviewed separately before calling weather behaviour portable/personalizable.
 - No relative `src=`/`href=` project file references or CSS `url(...)` asset declarations were found in the three mini-app documents during this scan. The room constructs most images and media URLs in JavaScript. This is a source scan, not a browser network trace.
+
+**JSON media recheck — 2026-12-13:** I re-fetched and scanned all 19 JSON files currently under `data/` for embedded HTTP(S) URLs. The only Blogger image-CDN references are the three image catalogues listed above: 39/42 in `gft.json`, 16/16 in `artrepo.json`, and 2/2 in `oshirepo.json` (57 Blogger-hosted image references total). The other URL-bearing JSON files contain YouTube thumbnails/watch/channel links, Smule recording links, Twitch/YouTube livestream destinations, or other external artwork sources. No additional Blogger-hosted media dependency was found in the remaining playlist/catalogue JSON files. This was a source scan of the current JSON files, not a live URL availability check; it does not establish that the Blogger images are still reachable or that every image is licensed/available for copying.
 
 **Source review pass 3 — 2026-12-13 (post-portability edits)**
 
