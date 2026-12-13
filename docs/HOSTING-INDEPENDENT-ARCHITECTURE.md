@@ -32,7 +32,10 @@ The default branch currently contains:
 
 | Existing path | Current role | Migration treatment |
 |---|---|---|
-| `references/ROOM.html` | Current room source of truth and host for mini-apps | Keep intact as the Blogger-compatible fallback while creating and validating the independent room. |
+| `room.html` | Clean standalone room base and application source of truth | Keep host-independent; no Blogger theme/wrapper logic. |
+| `index-blogger.html` | Blogger-specific full-page deployment copy | Retain Blogger viewport/wrapper/resource compatibility; port application changes from `room.html` deliberately. |
+| `index.html` | Standard root entry | Redirect immediately to `room.html`. |
+| `references/ROOM.html` | Historical Blogger-compatible room source | Keep intact as a rollback/reference copy. |
 | `references/MAIN.html` | Blogger theme/template source | Blogger-specific; not part of the portable app. |
 | `references/ROOM_clean.html` | Cleaner historical/reference room copy | Compare when useful; do not assume it is newer or safer than the current source. |
 | `pages/music-player.html` | Music library and player | Reuse the same page; make direct opening and room-hosted opening both work. |
@@ -113,7 +116,7 @@ Work in order. A later phase should not conceal an unresolved dependency from an
 ### Phase 0 — Establish the baseline
 
 - [x] Record the exact current default-branch commit used as the migration baseline: `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd` (immediately before the independent-copy commit).
-- [x] Confirm `references/ROOM.html` remains the current source of truth; reviewed blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`.
+- [x] Record `references/ROOM.html` as the historical Blogger source used for the independent copy; reviewed baseline blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`. Root `room.html` is now the standalone application source of truth.
 - [ ] Record known room regressions/quirks and current mini-app behaviour.
 - [x] Identify a rollback point before creating the independent copy: baseline commit `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd`.
 - [ ] Keep this document and the repository guide aligned with actual implementation status.
@@ -326,7 +329,7 @@ This is still a source-level schema review, not a full versioned export/import s
 
 **Copy checkpoint — 2026-12-13:** Created root `room.html` as an exact 606,410-character copy of `references/ROOM.html` (source blob SHA `ee1e6db998a5bf660e9a1f545299787b9bbde676`). Commit: `c5929743e2fe1264c0607da8454664d8ae5223a0`. This is a safe working copy only: it still contains the original raw-GitHub URLs and `srcdoc` loaders, so it is **not yet hosting-independent**. `references/ROOM.html` was not modified.
 - [x] Remove Blogger wrapper/host assumptions from the standalone base; keep only generic full-viewport stage behaviour.
-- [ ] Keep existing room state, furniture, camera, NPC, pets, Build Mode, audio, and app behaviour intact.
+- [ ] Keep existing room state, furniture, camera, NPC, pets, Build Mode, audio, and app behaviour intact; verify this after the host-separation browser pass.
 - [ ] Preserve initialization order, CSS cascade order, storage keys, message contracts, and media arbitration.
 - [ ] Do not extract `room-core.js` or other modules as part of this copy unless a specific dependency makes it unavoidable.
 
@@ -339,7 +342,7 @@ This is still a source-level schema review, not a full versioned export/import s
 
 Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music player `bec99ebd`, and UFO catcher `61fc7c0b`; UFO loader message/comment alignment `c2df1ec0`.
 
-**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (root `room.html`, with app pages under `pages/` and assets/data at the repository root). The Blogger source under `references/` remains untouched.
+**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (root `room.html`, with app pages under `pages/` and assets/data at the repository root). The historical Blogger source under `references/` remains untouched.
 
 **Exit gate:** The independent room opens locally through a static server and passes the baseline room interaction checks without relying on Blogger.
 
