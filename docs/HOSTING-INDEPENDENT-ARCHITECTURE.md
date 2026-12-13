@@ -244,7 +244,21 @@ Music player and dress-up: the room fetches the full HTML from raw GitHub, valid
 
 **Path hazard:** a document loaded through `srcdoc` does not automatically use the fetched file's raw-GitHub URL as its base URL. Relative URLs inside the injected document resolve relative to the embedding document's base (unless the HTML supplies a `<base>`). A simple replacement of raw-GitHub asset URLs with `../assets/...` inside these fetched pages would therefore be unsafe. The cleanest candidate is to load the same-origin page directly using `iframe.src` (e.g. `pages/music-player.html`) and keep the existing readiness/message lifecycle. Validate that same-origin direct iframe loading preserves styling, app state, focus, audio arbitration, and message source checks before removing the fetch/validation path. If `srcdoc` is retained, it needs a deliberate base-URL strategy and a test for every nested asset/data request.
 
-#### E. Blogger coupling and other portability observations
+#### E. JSON-hosted media and configuration audit
+
+A targeted review of the image and livestream JSON files found dependencies that are not visible from the HTML URL scan alone:
+
+| Data file | Finding | Portability implication |
+|---|---|---|
+| `data/images/gft.json` | 42 prize image URLs; 39 point to `blogger.googleusercontent.com` | UFO prize art is still served by Blogger's image CDN. The game can run without Blogger HTML, but many prize images still depend on Blogger-hosted media. |
+| `data/images/artrepo.json` | All 16 image URLs point to `blogger.googleusercontent.com` | Room artwork gallery data is portable, but its image files are not self-contained. |
+| `data/images/oshirepo.json` | Both image URLs point to `blogger.googleusercontent.com` | Same dependency for the standee gallery. |
+| `data/playlists/livestream.json` | Contains the YouTube livestream configuration and a populated `youtubeApiKey` field | The room reads this value and sends it in browser-side YouTube Data API requests. It is therefore public client configuration, not a secret. Verify that the key is restricted by allowed HTTP referrers and API scope/quota. If it is unrestricted or broader than intended, restrict or rotate it in Google Cloud Console. Do not move it into another public JSON file and assume that makes it secret. |
+| `data/playlists/smule-catalog.json` | Contains 100 URL values in the catalogue | These include external Smule/YouTube-related media references; retain as external service data unless a separate media archival decision is made. |
+
+This does not mean every Blogger-hosted image must be copied immediately. It means the migration has two distinct goals: remove Blogger as the app host, and decide whether Blogger-hosted image assets should remain external or be copied into `assets/`. The second decision may involve file size, ownership/rights, and whether the original image files are available.
+
+#### F. Blogger coupling and other portability observations
 
 - `references/MAIN.html` is unambiguously a Blogger theme: Blogger XML namespaces/template expressions (`b:`, `data:`, `expr:`), Blogger comment editor/action iframes, Blogger resource URLs, blog-feed usage, and the Blogger domain appear throughout. It remains reference/deployment material, not a file to transplant into the portable app.
 - The four runtime documents do not contain direct Blogger-domain literals in this scan. The room does contain one comment describing a Blogger fallback for UFO catcher, but the fallback URL is currently blank. This is not proof that no runtime behaviour depends on Blogger-hosted assets: inspect the JSON image URLs and room-specific selectors/layout before declaring the runtime fully independent.
