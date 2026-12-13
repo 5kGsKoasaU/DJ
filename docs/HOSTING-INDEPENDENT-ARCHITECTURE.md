@@ -286,7 +286,7 @@ Current default-branch files were fetched again after the relative-path changes.
 
 | File | Current finding | Status / follow-up |
 |---|---|---|
-| `pages/room.html` | No project-owned raw-GitHub URL remains. Project data/assets are addressed from the root document using paths such as `data/...`, `assets/...`, and `pages/...`. | Source-level path conversion complete; verify from a local static server and from a non-root deployment path. |
+| `pages/room.html` | No project-owned raw-GitHub URL remains. Project data/assets use `../data/...` and `../assets/...`; the mini-app pages use sibling filenames. | Source-level path conversion complete; verify from a local static server and from a non-root deployment path. |
 | `pages/music-player.html` | No project-owned raw-GitHub URL remains. Playlist JSON uses `../data/playlists/` and local Smule audio uses `../assets/audio/smule/`. | Source-level path conversion complete; verify every playlist and fallback audio request at runtime. |
 | `pages/ufo-catcher.html` | No project-owned raw-GitHub URL remains. Prize catalogue and BGM use `../data/...` and `../assets/...`. | Source-level path conversion complete; verify game boot, prize art and audio at runtime. |
 | `pages/dress-up.html` | No project-owned raw-GitHub URL was found; the page has no project-local data fetch identified in this pass. | Direct page and room messaging still require runtime verification. |
@@ -335,21 +335,21 @@ This is still a source-level schema review, not a full versioned export/import s
 
 **Implementation checkpoint — 2026-12-13**
 
-- [x] Replaced the three mini-app HTML fetch + `iframe.srcdoc` loaders in `pages/room.html` with direct iframe navigation to `pages/music-player.html`, `pages/ufo-catcher.html`, and `pages/dress-up.html`. The shared iframe lifecycle, readiness timeouts, and message-source checks remain in place.
+- [x] Replaced the three mini-app HTML fetch + `iframe.srcdoc` loaders in `pages/room.html` with direct iframe navigation to the sibling pages `music-player.html`, `ufo-catcher.html`, and `dress-up.html`. The shared iframe lifecycle, readiness timeouts, and message-source checks remain in place.
 - [x] Changed project-owned raw-GitHub resource URLs in `pages/room.html`, `pages/music-player.html`, and `pages/ufo-catcher.html` to relative paths.
 - [x] Re-scanned those three files: zero `raw.githubusercontent.com` references remain, and `pages/room.html` has zero `.srcdoc =` assignments.
 - [ ] Browser-test direct iframe loading, app readiness, audio arbitration, data fetches, and standalone navigation on a local static server.
 
 Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music player `bec99ebd`, and UFO catcher `61fc7c0b`; UFO loader message/comment alignment `c2df1ec0`.
 
-**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (`pages/room.html`, with app pages under `pages/` and assets/data at the repository root). The historical Blogger source under `references/` remains untouched.
+**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout: `pages/room.html` and the three mini-app pages share `pages/`, while `data/` and `assets/` remain at the repository root. The historical Blogger source under `references/` remains untouched.
 
 **Exit gate:** The independent room opens locally through a static server and passes the baseline room interaction checks without relying on Blogger.
 
 ### Phase 3 — Make resource paths portable
 
 - [x] Replace internal hardcoded GitHub raw URLs with project-relative URLs where appropriate in the independent room, music player, and UFO catcher.
-- [x] Use document-relative paths consistently: `pages/room.html` resolves from `pages/room.html`; the room uses `../` to reach root-level data/assets and sibling filenames for the mini-app pages.
+- [x] Use document-relative paths consistently: `pages/room.html` uses `../` to reach root-level data/assets and sibling filenames for the mini-app pages.
 - [ ] Check paths from `pages/room.html` and from every file under `pages/`; relative paths resolve from the requesting document, not from the repository root.
 - [ ] Avoid root-relative paths that break when the app is hosted under a subpath.
 - [ ] Keep genuinely external URLs external and document why they are needed.
@@ -490,7 +490,7 @@ The JSON files themselves were parsed successfully from the repository during th
 
 ## Local browser smoke test — 2026-12-13
 
-The user tested the independent `pages/room.html` through a local HTTP static server (Python's `http.server`), rather than opening the file directly with `file://`. They report that the room works as expected and specifically confirmed that the embedded music player is working inside the room.
+The user tested the independent room before its move to `pages/room.html` through a local HTTP static server (Python's `http.server`), rather than opening the file directly with `file://`. They report that the room works as expected and specifically confirmed that the embedded music player is working inside the room.
 
 The user subsequently confirmed that the three mini-apps (music player, UFO catcher, and dress-up) were also tested directly outside the room and worked successfully. The room and embedded-app checks, plus standalone mini-app opening, are therefore user-reported successful local runtime smoke tests.
 
@@ -499,10 +499,18 @@ This is **not** a complete acceptance test. Individual JSON/image/audio network 
 
 **Host-separation checkpoint — 2026-12-13**
 
-- [x] Created `index-blogger.html` as a copy of the previous root room source before removing Blogger-specific code from the standalone base. Commit: `110a4685e7d48200ca9460bc50bf5d926c9ec5dc`.
-- [x] Cleaned `pages/room.html`: removed Blogger theme/post-wrapper CSS selectors, Blogger-specific stage and app-overlay reparenting, the Blogger/raw-GitHub JSON fallback, the optional Blogger UFO fallback URL, and Blogger-only attribution/commentary. Generic fullscreen stage sizing and ordinary relative JSON loading remain. Commit: `0957a2610e2029a7b64c8293fa05bca19ae07ca7`.
+- [x] Created `index-blogger.html` as a copy of the previous standalone room source before removing Blogger-specific code from the standalone base. Commit: `110a4685e7d48200ca9460bc50bf5d926c9ec5dc`.
+- [x] Cleaned the standalone room (now `pages/room.html`): removed Blogger theme/post-wrapper CSS selectors, Blogger-specific stage and app-overlay reparenting, the Blogger/raw-GitHub JSON fallback, the optional Blogger UFO fallback URL, and Blogger-only attribution/commentary. Generic fullscreen stage sizing and ordinary relative JSON loading remain. Commit: `0957a2610e2029a7b64c8293fa05bca19ae07ca7`.
 - [x] Confirmed by source scan that `pages/room.html` contains no remaining Blogger-specific strings, Blogger wrapper selectors, DOM reparenting, or raw-GitHub fallback references.
 - [ ] Re-test the standalone room after this separation, especially stage scaling, app overlays, JSON loading, and embedded mini-apps.
 - [ ] When changing room functionality, port the application changes to `index-blogger.html` without copying its Blogger-specific adapter logic back into `pages/room.html`.
 
 This checkpoint is a source-level cleanup, not a browser-verified regression pass.
+
+**Room file move — 2026-12-13**
+
+- [x] Moved the standalone room from the repository root to `pages/room.html`.
+- [x] Updated room-relative project paths: root-level data and assets now use `../data/` and `../assets/`; mini-app URLs now use sibling filenames.
+- [x] Updated root `index.html` to redirect to `pages/room.html`.
+- [x] Updated the README, room module/dependency docs, hosting architecture, and Blogger source note.
+- [ ] Re-test the moved room through the local HTTP server. Previous smoke tests were performed before this move and do not verify the new paths.
