@@ -422,8 +422,8 @@
   function addDocumentBase(html, sourceUrl) {
     var baseUrl = new URL(".", sourceUrl).href;
     var baseTag = '<base href="' + baseUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
-    if (/<base\\b/i.test(html)) return html.replace(/<base\\b[^>]*>/i, baseTag);
-    if (/<head\\b[^>]*>/i.test(html)) return html.replace(/<head\\b[^>]*>/i, function (head) { return head + "\\n  " + baseTag; });
+    if (/<base\b/i.test(html)) return html.replace(/<base\b[^>]*>/i, baseTag);
+    if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, function (head) { return head + "\n  " + baseTag; });
     return baseTag + html;
   }
 
