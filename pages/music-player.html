@@ -1158,14 +1158,20 @@ button {
   flex: 0 0 auto;
   width: 100%;
   aspect-ratio: 1 / 1;
-  overflow: hidden
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  background: #f1e6ef
 }
 .smule-art img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover
+  max-width: none;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border: 0
 }
 .smule-hq-button {
   position:absolute;top:5px;right:5px;z-index:1;display:grid;place-items:center;
