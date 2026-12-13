@@ -1898,7 +1898,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const pathPart = /^https?:\/\//i.test(rawPath) ? new URL(rawPath).pathname : rawPath;
     const dataMarker = pathPart.lastIndexOf('/data/');
     const repoPath = dataMarker >= 0 ? pathPart.slice(dataMarker + 1) : pathPart.replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
-    const urls = [localPath, 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/' + repoPath];
+    const urls = [localPath, 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath];
     let lastError;
     for (const url of [...new Set(urls)]) {
       try {
