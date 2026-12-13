@@ -8,7 +8,7 @@
 
 | File | Responsibility | Owns |
 |---|---|---|
-| `pages/pages/room.html` | HTML structure and application startup | Room DOM, app hosts, stylesheet/script loading, ordered initialization |
+| `pages/room.html` | HTML structure and application startup | Room DOM, app hosts, stylesheet/script loading, ordered initialization |
 | `room.css` | All room styling | Base layout, room/world visuals, HUD, drawers, feature styles, responsive rules and final overrides |
 | `room-core.js` | State, rendering, movement and interactions | Shared state, persistence, prop registry/rendering, NPC movement/dialogue, camera, common interaction and drawer primitives |
 | `room-audio.js` | Audio engine and media arbitration | BGM, shared media ownership, volume/mute preferences, source registration, stop/resume/discard coordination |
@@ -16,7 +16,7 @@
 | `room-pets.js` | Pet simulation and care | Pet state, movement/needs, care interactions, pet rendering and pet-specific UI |
 | `room-features.js` | Radio, TV, Pomodoro, coffee and other features | Feature-specific props, panels, clocks, sleep/focus tools, art/posters/standees, ukulele and app integrations |
 
-The names above are the intended public filenames. Their final repository location and Blogger loading URLs must be settled before HTML is switched over; do not silently rename or move the existing `references/ROOM.html` source.
+The names above are the intended public filenames. The room entry document is `pages/room.html`; keep project assets and the three standalone mini-app pages in their existing locations. `references/ROOM.html` remains the historical Blogger source.
 
 ## Existing standalone applications (outside the proposed room module set)
 
@@ -46,7 +46,7 @@ Approximate section mapping in the current file:
 | 6. Camera, viewport and navigation | Camera, zoom, pan, responsive scene positioning | `room-core.js` |
 | 7. Build Mode and Options UI | Furniture editing, inventory, placement UI and build actions | `room-build.js`; shared drawer primitives remain in `room-core.js` |
 | 8. Pomodoro and desk tools / app integration | Desk tools, app window foundation, music player and UFO catcher integration | Split between `room-features.js` and shared app lifecycle in `room-core.js`; audio calls go through `room-audio.js` |
-| 9. Responsive layout and application startup | UI sizing, animation loop and startup | `room-core.js` initialization, invoked by `pages/pages/room.html` |
+| 9. Responsive layout and application startup | UI sizing, animation loop and startup | `room-core.js` initialization, invoked by `pages/room.html` |
 | 10. Extension bundle | Additional props, pets, art, sleep, Pomodoro clock, hourly chime, coffee and meal check-ins | Split between `room-pets.js`, `room-features.js`, `room-audio.js`, and shared prop registration in `room-core.js` |
 
 This is a responsibility map, not a line-by-line extraction recipe. Several current sections contain more than one responsibility and must be split by ownership rather than copied wholesale.
@@ -79,7 +79,7 @@ Radio, TV, Pomodoro, coffee and other feature systems register their props, UI a
 
 - Keep the existing room behaviour and visuals unchanged during extraction.
 - Preserve the current Blogger-hosted page workflow. Do not introduce GitHub Pages, a bundler, or a build step as an assumption.
-- Determine and test the correct public asset URLs and MIME behaviour for external CSS/JS before switching `pages/pages/room.html` to external files.
+- Determine and test the correct public asset URLs and MIME behaviour for external CSS/JS before switching `pages/room.html` to external files.
 - Preserve CSS cascade order. The current main stylesheet is in the document head, while final feature overrides are deliberately after the runtime script. Runtime-injected styles may sit between them. Combining or relocating these styles can change which rules win.
 - Preserve the current JavaScript initialization order until explicit module initialization contracts replace it.
 - Preserve saved-storage keys and object shapes. Data migrations must be deliberate and backward compatible.
@@ -94,7 +94,7 @@ Radio, TV, Pomodoro, coffee and other feature systems register their props, UI a
 4. **Extract audio** — it has a clear responsibility but high coupling; trace every source registration, claim/release and interruption path before moving it.
 5. **Extract Build Mode** — keep prop definitions/rendering in core and move only editing/placement workflows.
 6. **Extract pets and features** — move each system behind explicit core/audio hooks; do not move the entire extension closure as one block.
-7. **Reduce `pages/pages/room.html`** — leave markup and ordered application startup only, then verify the Blogger page against the original.
+7. **Reduce `pages/room.html`** — leave markup and ordered application startup only, then verify the Blogger page against the original.
 8. **Retire the old monolith only after parity** — keep a tagged/committed rollback point and retain the clean reference file.
 
 ## Verification gate for every extraction
