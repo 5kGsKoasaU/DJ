@@ -33,7 +33,7 @@ The default branch currently contains:
 | Existing path | Current role | Migration treatment |
 |---|---|---|
 | `pages/room.html` | Clean standalone room base and application source of truth | Keep host-independent; no Blogger theme/wrapper logic. |
-| `index-blogger.html` | Blogger-specific page wrapper based on `SWITCH1123-1817.html` | Keep it small: DAN/UFO navigation, Blogger viewport CSS, and one iframe. Fetch the canonical standalone HTML from GitHub and mount it with a `<base>` pointing to `/pages/`; do not duplicate the room implementation. |
+| `index-blogger.html` | Blogger-specific, room-only wrapper | Keep it small: Blogger viewport CSS and one iframe that navigates directly to the canonical `pages/room.html` URL. Do not copy the room into `srcdoc`; the room and its nested apps must share the hosted origin. |
 | `index.html` | Standard root entry | Redirect immediately to `pages/room.html`. |
 | `references/ROOM.html` | Historical Blogger-compatible room source | Keep intact as a rollback/reference copy. |
 | `references/MAIN.html` | Blogger theme/template source | Blogger-specific; not part of the portable app. |
@@ -45,7 +45,7 @@ The default branch currently contains:
 | `assets/` | Audio and other static assets | Keep assets local to the project with stable relative paths. |
 | `scripts/`, `tests/`, `.github/workflows/` | Data generation and repository checks | Keep development/maintenance tooling separate from browser runtime. |
 
-Root `index.html` exists as a minimal redirect to `pages/room.html`. `pages/room.html` is the standalone base: Blogger-specific CSS, wrapper selectors, DOM reparenting, and Blogger JSON fallbacks have been removed. `index-blogger.html` is a compact Blogger HTML wrapper modeled on `references/SWITCH1123-1817.html`. It provides DAN/UFO navigation and one iframe, fetches the current standalone page HTML from the canonical GitHub raw URLs, and inserts a `<base>` URL so the room's `../data/`, `../assets/`, and sibling mini-app paths resolve correctly. The user has reported successful localhost smoke tests for the room and mini-apps; the recent separation itself still needs browser regression testing. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
+Root `index.html` exists as a minimal redirect to `pages/room.html`. `pages/room.html` is the standalone base: Blogger-specific CSS, wrapper selectors, DOM reparenting, and Blogger JSON fallbacks have been removed. `index-blogger.html` is a compact Blogger HTML wrapper modeled on `references/SWITCH1123-1817.html`. It contains one room iframe and navigates that iframe directly to the canonical jsDelivr-hosted `pages/room.html` URL. The room and its nested mini-app iframes therefore share the jsDelivr origin. The user has reported successful localhost smoke tests for the room and mini-apps; the recent separation itself still needs browser regression testing. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
 
 ## 3. Target layout
 
@@ -76,7 +76,7 @@ DJ/
 
 `index.html` is the platform-independent root entry point. It immediately redirects to `pages/room.html`; it is not a separate welcome screen or app menu. `pages/room.html` remains the actual room application page. This follows the normal static-site convention that the root URL opens `index.html`.
 
-A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. `index-blogger.html` is a compact Blogger HTML snippet modeled on `references/SWITCH1123-1817.html`, not a second room implementation. It provides DAN/UFO tabs and a single iframe, fetches the current room or UFO page from canonical GitHub raw URLs, and adds a `<base>` element to the fetched document so paths resolve from the repository's `/pages/` directory. Its local/GitHub toggle is a testing aid. Keep application logic in `pages/room.html` and the mini-app pages; do not copy that logic into the Blogger wrapper.
+A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. `index-blogger.html` is a compact Blogger HTML snippet modeled on `references/SWITCH1123-1817.html`, not a second room implementation. It contains a single iframe that navigates directly to the canonical jsDelivr-hosted room page. Do not use `srcdoc` for this integration: `srcdoc` inherits Blogger's origin even when a `<base>` points to jsDelivr, separating the room's storage origin from its nested apps. Keep application logic in `pages/room.html` and the mini-app pages; do not copy that logic into the Blogger wrapper.
 
 The standard static-host/local root uses `index.html` and redirects to `pages/room.html`. The existing Blogger deployment remains a separate integration and fallback; it does not need to use the standard root entry point. Do not rely on hostname auto-detection. Keep the shared application unaware of which entry point launched it.
 
@@ -542,3 +542,16 @@ This checkpoint is a source-level cleanup, not a browser-verified regression pas
 - [x] Confirmed the repository contains `data/images/gft.json`, `data/images/artrepo.json`, `data/images/oshirepo.json`, and `data/playlists/livestream.json` / `utbep.json`.
 - [ ] Browser-test the updated Blogger snippet and inspect Network responses for those JSON files and the ukulele recording.
 - [ ] The current repository tree does **not** contain a `music-html/` directory, and the current room/music-player sources do not reference that directory by name. Its intended contents/source need to be identified before it can be repaired or migrated.
+
+
+**Blogger iframe-origin correction — 2026-12-13**
+
+- [x] Replaced the wrapper's fetch-and-`srcdoc` loader with direct navigation of the single room iframe to the jsDelivr-hosted `pages/room.html`.
+- [x] Removed dynamic `<base>` injection; the room document now resolves its own relative URLs from its real hosted URL.
+- [x] Kept viewport synchronization and the room's existing app-launch code.
+- [x] The change is intended to keep the room and its nested dress-up, music-player, and UFO-catcher iframes on the same jsDelivr origin. This preserves shared origin-scoped browser storage and app integration.
+- [ ] User-test all three app launchers in the actual Blogger page. This source change is not yet browser-verified.
+
+**Why this correction was needed:** a document loaded through `iframe.srcdoc` inherits the embedding Blogger page's origin. A `<base href="https://cdn.jsdelivr.net/...">` changes relative URL resolution, but it does not change that origin. Nested app pages loaded from jsDelivr were therefore cross-origin from the room document. Direct iframe navigation gives the room its actual jsDelivr origin, matching the nested app pages.
+
+This checkpoint supersedes the earlier Blogger-wrapper notes above that describe loading the room through `fetch()`, `srcdoc`, or dynamic base injection.
