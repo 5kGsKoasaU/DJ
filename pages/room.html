@@ -2029,48 +2029,12 @@
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
   const $ = (s, el = document) => el.querySelector(s);
-  // The Blogger wrapper loads this room through srcdoc and supplies a jsDelivr
-  // base URL. Fetch standalone app HTML as text, then mount it through srcdoc:
-  // jsDelivr may serve HTML with a plain-text MIME type, which direct iframe
-  // navigation displays as source instead of rendering as a document.
-  function repositoryPath(localPath) {
-    return String(localPath).split('?')[0]
-      .replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
-  }
-  function repositoryBaseUrl() {
-    return new URL('.', document.baseURI).href;
-  }
-  function addRepositoryBase(html) {
-    const baseUrl = repositoryBaseUrl().replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-    const tag = '<base href="' + baseUrl + '">';
-    if (/<base\b/i.test(html)) return html.replace(/<base\b[^>]*>/i, tag);
-    if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, head => head + '\n  ' + tag);
-    return tag + html;
-  }
-  async function fetchRepoHtmlText(localPath, options = {}) {
-    const repoPath = repositoryPath(localPath);
-    const primaryUrl = new URL(localPath, document.baseURI).href;
-    const fallbackUrl = 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath;
-    let lastError;
-    for (const url of [...new Set([primaryUrl, fallbackUrl])]) {
-      try {
-        const response = await fetch(url, options);
-        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
-        const source = await response.text();
-        if (!source.trim() || !/<(?:!doctype\s+html|html|head|body)\b/i.test(source)) {
-          throw new Error('The app response was not an HTML document: ' + url);
-        }
-        return addRepositoryBase(source);
-      } catch (error) {
-        lastError = error;
-        if (options.signal && options.signal.aborted) throw error;
-      }
-    }
-    throw lastError || new Error('Repository HTML could not be loaded: ' + localPath);
-  }
   // Try the document-relative URL first, then the public CDN copy.
+  // The Blogger wrapper sets the document base to jsDelivr so nested pages
+  // resolve data/assets against the repository rather than the Blogger domain.
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const repoPath = repositoryPath(localPath);
+    const repoPath = String(localPath).split('?')[0]
+      .replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
     const primaryUrl = new URL(localPath, document.baseURI).href;
     const fallbackUrl = 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath;
     let lastError;
@@ -2082,7 +2046,6 @@
         return response;
       } catch (error) {
         lastError = error;
-        if (options.signal && options.signal.aborted) throw error;
       }
     }
     throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
@@ -4184,36 +4147,23 @@
     ufoOverlay.classList.add('ready');
   }
 
-  async function loadUfoGameSource() {
+  function loadUfoGameSource() {
     if (!ufoOpen || !ufoFrame) return;
     clearUfoReadyTimer();
-    if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } }
-    const frame = ufoFrame;
-    const request = ufoLoadRequest;
-    const controller = new AbortController();
-    ufoFetchController = controller;
+    if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } ufoFetchController = null; }
     ufoGameReady = false;
     ufoOverlay.classList.remove('ready');
 
-    // Fetch the source and mount it as srcdoc so the browser parses it as HTML
-    // even when the CDN labels its .html response as text/plain.
+    // Timeout covers page loading and the game's ready handshake.
     ufoReadyTimer = setTimeout(() => {
-      if (!ufoOpen || ufoGameReady || request !== ufoLoadRequest) return;
-      try { controller.abort(); } catch (_) { }
-      if (ufoFetchController === controller) ufoFetchController = null;
+      if (!ufoOpen || ufoGameReady) return;
+      if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } ufoFetchController = null; }
       showUfoLoadError('THE UFO CATCHER DID NOT FINISH INITIALIZING. CHECK ufo-catcher.html, gft.json, AND YOUR CONNECTION.');
     }, UFO_GAME_READY_TIMEOUT_MS);
 
-    try {
-      const source = await fetchRepoHtmlText(UFO_GAME_PAGE_URL, { cache: 'no-store', signal: controller.signal });
-      if (!ufoOpen || ufoFrame !== frame || request !== ufoLoadRequest || controller.signal.aborted) return;
-      if (ufoFetchController === controller) ufoFetchController = null;
-      frame.srcdoc = source;
-    } catch (error) {
-      if (controller.signal.aborted || request !== ufoLoadRequest || !ufoOpen) return;
-      console.error('UFO catcher HTML could not be loaded:', error);
-      showUfoLoadError('THE UFO CATCHER COULD NOT BE LOADED. ' + (error && error.message ? error.message : 'CHECK YOUR CONNECTION.'));
-    }
+    // Load the app as a real same-origin page. Its own relative assets resolve
+    // from /pages/ rather than from the room document.
+    ufoFrame.src = UFO_GAME_PAGE_URL;
   }
 
   const ufoRoomApp = registerRoomApp('ufoCatcher', {
@@ -5377,29 +5327,16 @@
     close.addEventListener('click', closeMusicPlayer);
     panel.append(note, close); musicPlayerViewport.appendChild(panel);
   }
-  async function loadMusicPlayerPage(request) {
+  function loadMusicPlayerPage(request) {
     clearMusicPlayerReadyTimer();
     if (musicPlayerFetchController) { try { musicPlayerFetchController.abort(); } catch (_) { } }
-    const frame = musicPlayerFrame;
-    const controller = new AbortController();
-    musicPlayerFetchController = controller;
     musicPlayerReadyTimer = setTimeout(() => {
       if (musicPlayerOpen && !musicPlayerReady && request === musicPlayerLoadRequest) {
-        try { controller.abort(); } catch (_) { }
-        if (musicPlayerFetchController === controller) musicPlayerFetchController = null;
         showMusicPlayerLoadError('THE MUSIC PLAYER DID NOT FINISH INITIALIZING. CHECK music-player.html AND YOUR CONNECTION.');
       }
     }, MUSIC_PLAYER_READY_TIMEOUT_MS);
-    try {
-      const source = await fetchRepoHtmlText(MUSIC_PLAYER_PAGE_URL, { cache: 'no-store', signal: controller.signal });
-      if (!musicPlayerOpen || musicPlayerFrame !== frame || request !== musicPlayerLoadRequest || controller.signal.aborted) return;
-      if (musicPlayerFetchController === controller) musicPlayerFetchController = null;
-      frame.srcdoc = source;
-    } catch (error) {
-      if (controller.signal.aborted || request !== musicPlayerLoadRequest || !musicPlayerOpen) return;
-      console.error('Music Player HTML could not be loaded:', error);
-      showMusicPlayerLoadError('THE MUSIC PLAYER COULD NOT BE LOADED. ' + (error && error.message ? error.message : 'CHECK YOUR CONNECTION.'));
-    }
+    // Direct same-origin navigation keeps the page's own relative data and asset paths intact.
+    musicPlayerFrame.src = MUSIC_PLAYER_PAGE_URL;
   }
   const musicPlayerRoomApp = registerRoomApp('musicPlayer', {
     overlay: musicPlayerOverlay, viewport: musicPlayerViewport, closeButton: musicPlayerWindowClose, dismissAttribute: 'data-music-dismiss',
@@ -5507,30 +5444,17 @@
     dressUpOverlay.classList.add('ready');
   }
 
-  async function loadDressUpGame(request) {
+  function loadDressUpGame(request) {
     clearDressUpReadyTimer();
-    if (dressUpFetchController) { try { dressUpFetchController.abort(); } catch (_) { } }
-    const frame = dressUpFrame;
-    const controller = new AbortController();
-    dressUpFetchController = controller;
+    if (dressUpFetchController) { try { dressUpFetchController.abort(); } catch (_) { } dressUpFetchController = null; }
     dressUpReady = false;
     dressUpReadyTimer = setTimeout(() => {
       if (dressUpOpen && !dressUpReady && request === dressUpLoadRequest) {
-        try { controller.abort(); } catch (_) { }
-        if (dressUpFetchController === controller) dressUpFetchController = null;
         showDressUpLoadError('THE WARDROBE STUDIO DID NOT FINISH LOADING. CHECK dress-up.html AND YOUR CONNECTION.');
       }
     }, DRESS_UP_READY_TIMEOUT_MS);
-    try {
-      const source = await fetchRepoHtmlText(DRESS_UP_PAGE_URL, { cache: 'no-store', signal: controller.signal });
-      if (!dressUpOpen || dressUpFrame !== frame || request !== dressUpLoadRequest || controller.signal.aborted) return;
-      if (dressUpFetchController === controller) dressUpFetchController = null;
-      frame.srcdoc = source;
-    } catch (error) {
-      if (controller.signal.aborted || request !== dressUpLoadRequest || !dressUpOpen) return;
-      console.error('Dress-up HTML could not be loaded:', error);
-      showDressUpLoadError('THE WARDROBE STUDIO COULD NOT BE LOADED. ' + (error && error.message ? error.message : 'CHECK YOUR CONNECTION.'));
-    }
+    // Direct same-origin navigation preserves the app's own document URL and origin.
+    dressUpFrame.src = DRESS_UP_PAGE_URL;
   }
 
   const dressUpRoomApp = registerRoomApp('dressUp', {
