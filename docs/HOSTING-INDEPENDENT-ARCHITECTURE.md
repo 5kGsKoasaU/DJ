@@ -33,7 +33,7 @@ The default branch currently contains:
 | Existing path | Current role | Migration treatment |
 |---|---|---|
 | `pages/room.html` | Clean standalone room base and application source of truth | Keep host-independent; no Blogger theme/wrapper logic. |
-| `index-blogger.html` | Blogger-specific full-page deployment copy | Retain Blogger viewport/wrapper/resource compatibility; port application changes from `pages/room.html` deliberately. |
+| `index-blogger.html` | Blogger-specific page wrapper based on `SWITCH1123-1817.html` | Keep it small: DAN/UFO navigation, Blogger viewport CSS, and one iframe. Fetch the canonical standalone HTML from GitHub and mount it with a `<base>` pointing to `/pages/`; do not duplicate the room implementation. |
 | `index.html` | Standard root entry | Redirect immediately to `pages/room.html`. |
 | `references/ROOM.html` | Historical Blogger-compatible room source | Keep intact as a rollback/reference copy. |
 | `references/MAIN.html` | Blogger theme/template source | Blogger-specific; not part of the portable app. |
@@ -45,7 +45,7 @@ The default branch currently contains:
 | `assets/` | Audio and other static assets | Keep assets local to the project with stable relative paths. |
 | `scripts/`, `tests/`, `.github/workflows/` | Data generation and repository checks | Keep development/maintenance tooling separate from browser runtime. |
 
-Root `index.html` exists as a minimal redirect to `pages/room.html`. `pages/room.html` is the standalone base: Blogger-specific CSS, wrapper selectors, DOM reparenting, and Blogger JSON fallbacks have been removed. `index-blogger.html` is a separate Blogger-compatible full-page source copied from the pre-cleanup room so its host-specific workarounds remain outside the base. The user has reported successful localhost smoke tests for the room and mini-apps; the recent separation itself still needs browser regression testing. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
+Root `index.html` exists as a minimal redirect to `pages/room.html`. `pages/room.html` is the standalone base: Blogger-specific CSS, wrapper selectors, DOM reparenting, and Blogger JSON fallbacks have been removed. `index-blogger.html` is a compact Blogger HTML wrapper modeled on `references/SWITCH1123-1817.html`. It provides DAN/UFO navigation and one iframe, fetches the current standalone page HTML from the canonical GitHub raw URLs, and inserts a `<base>` URL so the room's `../data/`, `../assets/`, and sibling mini-app paths resolve correctly. The user has reported successful localhost smoke tests for the room and mini-apps; the recent separation itself still needs browser regression testing. No extracted room CSS/JS module set exists on the default branch. The room-module plan in `ROOM-MODULE-ARCHITECTURE.md` is a separate refactor; it is not a prerequisite for portability.
 
 ## 3. Target layout
 
@@ -54,7 +54,7 @@ This is the intended application layout, not a command to move existing files im
 ```text
 DJ/
 ├── index.html                  # Platform-independent application entrance
-├── index-blogger.html          # Blogger-specific full-page source for Blogger copy/paste integration
+├── index-blogger.html          # Compact Blogger wrapper/switcher snippet (DAN/UFO iframe host)
 ├── pages/room.html                   # Independent room page
 ├── pages/
 │   ├── music-player.html       # Existing mini-app, reused
@@ -76,7 +76,7 @@ DJ/
 
 `index.html` is the platform-independent root entry point. It immediately redirects to `pages/room.html`; it is not a separate welcome screen or app menu. `pages/room.html` remains the actual room application page. This follows the normal static-site convention that the root URL opens `index.html`.
 
-A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. `index-blogger.html` is the Blogger-specific full-page source: it retains the Blogger viewport/wrapper workarounds and is intended to be copied into the Blogger page. Because Blogger cannot resolve the repository's local `pages/room.html` and sibling files as a normal static host would, this file currently contains a full copy of the room implementation. Treat `pages/room.html` as the clean base/source of truth; when the room changes, deliberately port the corresponding application changes into `index-blogger.html` while keeping its host-specific adapter logic. Do not add Blogger logic back into `pages/room.html`.
+A Blogger-specific entry page is a separate integration concern, not the reason the standard root `index.html` exists. `index-blogger.html` is a compact Blogger HTML snippet modeled on `references/SWITCH1123-1817.html`, not a second room implementation. It provides DAN/UFO tabs and a single iframe, fetches the current room or UFO page from canonical GitHub raw URLs, and adds a `<base>` element to the fetched document so paths resolve from the repository's `/pages/` directory. Its local/GitHub toggle is a testing aid. Keep application logic in `pages/room.html` and the mini-app pages; do not copy that logic into the Blogger wrapper.
 
 The standard static-host/local root uses `index.html` and redirects to `pages/room.html`. The existing Blogger deployment remains a separate integration and fallback; it does not need to use the standard root entry point. Do not rely on hostname auto-detection. Keep the shared application unaware of which entry point launched it.
 
@@ -84,7 +84,7 @@ Do **not** copy diagnostic/testing buttons from historical switcher or prototype
 
 ### Independent room
 
-`pages/room.html` is the standalone base. It owns its own full-viewport stage and must render without Blogger's theme, widgets, page wrappers, or parent-page layout assumptions. Blogger-specific viewport overrides, wrapper selectors, and stage/overlay DOM relocation belong only in `index-blogger.html`. The mini-app pages still have their own raw-GitHub JSON fallbacks; those are separate remaining portability work. The original `references/ROOM.html` remains untouched as the historical fallback/source.
+`pages/room.html` is the standalone base. It owns its own full-viewport stage and must render without Blogger's theme, widgets, page wrappers, or parent-page layout assumptions. Blogger-specific viewport overrides and wrapper selectors belong only in `index-blogger.html`; it hosts the standalone page inside an iframe rather than relocating the room DOM. The mini-app pages still have their own raw-GitHub JSON fallbacks; those are separate remaining portability work. The original `references/ROOM.html` remains untouched as the historical fallback/source.
 
 ### Mini-apps
 
@@ -99,7 +99,7 @@ Keep the existing three pages in `pages/`. Each page must detect whether it is r
 | Blogger | Keep as a working fallback/reference during migration. It is not the architecture the independent app should depend on. |
 | GitHub | Source repository, not automatically the production host. |
 | Hosting | Any compatible static host or local static server; free hosting is optional, not a dependency. |
-| Entry points | Root `index.html` immediately redirects to the clean `pages/room.html` base. `index-blogger.html` is the separate Blogger-specific full-page source; its duplicated room implementation is an intentional copy/paste constraint and must be kept in sync deliberately. |
+| Entry points | Root `index.html` immediately redirects to the clean `pages/room.html` base. `index-blogger.html` is the separate Blogger-specific wrapper snippet; it loads the current standalone pages and does not duplicate room logic. |
 | Blogger integration | Explicit Blogger-specific entry markup/presentation because the existing Blogger theme and page limitations require adjustments; no hostname auto-detection. |
 | Navigation | The standard root opens `pages/room.html` directly. Existing Blogger navigation must reach the same room/app implementation with Blogger-valid URLs; no diagnostic/testing controls. |
 | UFO catcher | One implementation; embedded and standalone modes. |
@@ -373,7 +373,7 @@ For each app, test both direct navigation and room embedding.
 ### Phase 5 — Add the application entrances
 
 - [x] Add root `index.html` as a minimal redirect to `pages/room.html` (browser verification still pending).
-- [x] Add `index-blogger.html` as the separate Blogger-specific full-page source; keep its viewport and wrapper workarounds out of `pages/room.html`.
+- [x] Add `index-blogger.html` as a compact Blogger wrapper/switcher based on `references/SWITCH1123-1817.html`; keep Blogger viewport CSS out of `pages/room.html`.
 - [x] Decide that the standard root opens the room immediately, with no welcome screen or extra menu.
 - [ ] Verify the redirect from a local server and a static-host root, including deployment under a subpath.
 - [ ] Check refresh and back/forward behaviour after the redirect.
@@ -472,7 +472,7 @@ The portable version is not ready to replace the Blogger entry point until all e
 The media/data JSON files are stored in the repository under `data/`. The standalone room at `pages/room.html` now uses document-relative paths (`../data/`, `../assets/`, and sibling mini-app filenames) and does not retry against GitHub or Blogger-specific URLs. The Blogger copy and two mini-app pages still retain a raw-GitHub fallback for cases where their relative paths cannot resolve in a Blogger-pasted deployment.
 
 The fallback is currently implemented in:
-- `index-blogger.html`: copied room source with the Blogger-compatible JSON fallback.
+- `index-blogger.html`: compact Blogger wrapper that fetches the room/UFO standalone pages from GitHub and injects a `/pages/` base URL.
 - `pages/music-player.html`: the common `getJson()` loader used by the music-player playlist/catalogue JSON files.
 - `pages/ufo-catcher.html`: the prize catalogue loader used when the arcade is opened on its own.
 
@@ -486,7 +486,7 @@ The JSON files themselves were parsed successfully from the repository during th
 
 **Important distinction:** removing the room's Blogger logic does not migrate image files embedded in the JSON catalogues. The art, standee, and prize catalogues still contain externally hosted image URLs (mostly Blogger image CDN URLs); those image assets need a separate availability audit. Network access was unavailable during this source cleanup, so no live image URL checks or browser runtime tests are claimed.
 
-**Blogger deployment note:** `index-blogger.html` is the Blogger-specific copy/paste source and retains the host-specific viewport/wrapper handling plus Blogger-compatible JSON fallback. `pages/room.html` is the clean standalone base and intentionally does not contain those workarounds. The historical `references/ROOM.html` remains untouched. Repository commits do not automatically update an already-published Blogger page; changes must be copied into Blogger deliberately.
+**Blogger deployment note:** `index-blogger.html` is the Blogger-specific copy/paste wrapper modeled on `references/SWITCH1123-1817.html`. It loads `pages/room.html` or `pages/ufo-catcher.html` from GitHub into one iframe and adds a base URL for project-relative resources. `pages/room.html` remains the clean standalone application. The historical `references/ROOM.html` remains untouched. Repository commits do not automatically update an already-published Blogger page; the wrapper must be copied into Blogger deliberately when it changes.
 
 ## Local browser smoke test — 2026-12-13
 
@@ -499,11 +499,11 @@ This is **not** a complete acceptance test. Individual JSON/image/audio network 
 
 **Host-separation checkpoint — 2026-12-13**
 
-- [x] Created `index-blogger.html` as a copy of the previous standalone room source before removing Blogger-specific code from the standalone base. Commit: `110a4685e7d48200ca9460bc50bf5d926c9ec5dc`.
+- [x] Replaced the initial duplicated-room draft of `index-blogger.html` with a compact SWITCH-style Blogger wrapper. It loads the canonical standalone pages rather than embedding another copy of the room.
 - [x] Cleaned the standalone room (now `pages/room.html`): removed Blogger theme/post-wrapper CSS selectors, Blogger-specific stage and app-overlay reparenting, the Blogger/raw-GitHub JSON fallback, the optional Blogger UFO fallback URL, and Blogger-only attribution/commentary. Generic fullscreen stage sizing and ordinary relative JSON loading remain. Commit: `0957a2610e2029a7b64c8293fa05bca19ae07ca7`.
 - [x] Confirmed by source scan that `pages/room.html` contains no remaining Blogger-specific strings, Blogger wrapper selectors, DOM reparenting, or raw-GitHub fallback references.
 - [ ] Re-test the standalone room after this separation, especially stage scaling, app overlays, JSON loading, and embedded mini-apps.
-- [ ] When changing room functionality, port the application changes to `index-blogger.html` without copying its Blogger-specific adapter logic back into `pages/room.html`.
+- [x] Keep `index-blogger.html` as a wrapper only; room and mini-app behavior remain maintained in their own canonical pages.
 
 This checkpoint is a source-level cleanup, not a browser-verified regression pass.
 
