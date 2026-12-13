@@ -84,7 +84,7 @@ Do **not** copy diagnostic/testing buttons from historical switcher or prototype
 
 ### Independent room
 
-Root `room.html` is the standalone base. It owns its own full-viewport stage and must render without Blogger's theme, widgets, page wrappers, or parent-page layout assumptions. Blogger-specific viewport overrides, wrapper selectors, stage/overlay DOM relocation, and Blogger JSON fallbacks belong only in `index-blogger.html`. The original `references/ROOM.html` remains untouched as the historical fallback/source.
+Root `room.html` is the standalone base. It owns its own full-viewport stage and must render without Blogger's theme, widgets, page wrappers, or parent-page layout assumptions. Blogger-specific viewport overrides, wrapper selectors, and stage/overlay DOM relocation belong only in `index-blogger.html`. The mini-app pages still have their own raw-GitHub JSON fallbacks; those are separate remaining portability work. The original `references/ROOM.html` remains untouched as the historical fallback/source.
 
 ### Mini-apps
 
