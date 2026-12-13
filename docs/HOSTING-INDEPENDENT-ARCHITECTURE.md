@@ -1,6 +1,6 @@
 # DJ Hosting-Independent Migration Plan
 
-**Status:** Active planning reference; implementation has not started.  
+**Status:** Active migration; the independent room copy has been created, but portability changes and browser verification are not yet complete.  
 **Repository:** `5kGsKoasaU/DJ`  
 **Last reviewed:** 2026-12-13
 
@@ -105,10 +105,10 @@ Work in order. A later phase should not conceal an unresolved dependency from an
 
 ### Phase 0 — Establish the baseline
 
-- [ ] Record the exact current default-branch commit used as the migration baseline.
-- [ ] Confirm `references/ROOM.html` remains the current source of truth.
+- [x] Record the exact current default-branch commit used as the migration baseline: `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd` (immediately before the independent-copy commit).
+- [x] Confirm `references/ROOM.html` remains the current source of truth; reviewed blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`.
 - [ ] Record known room regressions/quirks and current mini-app behaviour.
-- [ ] Identify a rollback commit before creating the independent copy.
+- [x] Identify a rollback point before creating the independent copy: baseline commit `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd`.
 - [ ] Keep this document and the repository guide aligned with actual implementation status.
 
 **Exit gate:** We can identify exactly which source version is being ported and how to roll back.
@@ -270,13 +270,15 @@ This does not mean every Blogger-hosted image must be copied immediately. It mea
 
 **Remaining Phase 1 checks:** inspect all CSS declarations and dynamically assembled asset paths more systematically; enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; inspect JSON files for Blogger-hosted media URLs and third-party dependencies; verify YouTube API-key handling; and test direct same-origin iframe loading under a local static server. Do not mark Phase 1 complete until these checks are addressed.
 
-**Current Phase 1 status:** in progress. This source-level inventory is substantially more detailed, but runtime/browser verification and the remaining checks listed above are still outstanding. No runtime URLs or application code have been changed.
+**Current Phase 1 status:** in progress. This source-level inventory is substantially more detailed, but runtime/browser verification and the remaining checks listed above are still outstanding. The first independent copy now exists at root `room.html`; no resource URLs or app logic have been changed yet.
 
 **Exit gate:** Every essential runtime dependency has an owner, a portability treatment, and a way to verify it.
 
 ### Phase 2 — Create the independent room copy
 
-- [ ] Copy the verified current room source to root `room.html`; do not move or delete the Blogger source.
+- [x] Copy the verified current room source to root `room.html`; do not move or delete the Blogger source.
+
+**Copy checkpoint — 2026-12-13:** Created root `room.html` as an exact 606,410-character copy of `references/ROOM.html` (source blob SHA `ee1e6db998a5bf660e9a1f545299787b9bbde676`). Commit: `c5929743e2fe1264c0607da8454664d8ae5223a0`. This is a safe working copy only: it still contains the original raw-GitHub URLs and `srcdoc` loaders, so it is **not yet hosting-independent**. `references/ROOM.html` was not modified.
 - [ ] Remove only the Blogger wrapper/host assumptions proven unnecessary for the standalone page.
 - [ ] Keep existing room state, furniture, camera, NPC, pets, Build Mode, audio, and app behaviour intact.
 - [ ] Preserve initialization order, CSS cascade order, storage keys, message contracts, and media arbitration.
