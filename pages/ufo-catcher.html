@@ -1893,10 +1893,26 @@ document.addEventListener("DOMContentLoaded", async function () {
   // The prize catalogue lives separately in the public DJ repository.
   // Keep this URL in sync with the room's catalogue setting.
   const UFO_PRIZE_JSON_URL = '../data/images/gft.json';
+  async function fetchRepoJsonResponse(localPath, options = {}) {
+    const repoPath = String(localPath).replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '').split('?')[0];
+    const urls = [localPath, 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/' + repoPath];
+    let lastError;
+    for (const url of [...new Set(urls)]) {
+      try {
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
+        await response.clone().json();
+        return response;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
+  }
   let loadedPrizeRows = [];
   let prizeCatalogLoadError = null;
   try {
-    const response = await fetch(UFO_PRIZE_JSON_URL, { cache: 'no-cache' });
+    const response = await fetchRepoJsonResponse(UFO_PRIZE_JSON_URL, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`gft.json request failed (${response.status})`);
     const data = await response.json();
     const rows = Array.isArray(data) ? data : data && data.prizes;
