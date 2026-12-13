@@ -270,7 +270,7 @@ This does not mean every Blogger-hosted image must be copied immediately. It mea
 
 **Remaining Phase 1 checks:** inspect all CSS declarations and dynamically assembled asset paths more systematically; enumerate the full `danjoshiMusicLibraryV1` schema and room-state migration versions; inspect JSON files for Blogger-hosted media URLs and third-party dependencies; verify YouTube API-key handling; and test direct same-origin iframe loading under a local static server. Do not mark Phase 1 complete until these checks are addressed.
 
-**Current Phase 1 status:** in progress. This source-level inventory is substantially more detailed, but runtime/browser verification and the remaining checks listed above are still outstanding. The first independent copy now exists at root `room.html`; no resource URLs or app logic have been changed yet.
+**Current Phase 1 status:** in progress. The initial source-level inventory is substantially more detailed, but runtime/browser verification and the remaining checks listed above are still outstanding. Implementation has begun in root `room.html` and the existing mini-app pages: their direct-page loading and project-relative URL changes are recorded in the Phase 2 implementation checkpoint below. Do not treat those changes as browser-verified.
 
 **Exit gate:** Every essential runtime dependency has an owner, a portability treatment, and a way to verify it.
 
@@ -283,6 +283,17 @@ This does not mean every Blogger-hosted image must be copied immediately. It mea
 - [ ] Keep existing room state, furniture, camera, NPC, pets, Build Mode, audio, and app behaviour intact.
 - [ ] Preserve initialization order, CSS cascade order, storage keys, message contracts, and media arbitration.
 - [ ] Do not extract `room-core.js` or other modules as part of this copy unless a specific dependency makes it unavoidable.
+
+**Implementation checkpoint — 2026-12-13**
+
+- [x] Replaced the three mini-app HTML fetch + `iframe.srcdoc` loaders in root `room.html` with direct iframe navigation to `pages/music-player.html`, `pages/ufo-catcher.html`, and `pages/dress-up.html`. The shared iframe lifecycle, readiness timeouts, and message-source checks remain in place.
+- [x] Changed project-owned raw-GitHub resource URLs in root `room.html`, `pages/music-player.html`, and `pages/ufo-catcher.html` to relative paths.
+- [x] Re-scanned those three files: zero `raw.githubusercontent.com` references remain, and root `room.html` has zero `.srcdoc =` assignments.
+- [ ] Browser-test direct iframe loading, app readiness, audio arbitration, data fetches, and standalone navigation on a local static server.
+
+Commits: room loader change `0b4f2aca`; relative paths in room `2172d946`, music player `bec99ebd`, and UFO catcher `61fc7c0b`.
+
+**Important:** These are source-level changes only. They have not yet been browser-tested. The relative paths assume the intended repository layout (root `room.html`, with app pages under `pages/` and assets/data at the repository root). The Blogger source under `references/` remains untouched.
 
 **Exit gate:** The independent room opens locally through a static server and passes the baseline room interaction checks without relying on Blogger.
 
