@@ -19,6 +19,12 @@ html,body{width:100%!important;height:100%!important;margin:0!important;padding:
     else if (/<head\b[^>]*>/i.test(html)) html = html.replace(/<head\b[^>]*>/i, function(head) { return head + "\n  " + baseTag; });
     else html = baseTag + html;
 
+    // Blogger serves the wrapper from the blog domain, so make repository
+    // asset/data paths absolute before the room document is mounted.
+    html = html
+      .split("../assets/").join("https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/assets/")
+      .split("../data/").join("https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/data/");
+
     var replacements = [
       ["dressUpFrame.src = DRESS_UP_PAGE_URL;", "window.djLoadRepositoryApp(dressUpFrame, DRESS_UP_PAGE_URL);"],
       ["musicPlayerFrame.src = MUSIC_PLAYER_PAGE_URL;", "window.djLoadRepositoryApp(musicPlayerFrame, MUSIC_PLAYER_PAGE_URL);"],
