@@ -1,6 +1,6 @@
 # ROOM Dependency and Lifecycle Map
 
-> Scope: `references/ROOM.html` and the three standalone applications it hosts.
+> Scope: `references/ROOM.html` and the standalone room and three mini-applications.
 >
 > This is a room-runtime maintenance map, not a whole-repository inventory or a proposal to split the room into modules. For the complete repository inventory, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md). It records the current coupling that must be preserved unless a deliberate interface change is made.
 >
@@ -171,7 +171,7 @@ The three app documents are real tracked files, not room modules:
 | `pages/dress-up.html` | Wardrobe UI and outfit selection | Exchanges outfit state with the room; the room remains authoritative for the NPC's applied outfit. |
 | `pages/ufo-catcher.html` | Arcade game, prize collection and scrapbook | Reads `data/images/gft.json`; persists unlocked prizes in browser localStorage and synchronizes them with the room. |
 
-The standalone room source is `pages/room.html`; `references/ROOM.html` is retained as the historical Blogger source. The app pages are fetched by the room and mounted into app frames; they have their own HTML, CSS and JavaScript. Their responsibilities therefore belong in this dependency map, but they are not entries in the proposed `room-*.js` extraction plan.
+The standalone room source is `pages/room.html`; `references/ROOM.html` is retained as the historical Blogger source. The app pages are loaded by direct iframe navigation from the room and retain their own HTML, CSS and JavaScript. Their responsibilities therefore belong in this dependency map, but they are not entries in the proposed `room-*.js` extraction plan.
 
 For the full inventory of root folders, source/reference HTML, app pages, data files, media, scripts, tests and workflows, see [REPOSITORY-GUIDE.md](REPOSITORY-GUIDE.md).
 
