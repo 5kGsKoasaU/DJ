@@ -70,7 +70,9 @@ DJ/
 
 ### Entry point
 
-`index.html` is the front door. It should be a small, clear landing page with a way to enter the room and open the mini-apps. It must not contain a second implementation of any app.
+`index.html` is the front door. It should be a small, intentional user-facing landing page that gives visitors a clear way into DJ. It must not contain a second implementation of any app.
+
+Do **not** copy diagnostic/testing buttons from historical switcher or prototype files into the production landing page. Those controls were development utilities, not desired user-facing navigation. Use the old file only as a reference for any useful layout or navigation behaviour; do not treat its test controls or implementation as requirements. The landing page's final visual design and whether it opens on a welcome screen or enters the room should be decided separately.
 
 ### Independent room
 
@@ -89,7 +91,7 @@ Keep the existing three pages in `pages/`. Each page must detect whether it is r
 | Blogger | Keep as a working fallback/reference during migration. It is not the architecture the independent app should depend on. |
 | GitHub | Source repository, not automatically the production host. |
 | Hosting | Any compatible static host or local static server; free hosting is optional, not a dependency. |
-| Navigation | Root `index.html` → `room.html` and the existing `pages/*.html` mini-apps. |
+| Navigation | Root `index.html` → `room.html` and the existing `pages/*.html` mini-apps; user-facing navigation only, no diagnostic/testing controls. |
 | UFO catcher | One implementation; embedded and standalone modes. |
 | Music player and dress-up | Same principle: one implementation, direct and room-hosted modes. |
 | Room modules | Keep the separate gradual module-extraction plan. Do not combine a large room rewrite with the first portability milestone. |
