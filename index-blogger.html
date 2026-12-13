@@ -30,6 +30,10 @@ html,body{width:100%!important;height:100%!important;margin:0!important;padding:
       .split("../assets/").join("https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/assets/")
       .split("../data/").join("https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/data/");
 
+    var musicPlayerOrigin = "origin:location.origin";
+    if (html.indexOf(musicPlayerOrigin) < 0) throw new Error("Expected room music-player origin setting not found.");
+    html = html.replace(musicPlayerOrigin, "origin:window.parent.location.origin");
+
     var replacements = [
       ["dressUpFrame.src = DRESS_UP_PAGE_URL;", "window.djLoadRepositoryApp(dressUpFrame, DRESS_UP_PAGE_URL);"],
       ["musicPlayerFrame.src = MUSIC_PLAYER_PAGE_URL;", "window.djLoadRepositoryApp(musicPlayerFrame, MUSIC_PLAYER_PAGE_URL);"],
