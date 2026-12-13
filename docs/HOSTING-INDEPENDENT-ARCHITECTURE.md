@@ -531,3 +531,14 @@ This checkpoint is a source-level cleanup, not a browser-verified regression pas
 - [x] Removed local-mode storage and local-file fallback logic. The wrapper now always fetches the canonical `pages/room.html` and `pages/ufo-catcher.html` documents from the repository.
 - [x] Kept the functional DAN/UFO scene switcher, one iframe, dynamic base-URL injection for relative assets/data/sibling pages, viewport synchronization, fullscreen bridge, and UFO close message handling.
 - [x] Checked the wrapper script syntax and scanned for local-mode/debug-control remnants. Browser testing in Blogger is still required.
+
+
+**Blogger room-only entry and CDN resource fallback — 2026-12-13**
+
+- [x] Simplified `index-blogger.html` to a single room iframe. Removed the DAN/UFO switcher buttons as well as all diagnostic/local-mode UI; the UFO catcher remains accessible from inside the room.
+- [x] The wrapper now fetches the canonical room page from jsDelivr and sets the fetched document's base URL to the repository's `pages/` directory on jsDelivr. This makes `../data/`, `../assets/`, and sibling mini-app paths resolve against the repository CDN rather than the Blogger page.
+- [x] Added a jsDelivr fallback to the room's shared JSON loader, and changed the music-player and UFO-catcher JSON fallback URLs from raw GitHub to jsDelivr.
+- [x] Changed the ukulele recording URL to an explicit jsDelivr asset URL. The repository tree confirms that `assets/audio/ukulele/uk1.m4a` exists.
+- [x] Confirmed the repository contains `data/images/gft.json`, `data/images/artrepo.json`, `data/images/oshirepo.json`, and `data/playlists/livestream.json` / `utbep.json`.
+- [ ] Browser-test the updated Blogger snippet and inspect Network responses for those JSON files and the ukulele recording.
+- [ ] The current repository tree does **not** contain a `music-html/` directory, and the current room/music-player sources do not reference that directory by name. Its intended contents/source need to be identified before it can be repaired or migrated.
