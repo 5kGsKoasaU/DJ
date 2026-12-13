@@ -11,7 +11,10 @@ A browser-based virtual room with connected mini-applications, media libraries, 
 
 ## Main source files
 
-- `references/ROOM.html` — current virtual-room source and host for the mini-apps.
+- `pages/room.html` — standalone virtual-room application and host for the mini-apps.
+- `index.html` — root entry point that redirects to `pages/room.html`.
+- `index-blogger.html` — separate Blogger-compatible full-page deployment copy.
+- `references/ROOM.html` — historical Blogger-compatible room source.
 - `references/MAIN.html` — Blogger theme/template source.
 - `pages/music-player.html` — music player.
 - `pages/dress-up.html` — wardrobe / outfit editor.
