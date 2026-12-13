@@ -1,7 +1,7 @@
 # DJ Repository Guide
 
 > Repository-wide orientation for the DJ browser application and its current Blogger deployment.
-> Verified against `main` at commit `6d89f623` (2026-12-10).
+> Verified against `main` at commit `68a9615` (2026-12-13).
 > This guide describes files that currently exist. Proposed room modules are documented separately and are not presented as implemented files.
 
 ## What this repository contains
