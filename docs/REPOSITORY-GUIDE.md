@@ -8,7 +8,7 @@
 
 DJ is a static, browser-based virtual room and collection of connected mini-applications. The current published version uses Blogger, but the project is being prepared to run as a hosting-independent static web application. The repository stores the HTML source documents, standalone app pages, data catalogues, media assets, generation scripts, automated checks and technical documentation.
 
-The repository is **not currently a conventional bundled web application**: the live room is maintained as a large HTML document under `references/`; the three mini-apps are separate HTML documents under `pages/`; and data/media are loaded from repository-hosted raw URLs. There is no root `room.html`, `room.css`, or extracted `room-*.js` module set in the current tree.
+The repository is a static, browser-first application rather than a bundled framework app. The standalone room is `pages/room.html`; the three mini-apps are separate HTML documents alongside it under `pages/`. `index.html` redirects to the room. `index-blogger.html` is a separate full-page Blogger deployment copy. `references/ROOM.html` remains the historical Blogger-compatible source. There is no extracted `room.css` or `room-*.js` module set in the current tree.
 
 ## Start here
 
@@ -18,7 +18,9 @@ The repository is **not currently a conventional bundled web application**: the 
 | Understand the live room's runtime dependencies and lifecycle | [ROOM-DEPENDENCIES.md](ROOM-DEPENDENCIES.md) |
 | Understand the proposed future room-module split | [ROOM-MODULE-ARCHITECTURE.md](ROOM-MODULE-ARCHITECTURE.md) |
 | Understand the hosting-independent migration plan | [HOSTING-INDEPENDENT-ARCHITECTURE.md](HOSTING-INDEPENDENT-ARCHITECTURE.md) |
-| Inspect the current room implementation | [references/ROOM.html](../references/ROOM.html) |
+| Inspect the standalone room implementation | [pages/room.html](../pages/room.html) |
+| Inspect the Blogger deployment copy | [index-blogger.html](../index-blogger.html) |
+| Inspect the historical Blogger room source | [references/ROOM.html](../references/ROOM.html) |
 | Inspect the Blogger theme/template source | [references/MAIN.html](../references/MAIN.html) |
 | Inspect the music player | [pages/music-player.html](../pages/music-player.html) |
 | Inspect the wardrobe / dress-up app | [pages/dress-up.html](../pages/dress-up.html) |
@@ -35,7 +37,9 @@ The repository is **not currently a conventional bundled web application**: the 
 - `css/` — reserved for stylesheets; currently contains only `.gitkeep`.
 - `data/` — JSON catalogues and source data consumed by the room/apps and generators.
 - `docs/` — technical documentation.
-- `pages/` — standalone mini-app HTML documents.
+- `pages/` — standalone room (`room.html`) and mini-app HTML documents.
+- `index.html` — standard root entry point, redirecting to `pages/room.html`.
+- `index-blogger.html` — Blogger-specific full-page deployment copy.
 - `references/` — Blogger/theme source and room source/reference snapshots.
 - `scripts/` — Python data-generation and maintenance tools.
 - `tests/` — Python unit tests for data-generation helpers.
@@ -52,15 +56,17 @@ The repository is **not currently a conventional bundled web application**: the 
 | File | Role | Status / relationship |
 |---|---|---|
 | `references/MAIN.html` | Blogger theme/template source | Blogger template, not a standalone mini-app. Contains Blogger template expressions and must be rendered by Blogger to behave as intended. |
-| `references/ROOM.html` | Main virtual-room application | Current room source of truth and host for the three mini-apps. Large self-contained HTML/runtime document with core and extension scopes. |
+| `pages/room.html` | Standalone virtual-room application | Clean host-independent base and source of truth for room application changes. Loads the three sibling mini-app pages and project data/assets via document-relative paths. |
+| `index-blogger.html` | Blogger deployment copy | Full-page copy retaining Blogger viewport/wrapper/resource workarounds. Port application changes from `pages/room.html` deliberately; do not put Blogger logic back into the standalone base. |
+| `references/ROOM.html` | Historical Blogger room source | Preserved reference/rollback copy; not the standalone base. |
 | `references/ROOM_clean.html` | Cleaner room-source/reference copy | A reference/cleaned counterpart. Do not assume it is the deployed source or overwrite it without comparing the current room and its purpose. |
 | `references/archive/ROOM-cleanup-archive-2026-12-04.md` | Historical cleanup notes | Archive/documentation, not runtime code. |
 
-The repository currently has no root-level `room.html`, extracted room stylesheet, or implemented `room-core.js`, `room-audio.js`, `room-build.js`, `room-pets.js`, or `room-features.js`. Those names appear in the proposed architecture only.
+The repository has no extracted room stylesheet or implemented `room-core.js`, `room-audio.js`, `room-build.js`, `room-pets.js`, or `room-features.js`. Those names appear in the proposed architecture only.
 
 ### Standalone applications in `pages/`
 
-These are real, existing HTML applications—not hypothetical room modules. The room fetches their HTML and mounts it in app frames; each page also supports its own UI and app-side logic.
+These are real, existing HTML applications—not hypothetical room modules. The room navigates to these sibling pages in iframes; each page also supports its own UI and app-side logic.
 
 | File | Purpose | Main integration |
 |---|---|---|
@@ -116,7 +122,7 @@ Treat JSON files as data contracts. Check their consuming page/script before cha
 | `assets/audio/voice/.gitkeep` | Placeholder for future voice assets. |
 | `assets/audio/smule/.gitkeep`, `assets/.gitkeep` | Directory placeholders. |
 
-The HTML currently references some media through raw GitHub URLs. The scanned references in `ROOM.html`, `ROOM_clean.html` and the three app pages resolve to tracked files in this repository. The UFO BGM filename contains a literal space before `.m4a`, encoded as `%20` in its URL; preserve that exact path unless both the file and every reference are deliberately renamed.
+The standalone room and mini-app pages use project-relative paths for tracked local resources. `index-blogger.html` retains Blogger-compatible fallback handling. The historical references and `ROOM_clean.html` are not the active standalone runtime. The UFO BGM filename contains a literal space before `.m4a`, encoded as `%20` in its URL; preserve that exact path unless both the file and every reference are deliberately renamed.
 
 ### Scripts in `scripts/`
 
@@ -148,7 +154,7 @@ The automated checks do not replace browser testing. They do not prove Blogger r
 - Google Fonts supplies Press Start 2P and the room's Japanese/symbol fonts; the Blogger theme also loads Jersey 25.
 - The Blogger theme loads PhotoSwipe 5.4.2 from cdnjs for image viewing.
 - YouTube embeds, thumbnails and channel/livestream lookups are external runtime services.
-- Repository app pages, JSON data and audio are served from GitHub raw URLs.
+- Standalone app pages, JSON data and audio are served as ordinary same-origin project files under the chosen static host.
 - Blogger itself supplies the theme runtime, blog feed and comment infrastructure.
 
 These dependencies mean a successful local syntax check does not prove that third-party embeds, API quotas, CORS, referrer policy or Blogger template rendering will work in production.
@@ -156,8 +162,8 @@ These dependencies mean a successful local syntax check does not prove that thir
 ## Runtime and publishing model
 
 1. Blogger hosts the published blog/theme and the room page/embed workflow.
-2. The repository contains the HTML source documents and static data/media files.
-3. The room loads its app pages and selected data/catalogues at runtime, using repository-hosted raw URLs.
+2. The repository contains the standalone HTML source documents and static data/media files.
+3. Root `index.html` redirects to `pages/room.html`; the room loads sibling app pages and root-level data/assets using relative URLs.
 4. The music player, wardrobe and UFO catcher exchange messages with the room host.
 5. User-specific state is stored primarily in browser localStorage; it is not a cloud-synced account database.
 
@@ -187,7 +193,7 @@ The repository-check workflow rebuilds the JP catalogue and checks both generate
 - `css/` currently has no stylesheet files, and the proposed extracted room modules are not present in the current tree.
 - The room-specific documents are intentionally narrower than this repository guide.
 - The stale UFO catcher BGM URL was corrected in `pages/ufo-catcher.html` in commit `399e470a3b6f3dec80c33790d7fb1749be67ea76`. The scanned main runtime and app HTML now use `5kGsKoasaU/DJ` for repository-hosted raw assets.
-- This inventory reflects the tracked files at the commit listed above. The follow-up documentation commits and later code changes should be checked against the current `main` tree before relying on this snapshot. Update it when folders, generators, datasets, app pages or deployment assumptions change.
+- This inventory was refreshed after the room moved to `pages/room.html` on 2026-12-13. Update it when folders, generators, datasets, app pages or deployment assumptions change.
 
 ## Documentation maintenance
 
