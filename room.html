@@ -53,36 +53,17 @@
       --p-sky: #bde0fe;
       --p-lilac: #e2c6ff;
     }
-    /* Blogger page viewport lock: the room must own the visible browser canvas. */
+    /* The room is a full-viewport browser app; its stage owns the visible canvas. */
     html, body {
-      background: #f3e5ec !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      height: 100dvh !important;
-      overflow: hidden !important;
-      position: fixed !important;
-      inset: 0 !important;
-      font-family: 'Press Start 2P', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Symbol', 'Noto Sans Symbols 2', monospace !important;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f3e5ec;
+      font-family: 'Press Start 2P', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Symbol', 'Noto Sans Symbols 2', monospace;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-    }
-    /* Neutralize Blogger's post column so its width/padding cannot scale or offset the room. */
-    .post-body, .entry-content, .post, .blog-posts, #main, main, .main-wrap, article, .hentry {
-      margin: 0 !important;
-      padding: 0 !important;
-      border: 0 !important;
-      background: transparent !important;
-      position: static !important;
-      max-width: none !important;
-      width: auto !important;
-    }
-    /* Hide the surrounding blog chrome; keep the room's own HUD and drawers untouched. */
-    .site-header, .Header, #header, #navbar, .sidebar, #sidebar, .blog-pager,
-    .post-header, .post-footer, .comments, #comments, .site-footer, #footer,
-    .blog-header, .blog-footer {
-      display: none !important;
     }
     button {
       font-family: inherit;
@@ -95,15 +76,15 @@
       --ui-h: 186px;
       --fs: 20px;
       --scale: 1;
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      height: 100dvh !important;
-      max-width: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      z-index: 2147483000 !important;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      z-index: 2147483000;
       user-select: none;
       -webkit-user-select: none;
       background: transparent;
@@ -1623,24 +1604,10 @@
 (() => {
   'use strict';
 
-  // Blogger nests post HTML inside several layout wrappers. Move the completed
-  // room stage directly under <html> so those wrappers cannot constrain it.
-  const bloggerRoomStage = document.getElementById('stage');
-  if (bloggerRoomStage && bloggerRoomStage.parentElement !== document.documentElement) {
-    document.documentElement.appendChild(bloggerRoomStage);
-  }
   const roomUiLayer = document.getElementById('roomUiLayer');
   const getRoomUiScale = () => Math.max(0.01, Number.parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue('--room-ui-scale')
   ) || 1);
-  // Keep all standalone-app windows at the document root so Blogger wrappers
-  // cannot constrain their fixed positioning or stack them beneath the room.
-  ['ufoOverlay', 'dressUpOverlay', 'musicPlayerOverlay'].forEach(id => {
-    const overlay = document.getElementById(id);
-    if (overlay && overlay.parentElement !== document.documentElement) {
-      document.documentElement.appendChild(overlay);
-    }
-  });
 
   /*
    * ROOM RUNTIME MAP
@@ -2062,27 +2029,12 @@
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
   const $ = (s, el = document) => el.querySelector(s);
-  // Repository JSON must work both from the repository's folder layout and
-  // when this page is pasted into Blogger, where relative data paths do not exist.
+  // Load project data from the repository's normal relative file structure.
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const rawPath = String(localPath).split('?')[0];
-    const pathPart = /^https?:\/\//i.test(rawPath) ? new URL(rawPath).pathname : rawPath;
-    const dataMarker = pathPart.lastIndexOf('/data/');
-    const repoPath = dataMarker >= 0 ? pathPart.slice(dataMarker + 1) : pathPart.replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
-    const urls = [localPath, 'https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/' + repoPath];
-    let lastError;
-    for (const url of [...new Set(urls)]) {
-      try {
-        const response = await fetch(url, options);
-        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
-        // A Blogger 404 page can return HTTP 200; verify JSON before accepting it.
-        await response.clone().json();
-        return response;
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
+    const response = await fetch(localPath, options);
+    if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + localPath);
+    await response.clone().json();
+    return response;
   }
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -3486,7 +3438,7 @@
   function buildOptionsDrawer() {
     if (creditsOpen) {
       optionsDrawerEl.innerHTML = `${roomMenuHeader("CREDITS", "type=\"button\" class=\"pxb\" data-act=\"credits-back\"", " BACK")}
-      <section class="dr-sec"><h3>PROJECT & TOOL ATTRIBUTIONS</h3><p class="dr-hint">Press Start 2P — Google Fonts</p><p class="dr-hint">YouTube IFrame Player API — embedded music playback</p><p class="dr-hint">Twitch Embed Player — livestream playback/status</p><p class="dr-hint">GitHub — public JSON, audio, image and game asset hosting</p><p class="dr-hint">Blogger — room hosting platform</p></section>
+      <section class="dr-sec"><h3>PROJECT & TOOL ATTRIBUTIONS</h3><p class="dr-hint">Press Start 2P — Google Fonts</p><p class="dr-hint">YouTube IFrame Player API — embedded music playback</p><p class="dr-hint">Twitch Embed Player — livestream playback/status</p><p class="dr-hint">GitHub — public JSON, audio, image and game asset hosting</p></section>
       <section class="dr-sec"><h3>ARTISTS, ASSETS & THANKS</h3><p class="dr-hint">Artwork / image contributors: [ADD NAMES & LINKS]</p><p class="dr-hint">Audio / sound contributors: [ADD NAMES & LINKS]</p><p class="dr-hint">Special thanks: [ADD NAMES & THANKS]</p><p class="dr-hint">Additional tools / libraries: [ADD ATTRIBUTIONS]</p></section>`;
       decorateRetroIcons(optionsDrawerEl); return;
     }
@@ -4115,14 +4067,7 @@
   // The arcade is a normal HTML page in the DJ repository. Load it directly so
   // its own relative data and asset paths resolve from /pages/.
   const UFO_GAME_PAGE_URL = 'pages/ufo-catcher.html';
-  // Optional fallback: a published Blogger Page containing the same standalone game.
-  // Leave blank unless you publish a Blogger fallback page.
-  const UFO_GAME_BLOGGER_FALLBACK_URL = '';
   const UFO_GAME_READY_TIMEOUT_MS = 18000;
-  const UFO_GAME_SOURCES = [
-    { type: 'page', url: UFO_GAME_PAGE_URL },
-    ...(UFO_GAME_BLOGGER_FALLBACK_URL ? [{ type: 'page', url: UFO_GAME_BLOGGER_FALLBACK_URL }] : [])
-  ];
   let roomPrizeCatalog = [];
   let roomPrizeCatalogPromise = null;
 
@@ -4188,40 +4133,23 @@
     ufoOverlay.classList.add('ready');
   }
 
-  function loadUfoGameSource(index) {
+  function loadUfoGameSource() {
     if (!ufoOpen || !ufoFrame) return;
     clearUfoReadyTimer();
     if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } ufoFetchController = null; }
     ufoGameReady = false;
-
-    if (index >= UFO_GAME_SOURCES.length) {
-      showUfoLoadError('THE UFO CATCHER FILE COULD NOT LOAD. CHECK pages/ufo-catcher.html AND YOUR CONNECTION.');
-      return;
-    }
-
-    const source = UFO_GAME_SOURCES[index];
     ufoOverlay.classList.remove('ready');
 
     // Timeout covers page loading and the game's ready handshake.
     ufoReadyTimer = setTimeout(() => {
       if (!ufoOpen || ufoGameReady) return;
       if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } ufoFetchController = null; }
-      if (index + 1 < UFO_GAME_SOURCES.length) {
-        loadUfoGameSource(index + 1);
-      } else {
-        showUfoLoadError('THE UFO CATCHER DID NOT FINISH INITIALIZING. CHECK pages/ufo-catcher.html, gft.json, AND YOUR CONNECTION.');
-      }
+      showUfoLoadError('THE UFO CATCHER DID NOT FINISH INITIALIZING. CHECK pages/ufo-catcher.html, gft.json, AND YOUR CONNECTION.');
     }, UFO_GAME_READY_TIMEOUT_MS);
 
-    if (source.type === 'page') {
-      // Optional compatibility entry: load a published fallback page directly in the iframe.
-      ufoFrame.src = source.url;
-      return;
-    }
-
-    // Load the app as a real same-origin page. Its own relative assets now resolve
-    // from /pages/ rather than from the room document or an injected srcdoc.
-    ufoFrame.src = source.url;
+    // Load the app as a real same-origin page. Its own relative assets resolve
+    // from /pages/ rather than from the room document.
+    ufoFrame.src = UFO_GAME_PAGE_URL;
   }
 
   const ufoRoomApp = registerRoomApp('ufoCatcher', {
@@ -4256,7 +4184,7 @@
       closeAllDrawers(); if (dialogueOpen) endDialogue();
       startAudio(); fadeBgmTo(0, () => bgm.pause()); hideBubble();
     },
-    afterOpen: () => { cancelAnimationFrame(raf); loadUfoGameSource(0); },
+    afterOpen: () => { cancelAnimationFrame(raf); loadUfoGameSource(); },
     beforeClose: () => {
       ufoScrapbookOnly = false; ufoGameReady = false; clearUfoReadyTimer();
       if (ufoFetchController) { try { ufoFetchController.abort(); } catch (_) { } ufoFetchController = null; }
@@ -7138,7 +7066,7 @@
 
     // Time-of-day sky + Jakarta weather sync.
     // Open-Meteo is the weather source. Avoid reading BMKG radar image pixels here:
-    // the radar host does not grant browser CORS access to Blogger pages.
+    // the radar host does not expose image pixels through browser CORS.
     world.dataset.jktWeather = 'clear';
     world.dataset.jktWeatherStatus = 'starting';
 
@@ -8209,8 +8137,7 @@
 
     function artThumbUrl(url) {
       const raw = String(url || '');
-      // Blogger serves several original-size forms: /s800/, =s800 and =s0.
-      // Convert all of them to a small square thumbnail before the browser requests the image.
+      // Normalize hosted image URL variants to a small square thumbnail where supported.
       let thumb = raw
         .replace(/\/s\d+\//gi, '/s96/')
         .replace(/=s\d+/gi, '=w96-h96-c')
@@ -8786,7 +8713,7 @@
         } catch (_) { }
       };
       if (location.hostname) hosts.add(location.hostname.toLowerCase());
-      // Blogger previews/widgets can nest the room in one or more iframes.
+      // Embedded previews can nest the room in one or more iframes.
       // Twitch requires every ancestor host to be passed as a separate parent parameter.
       try {
         const ancestors = location.ancestorOrigins;
@@ -9016,7 +8943,7 @@
       if (!mount) return;
       const parents = getTwitchParentHosts();
       if (!parents.length) {
-        skipUnavailableTwitch(entry, token, 'Twitch needs a secure Blogger/page hostname for its parent parameter.');
+        skipUnavailableTwitch(entry, token, 'Twitch needs a secure page hostname for its parent parameter.');
         return;
       }
       mount.innerHTML = '<div id="tvTwitchPlayerHost" class="tv-twitch-api-host"></div><div id="tvTwitchChecking" class="tv-twitch-status-overlay"><strong>SURFING</strong></div>';
@@ -11055,7 +10982,7 @@
 
   /* Pixel rendering and lightweight touch-device effects — consolidated from #room-performance-pixel-mode. */
 
-  /* Outrank Blogger's post-body image rules and cover dynamically added art too. */
+  /* Keep dynamically added artwork and media in crisp pixel-art rendering. */
   img, svg, canvas, video {
     image-rendering: pixelated !important;
   }
