@@ -13,7 +13,7 @@ A browser-based virtual room with connected mini-applications, media libraries, 
 
 - `pages/room.html` — standalone virtual-room application and host for the mini-apps.
 - `index.html` — root entry point that redirects to `pages/room.html`.
-- `index-blogger.html` — separate Blogger-compatible full-page deployment copy.
+- `index-blogger.html` — compact Blogger page wrapper based on `references/SWITCH1123-1817.html`; loads the standalone room or UFO catcher into one iframe.
 - `references/ROOM.html` — historical Blogger-compatible room source.
 - `references/MAIN.html` — Blogger theme/template source.
 - `pages/music-player.html` — music player.
