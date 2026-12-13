@@ -127,6 +127,21 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 
 **Audit output:** Add a concise dependency table to this document or a linked audit file. Include file, exact code location/identifier, current behaviour, portability risk, proposed treatment, and verification method. Do not replace URLs until their intended path and base are understood.
 
+#### Preliminary scan — 2026-12-13 (not a complete audit)
+
+A first source scan of the current room and three app pages found:
+
+| File | Initial finding | Portability implication |
+|---|---|---|
+| `references/ROOM.html` | Contains 12 hardcoded raw-GitHub URL references, including the music-player and dress-up HTML, UFO-catcher HTML, JSON catalogues and audio. The room fetches some app HTML and mounts it through an iframe `srcdoc` flow. | The room currently treats GitHub's raw-content service as part of its runtime. Convert project-owned resources to app-relative URLs only after tracing how fetched HTML is rewritten/mounted and how its nested resources resolve. |
+| `pages/music-player.html` | Contains 2 hardcoded raw-GitHub references: its playlist/catalogue base and the local Smule audio fallback URL. It sends room messages only when `parent !== window`. | Direct opening has a basic no-parent guard, but data/audio loading remains GitHub-host-coupled. Check nested-page path handling and whether every room handshake has a timeout/fallback. |
+| `pages/ufo-catcher.html` | Contains 2 hardcoded raw-GitHub references: its prize catalogue and UFO BGM asset. It guards parent messaging and has a standalone navigation path. | Its direct mode is partly anticipated already; project data and audio still depend on raw GitHub URLs. Verify game boot and scrapbook behaviour without a parent. |
+| `pages/dress-up.html` | No raw-GitHub URL or browser-storage call found in the initial scan. It sends readiness/outfit messages only when embedded. | It appears simplest to open directly, but its asset references and standalone UX still need a full check. |
+
+The initial scan also found `postMessage` use in all four runtime documents and localStorage use in the room, music player, and UFO catcher. This is only a first-pass count, not a complete message-contract or storage-key inventory. Exact message names/payloads, all storage keys/schemas, dynamic URL construction, CSS URLs, and third-party service dependencies remain to be documented.
+
+**Current Phase 1 status:** in progress. No runtime URLs or application code have been changed as part of this scan.
+
 **Exit gate:** Every essential runtime dependency has an owner, a portability treatment, and a way to verify it.
 
 ### Phase 2 — Create the independent room copy
