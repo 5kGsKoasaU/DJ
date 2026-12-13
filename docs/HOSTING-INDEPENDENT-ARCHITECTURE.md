@@ -191,7 +191,7 @@ The room checks `event.source` against the specific iframe's `contentWindow` bef
 | Room → music player | `musicRefreshLikes` | No required payload; reload app library |
 | Room → music player | `musicOpenUploader` | `uploader` |
 | Room → music player | `musicRoomState` | Playback state: `playing`, `queue`, `index`, `status`, `hasQueue`, `titles`, `uploaders`, `sources`, `songIds` |
-| Music player → room | `musicPlay` | Playback request; room handler passes the complete message to `startRoomMusicPlayback(data)` |
+| Music player → room | `musicPlay` | `vinyl`, `queue`, `songIds`, `titles`, `uploaders`, `sources`, `smuleUrls`, `audioUrls`, `audioImages`, `startSeconds`, `endSeconds`, `startIndex`, `allowUploaderBrowse`, `mode` (currently `sequential`); room handler passes the complete message to `startRoomMusicPlayback(data)` |
 | Music player → room | `musicStop`, `musicPrevious`, `musicNext`, `musicToggle` | No additional payload required |
 | Music player → room | `closeMusicPlayer` | Close the room app window |
 | Dress-up → room | `dressUpReady` | `outfit` |
