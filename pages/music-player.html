@@ -1688,7 +1688,7 @@ button.px:disabled {
 <script>
 (function(){'use strict';
   // --- Shared state and DOM references ---
-  var $=function(id){return document.getElementById(id)},content=$('content'),RAW='https://raw.githubusercontent.com/5kGsKoasaU/DJ/main/data/playlists/';
+  var $=function(id){return document.getElementById(id)},content=$('content'),RAW='../data/playlists/';
   var S={view:'home',likes:[],recents:[],smule:[],smuleLoaded:false,smuleLoading:false,smuleError:'',lastRecentKey:'',albums:[],albumsLoaded:false,albumsLoading:false,albumsError:'',selectedAlbum:-1,archive:{},archiveLoaded:false,archiveLoading:false,archiveError:'',artistImages:{},artistImageRequests:{},artistImageAttempted:{},albumImages:{},albumImageRequests:{},albumImageAttempted:{},year:String(new Date().getFullYear()),category:'songs',jp:[],jpLoaded:false,jpLoading:false,jpError:'',catalog:[],unavailable:[],unavailableNotes:{},resolvedVideos:{},resolvedAliases:{},resolvedLoaded:false,resolvedLoading:false,resolvedError:'',unavailableLoaded:false,unavailableLoading:false,unavailableError:'',uploaderRomaji:{},titleRomaji:{},catalogLoaded:false,catalogLoading:false,catalogError:'',archiveMode:'songs',selectedChannel:'',uploaderLetter:'A',query:'',page:0,random:[],musicPlaying:false,nowPlaying:null};
   var activeVinyl='wrapped';
   var PAGE=30,RANDOM=20,STORE_KEY='danjoshiMusicLibraryV1',WRAPPED_ARTIST_IMAGE_KEY='danjoshiWrappedArtistImagesV1',WRAPPED_ALBUM_IMAGE_KEY='danjoshiWrappedAlbumImagesV1';
@@ -2043,7 +2043,7 @@ button.px:disabled {
           source:LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)]?'smule-audio':String(song.source||'smule'),
           smuleUrl:String(song.smuleUrl||''),
           audioUrl:LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)]
-            ?'https://raw.githubusercontent.com/5kGsKoasaU/DJ/refs/heads/main/assets/audio/smule/'+encodeURIComponent(LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)])
+            ?'../assets/audio/smule/'+encodeURIComponent(LOCAL_SMULE_AUDIO[vid(song.videoId||song.id)])
             :String(song.audioUrl||''),
           image:String(song.image||''),
           hqImage:String(song.hqImage||''),
