@@ -488,3 +488,9 @@ The JSON files themselves were parsed successfully from the repository during th
 **Important distinction:** this fixes JSON document retrieval when the page is served from either the repository folder structure or Blogger. It does not guarantee that every image URL contained inside those JSON files is still reachable. The art, standee, and prize catalogues still contain externally hosted image URLs (mostly Blogger image CDN URLs); those image assets need a separate availability audit. Network access was unavailable during this code audit, so no live image URL checks or browser runtime tests are claimed.
 
 **Blogger deployment note:** the historical `references/ROOM.html` rollback source was intentionally left unchanged. The updated cross-host loader is in root `room.html`. To apply the room-side fix to the live Blogger page, its pasted HTML must be refreshed from the updated root room source; repository commits do not automatically rewrite an already-published Blogger page.
+
+## Local browser smoke test — 2026-12-13
+
+The user tested the independent root `room.html` through a local HTTP static server (Python's `http.server`), rather than opening the file directly with `file://`. They report that the room works as expected and specifically confirmed that the embedded music player is working inside the room.
+
+This is a successful initial runtime smoke test for the room entry page and its embedded music-player path. It is **not** a complete acceptance test: the standalone music-player URL, UFO catcher, dress-up, individual JSON/image/audio requests, YouTube playback/error-153 behaviour, audio arbitration, storage persistence, mobile layout, and Blogger deployment have not all been independently verified. Continue with those checks before creating the production entry pages or declaring migration parity.
