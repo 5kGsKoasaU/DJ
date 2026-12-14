@@ -668,3 +668,20 @@ The room's receivers check that the message source is the relevant iframe's `con
 The room's JSON loader comment still describes a Blogger wrapper setting the document base to jsDelivr, and another comment describes a Blogger-specific YouTube playback distinction. These comments should be checked against current runtime behaviour during a later focused documentation/code cleanup. They are not, by themselves, evidence of active Blogger dependencies.
 
 **Pass 2 remains source-only.** The local HTTP-server resource/network inspection and browser interaction checks are still outstanding; no runtime changes were made.
+
+### Step 1 — project-owned relative asset paths
+
+Source inspection identified these explicit project-owned relative references:
+
+| Page | Relative references |
+|---|---|
+| Room | `../data/images/gft.json`, `../data/images/artrepo.json`, `../data/images/oshirepo.json`; `../data/playlists/jp-song-catalog.json`, `../data/playlists/livestream.json`, `../data/playlists/utbep.json`; `../assets/audio/ukulele/uk1.m4a` |
+| Music player | Shared data prefix `../data/playlists/`; the page requests its playlist/catalogue JSON files through this prefix. |
+| UFO catcher | `../data/images/gft.json`; `../assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a` |
+| Dress-up | No explicit relative asset URL found in this pass. |
+
+The room's main BGM track list is defined inline in `pages/room.html`; it was not identified as a separate project-file URL in this scan. Artwork and prize images are largely supplied by JSON catalogue entries, so their final URLs are data-driven rather than fixed in the HTML. User-added artwork/standee URLs are stored in localStorage and are external HTTPS URLs by design.
+
+No relative CSS `url(...)` asset references were identified in this pass. This is a source-text scan, not proof that every runtime-generated resource has been captured.
+
+**Step 1 result:** the explicit relative paths are anchored from the `pages/` directory and are structurally consistent with the current page locations. Actual HTTP status, MIME type, and successful media decoding still require local-server verification. No code changes were made.
