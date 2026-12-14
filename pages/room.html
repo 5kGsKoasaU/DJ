@@ -443,28 +443,6 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
-    .led {
-      animation: led 2.6s ease-in-out infinite;
-    }
-    .arm {
-      animation: sway 7s ease-in-out infinite alternate;
-    }
-    @keyframes led {
-      0%, 100% {
-        opacity: .35;
-      }
-      50% {
-        opacity: 1;
-      }
-    }
-    @keyframes sway {
-      from {
-        transform: translateX(-22px);
-      }
-      to {
-        transform: translateX(22px);
-      }
-    }
     /* lighting layers */
     #tint {
       left: 0;
@@ -662,20 +640,12 @@
       animation: hop .32s ease-out 1;
     }
     @keyframes breathe {
-      0%, 100% {
-        transform: scaleY(1);
-      }
-      50% {
-        transform: scaleY(1.025);
-      }
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.025); }
     }
     @keyframes blink {
-      0%, 95%, 100% {
-        transform: scaleY(1);
-      }
-      96%, 99% {
-        transform: scaleY(.12);
-      }
+      0%, 95%, 100% { transform: scaleY(1); }
+      96%, 99% { transform: scaleY(.12); }
     }
     @keyframes bob {
       0% {
@@ -793,21 +763,6 @@
       border: none;
       box-shadow: none;
       padding: 6px 0;
-    }
-    .marquee span {
-      display: inline-block;
-      padding-left: 100%;
-      padding-right: 40px;
-      font-size: 32.5px;
-      line-height: 1.2;
-      color: var(--ink);
-      text-shadow: -1px -1px 0 #fffdf9, 1px -1px 0 #fffdf9, -1px 1px 0 #fffdf9, 1px 1px 0 #fffdf9, 0 0 8px #fffdf9;
-      animation: mq 22s linear infinite;
-    }
-    @keyframes mq {
-      to {
-        transform: translateX(-100%);
-      }
     }
     /* ---------- Separated drawers: Build Mode, Options, Dress-Up, Pomodoro ---------- */
     /* Every room drawer is a centered modal overlay, never a side panel. */
@@ -1406,11 +1361,6 @@
       animation-play-state: running;
     }
     /* App-window styling is shared below for UFO Catcher, Dress Up, and Music Player. */
-    @media (prefers-reduced-motion: reduce) {
-      .npc-body, .eye, .led, .arm, .marquee span {
-        animation: none;
-      }
-    }
 
   /* ======================================================================
      2. Latest visual polish and interaction fixes
@@ -1424,8 +1374,9 @@
 .radio-screen-state-line { min-height:5px; display:flex; align-items:center; justify-content:flex-start; text-align:left; }
 .radio-soundbar { width:100%; flex:1 1 auto; min-height:20px; display:grid; grid-template-columns:repeat(28,minmax(0,1fr)); align-items:center; gap:2px; overflow:hidden; padding:2px 1px; border-top:1px solid rgba(166,232,212,.18); }
 .radio-soundbar i { display:block; width:100%; height:calc(3px + var(--bar) * 2px); min-height:3px; background:#6ed9b1; opacity:.58; transform-origin:center; }
+.radio-soundbar:not(.is-active) i { animation:none!important; animation-play-state:paused!important; transform:scaleY(1)!important; }
 .radio-soundbar.is-active i { animation:radioSoundbar .62s ease-in-out infinite alternate; animation-delay:var(--delay); opacity:1; }
-.radio-soundbar.is-idle i { animation:radioSoundbar 1.8s ease-in-out infinite alternate; animation-delay:var(--delay); opacity:.68; }
+
 @keyframes radioSoundbar { from { transform:scaleY(.28); } to { transform:scaleY(1); } }
 .radio-screen-header { display:flex; align-items:center; justify-content:space-between; gap:3px; min-width:0; }
 .radio-screen-station { color:#ffe68a; font-size:4.6px; letter-spacing:-.25px; }
@@ -1511,7 +1462,6 @@
           <div id="rugsLayer" aria-hidden="true"></div>
           <div id="base"></div>
 <div id="props"></div>
-          <div id="stormLightning" aria-hidden="true"></div>
           <div id="tint"></div>
           <div class="glow" id="glow-claw"></div>
           <div class="glow" id="glow-lamp"></div>
@@ -1532,7 +1482,7 @@
       <!-- All screen-space controls share one scale, independent of the room world. -->
       <div id="roomUiLayer">
 
-      <!-- Top bar: Build Mode, Options, marquee, and zoom controls -->
+      <!-- Top bar: Build Mode, Options, and zoom controls -->
       <div class="hud">
         <button class="pxb sq" id="buildBtn" type="button" aria-label="Build mode" title="Build mode" aria-expanded="false">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 20h4l10.5-10.5-4-4L4 16v4zm17.7-13.3c.4-.4.4-1 0-1.4l-2.6-2.6c-.4-.4-1-.4-1.4 0l-2 2 4 4 2-2z"/></svg>
@@ -1540,7 +1490,6 @@
         <button class="pxb sq" id="optionsBtn" type="button" aria-label="Options" title="Options" aria-expanded="false">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.1125649,13.0304195 C18.1454626,12.7672379 18.1701359,12.5040563 18.1701359,12.2244258 C18.1701359,11.9447953 18.1454626,11.6816137 18.1125649,11.4184321 L19.8479188,10.0614018 C20.0041828,9.93803541 20.045305,9.71597592 19.9466119,9.53503855 L18.3017267,6.68938723 C18.2030336,6.50844986 17.9809741,6.44265446 17.8000367,6.50844986 L15.7521547,7.33089244 C15.3244846,7.00191541 14.8639167,6.73050936 14.3622268,6.52489871 L14.0496986,4.34542588 C14.0250253,4.14803966 13.8523124,4 13.6467017,4 L10.3569314,4 C10.1513208,4 9.97860782,4.14803966 9.95393455,4.34542588 L9.64140637,6.52489871 C9.13971639,6.73050936 8.67914855,7.01013984 8.25147841,7.33089244 L6.20359639,6.50844986 C6.0144346,6.43443003 5.80059953,6.50844986 5.70190642,6.68938723 L4.05702126,9.53503855 C3.95010373,9.71597592 3.99945028,9.93803541 4.15571437,10.0614018 L5.89106821,11.4184321 C5.85817051,11.6816137 5.83349723,11.9530197 5.83349723,12.2244258 C5.83349723,12.4958318 5.85817051,12.7672379 5.89106821,13.0304195 L4.15571437,14.3874498 C3.99945028,14.5108161 3.95832815,14.7328756 4.05702126,14.913813 L5.70190642,17.7594643 C5.80059953,17.9404017 6.02265902,18.0061971 6.20359639,17.9404017 L8.25147841,17.1179591 C8.67914855,17.4469361 9.13971639,17.7183422 9.64140637,17.9239528 L9.95393455,20.1034257 C9.97860782,20.3008119 10.1513208,20.4488516 10.3569314,20.4488516 L13.6467017,20.4488516 C13.8523124,20.4488516 14.0250253,20.3008119 14.0496986,20.1034257 L14.3622268,17.9239528 C14.8639167,17.7183422 15.3244846,17.4387117 15.7521547,17.1179591 L17.8000367,17.9404017 C17.9891985,18.0144215 18.2030336,17.9404017 18.3017267,17.7594643 L19.9466119,14.913813 C20.045305,14.7328756 20.0041828,14.5108161 19.8479188,14.3874498 L18.1125649,13.0304195 Z M12.0018166,15.1029748 C10.4145024,15.1029748 9.12326754,13.81174 9.12326754,12.2244258 C9.12326754,10.6371116 10.4145024,9.34587676 12.0018166,9.34587676 C13.5891307,9.34587676 14.8803656,10.6371116 14.8803656,12.2244258 C14.8803656,13.81174 13.5891307,15.1029748 12.0018166,15.1029748 Z"/></svg>
         </button>
-        <div class="marquee"><span id="mqText"></span></div>
       </div>
 
       <!-- Separated drawers (built by the script) -->
@@ -1623,7 +1572,7 @@
    * 10. Extension bundle (isolated feature scope)
    *     10.1 Additional furniture and prop catalog
    *     10.2 Companion state and visual configuration
-   *     10.3 Pet rendering, clocks, weather, and ambient visuals
+   *     10.3 Pet rendering, clocks, and ambient visuals
    *     10.4 NPC follow and call behavior
    *     10.5 Pet care, inventory, and sleep panels
    *     10.6 Overlap-aware world interaction chooser
@@ -1639,7 +1588,7 @@
    * - Notebook prop: notes and task list; Pomodoro clock prop
    * - Companion systems: pets, care, follow/call, wardrobe, and inventory
    * - Room interactions: bookshelf, sleep, art, standees, posters, and frames
-   * - Room utilities: alarms, coffee, clock, and weather
+   * - Room utilities: alarms, coffee, and clock
    *
    * Keep feature state, content builders, and action handlers together.
    * Shared drawer coordination belongs in the core drawer lifecycle.
@@ -1918,7 +1867,7 @@
     clawAsk: "So... wanna take a swing at it?",
     clawBack: ["Welcome back. Win anything, or just lose it in a fun way?", "Back already? The claw says hi. Okay, it didn't. But it thought it."],
     ambient: {
-      any: ["...", "Hm.", "Was I about to do something?", "Dust looks like tiny weather.", "Do walls get tired?", "Floor's cold. Rug's warm. Facts."],
+      any: ["...", "Hm.", "Was I about to do something?", "Dust looks like tiny stars.", "Do walls get tired?", "Floor's cold. Rug's warm. Facts."],
       light: {
         day: ["The sun's pooling on the floor.", "So bright it's almost loud.", "Good light. Suspiciously good."],
         evening: ["Golden hour hums a little.", "The lamp's doing its best.", "Everything's a memory already."],
@@ -1927,7 +1876,7 @@
       music: {
         muted: ["It's so quiet I can hear the paint.", "Silence is a kind of song."],
         0: ["Soft piano, soft thoughts.", "This one's a lullaby for adults."],
-        1: ["Nocturne hour. Everything slows.", "Chopin always sounds like rain somewhere."]
+        1: ["Nocturne hour. Everything slows.", "Chopin makes the room feel quieter."]
       },
       decor: {
         plant: ["Plant's doing great. Unlike me."],
@@ -2029,12 +1978,26 @@
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
   const $ = (s, el = document) => el.querySelector(s);
-  // Load project data from the repository's normal relative file structure.
+  // Try the document-relative URL first, then the public CDN copy.
+  // The Blogger wrapper sets the document base to jsDelivr so nested pages
+  // resolve data/assets against the repository rather than the Blogger domain.
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const response = await fetch(localPath, options);
-    if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + localPath);
-    await response.clone().json();
-    return response;
+    const repoPath = String(localPath).split('?')[0]
+      .replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
+    const primaryUrl = new URL(localPath, document.baseURI).href;
+    const fallbackUrl = 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath;
+    let lastError;
+    for (const url of [...new Set([primaryUrl, fallbackUrl])]) {
+      try {
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
+        await response.clone().json();
+        return response;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
   }
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2351,10 +2314,6 @@
     if (copy.id === 'artFrame' && copy.imageUrl) markup += `<div class="art-frame-artwork"><img class="art-frame-image" src="${escapeUiText(copy.imageUrl)}" alt="Personal artwork" loading="lazy" decoding="async"><span class="art-frame-vignette" aria-hidden="true"></span></div>`;
     if (copy.id === 'oshiStandees' && copy.avatarUrl) markup += `<img class="oshi-standee-avatar instance-avatar" src="${escapeUiText(copy.avatarUrl)}" alt="Personal oshi standee" loading="lazy" decoding="async">`;
     if (copy.id === 'digitalClock') markup += '<span class="live-clock-badge live-clock-readout wall-clock-readout" style="top:15px;left:50%;right:auto;transform:translateX(-50%);text-align:center"></span>';
-    if (copy.id === 'window') {
-      let drops = ''; for (let i = 0; i < 16; i++) drops += `<i class="jkt-drop" style="left:${(i * 7 + 4) % 94}%;animation-delay:${(i * 0.07) % 0.65}s"></i>`;
-      markup += `<div class="jkt-rain-layer">${drops}</div>`;
-    }
     if (['bed','displayShelf','shelf'].includes(copy.id) && typeof tamaState !== 'undefined') {
       const placed = tamaState.surfacePlacements[copy.id] || [];
       if (placed.length) markup += `<div class="surface-stack" style="top:${copy.id === 'bed' ? 12 : copy.id === 'shelf' ? 20 : 4}px">${placed.map(itemId => `<span class="surface-badge">${escapeUiText((PROP_BY_ID[itemId]?.label || itemId).slice(0,8))}</span>`).join('')}</div>`;
@@ -2701,7 +2660,9 @@
     if (!backgroundMediaSlots.size && !mediaSwitchInProgress) fadeBgmInAfterMedia();
   }
   function requestBackgroundMedia(key) {
-    if (roomAudioBlocked || ufoOpen) return false;
+    if (roomAudioBlocked || ufoOpen) {
+      return false;
+    }
     const active = Array.from(backgroundMediaSlots).filter(item => item !== key);
     if (active.length) {
       mediaSwitchInProgress = true;
@@ -2740,11 +2701,10 @@
     // The room always uses Gymnopédie; the UFO catcher manages its own Nocturne soundtrack.
     audioPrefs.track = 0;
     bgm.src = TRACKS[0].url;
-    $('#mqText').textContent = '\u266a ' + TRACKS[0].label + (audioPrefs.muted ? '  [MUTED]' : '');
     if (audioWanted && !audioPrefs.muted) startAudio();
     save();
   }
-  function applyVolume() { if (!bgmFadeTimer) bgm.volume = calibratedAudioVolume('bgm', audioPrefs.vol); bgm.muted = audioPrefs.muted; $('#mqText').textContent = '\u266a ' + TRACKS[audioPrefs.track].label + (audioPrefs.muted ? '  [MUTED]' : ''); }
+  function applyVolume() { if (!bgmFadeTimer) bgm.volume = calibratedAudioVolume('bgm', audioPrefs.vol); bgm.muted = audioPrefs.muted; }
   function startAudio() {
     audioWanted = true;
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { } }
@@ -4217,6 +4177,8 @@
   let roomMusicQueue = [], roomMusicSongIds = [], roomMusicTitles = [], roomMusicSources = [], roomMusicSmuleUrls = [], roomMusicAudioUrls = [], roomMusicAudioImages = [], roomMusicStartSeconds = [], roomMusicEndSeconds = [], roomMusicIndex = 0;
   let roomMusicVinyl = 'wrapped';
   let roomMusicRequest = 0, roomMusicPlaying = false, roomMusicPlayerReady = false, roomMusicCurrentLiked = false;
+  let roomMusicTrackLoadPending = false;
+  let roomMusicPauseConfirmTimer = null;
   let roomMusicSnippetTimer = null, roomMusicSnippetStopPending = false;
 
   let roomMusicCatalogVideoIds = null;
@@ -4373,7 +4335,16 @@
     const title = roomMusicTitles[roomMusicIndex] || '';
     const uploader = roomMusicUploaders[roomMusicIndex] || '';
     const marquee = roomMusicControls.querySelector('.room-music-marquee span');
-    if (marquee) marquee.textContent = title ? title + (uploader ? ' - ' + uploader : '') : 'NO VIDEO PLAYING';
+    if (marquee) {
+      marquee.textContent = title ? title + (uploader ? ' - ' + uploader : '') : 'NO VIDEO PLAYING';
+      const holder = marquee.closest('.room-music-marquee');
+      if (holder) {
+        holder.classList.remove('is-scrolling');
+        requestAnimationFrame(() => {
+          if (marquee.isConnected && holder.clientWidth > 0 && marquee.scrollWidth > holder.clientWidth + 4) holder.classList.add('is-scrolling');
+        });
+      }
+    }
     const isSmuleTrack = roomMusicSources[roomMusicIndex] === 'smule' || roomMusicSources[roomMusicIndex] === 'smule-audio';
     const like = roomMusicControls.querySelector('[data-room-music="like"]');
     if (like) {
@@ -4427,7 +4398,7 @@
     marquee.className = 'room-music-marquee';
     marquee.style.cssText = 'flex:1;min-width:0;overflow:hidden;white-space:nowrap;color:#42210b;font:4px/1.2 monospace;';
     const text = document.createElement('span');
-    text.style.cssText = 'display:inline-block;min-width:100%;animation:roomMusicMarquee 18s linear infinite;';
+    text.style.cssText = 'display:inline-block;min-width:100%;';
     marquee.appendChild(text);
     const like = document.createElement('button');
     like.type = 'button';
@@ -4462,11 +4433,20 @@
     if (!document.getElementById('roomMusicControlsStyle')) {
       const style = document.createElement('style');
       style.id = 'roomMusicControlsStyle';
-      style.textContent = '@keyframes roomMusicMarquee{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}#roomMusicControls .room-music-marquee:hover span{animation-play-state:paused}';
+      style.textContent = '@keyframes roomMusicMarquee{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}#roomMusicControls .room-music-marquee.is-scrolling.is-visible span{animation:roomMusicMarquee 18s linear infinite}';
       document.head.appendChild(style);
     }
     const anchorEl = getRoomMusicAnchorElement();
     if (anchorEl) anchorEl.appendChild(roomMusicControls);
+    const marqueeEl = roomMusicControls.querySelector('.room-music-marquee');
+    if (marqueeEl && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => { marqueeEl._isIntersecting = entry.isIntersecting; marqueeEl.classList.toggle('is-visible', entry.isIntersecting && !document.hidden); }), { threshold: 0.1 });
+      observer.observe(roomMusicControls);
+      roomMusicControls._marqueeObserver = observer;
+    } else if (marqueeEl) { marqueeEl._isIntersecting = true; marqueeEl.classList.toggle('is-visible', !document.hidden); }
+    document.addEventListener('visibilitychange', () => {
+      if (marqueeEl) marqueeEl.classList.toggle('is-visible', !document.hidden && marqueeEl._isIntersecting !== false);
+    });
     updateRoomMusicControls();
     return roomMusicControls;
   }
@@ -4648,14 +4628,23 @@
   }
   function playRoomMusicTrack(index) {
     if (!Number.isInteger(index) || index < 0 || index >= roomMusicQueue.length || !roomMusicPlayer) return;
+    if (!requestBackgroundMedia('record', 'Record Player')) return;
+    roomMusicInterrupted = false;
+    claimBackgroundMedia('record');
     roomMusicIndex = index;
     updateRoomMusicUploaderOption();
-    roomMusicPlaying = true;
+    roomMusicPlaying = false;
     setRoomMusicStatus('NOW PLAYING: ' + (roomMusicTitles[roomMusicIndex] || 'UNKNOWN SONG'));
     try {
       showRoomMusicBlackTransition();
       loadRoomMusicQueueItem(roomMusicPlayer);
+      // On Blogger, loadVideoById can load the selected track without keeping
+      // playback active. Explicitly issue playVideo from the queue click itself,
+      // matching the working mini-player Play control's playback path.
+      if (roomMusicSources[roomMusicIndex] !== 'smule-audio') roomMusicPlayer.playVideo();
     } catch (error) {
+      roomMusicPlaying = false;
+      releaseBackgroundMedia('record');
       setRoomMusicStatus('Could not change tracks: ' + (error.message || String(error)));
     }
   }
@@ -5121,6 +5110,10 @@
     const previousArt = ensureRoomMusicVideoWindow().querySelector('.room-music-audio-art'); if (previousArt) previousArt.remove();
     const startSeconds = Number(roomMusicStartSeconds[roomMusicIndex]);
     const endSeconds = Number(roomMusicEndSeconds[roomMusicIndex]);
+    // loadVideoById() can emit a PAUSED event from the previous video while
+    // the new video is loading. Ignore that event until the new video starts.
+    roomMusicTrackLoadPending = true;
+    if (roomMusicPauseConfirmTimer !== null) { clearTimeout(roomMusicPauseConfirmTimer); roomMusicPauseConfirmTimer = null; }
     if (Number.isFinite(startSeconds) && Number.isFinite(endSeconds) && startSeconds >= 0 && endSeconds > startSeconds) {
       player.loadVideoById({ videoId:roomMusicQueue[roomMusicIndex], startSeconds:startSeconds, endSeconds:endSeconds });
     } else {
@@ -5136,6 +5129,7 @@
 
     // A new selection always replaces the previous session and its queue.
     destroyRoomMusicPlayer();
+    roomMusicTrackLoadPending = false;
     roomMusicPlaying = false;
     roomMusicQueue = [];
     roomMusicSongIds = [];
@@ -5223,6 +5217,8 @@
             if (request !== roomMusicRequest) return;
             if (roomMusicSources[roomMusicIndex] === 'smule-audio') return;
             if (event.data === 1) {
+              roomMusicTrackLoadPending = false;
+              if (roomMusicPauseConfirmTimer !== null) { clearTimeout(roomMusicPauseConfirmTimer); roomMusicPauseConfirmTimer = null; }
               if (!backgroundMediaSlots.has('record')) {
                 try { event.target.pauseVideo(); } catch (_) { }
                 roomMusicPlaying = false;
@@ -5233,10 +5229,24 @@
               roomMusicPlaying=true;
               setRoomMusicStatus('NOW PLAYING: '+(roomMusicTitles[roomMusicIndex]||'UNKNOWN SONG'));
             } else if (event.data === 2) {
-              roomMusicPlaying=false;
-              releaseBackgroundMedia('record');
-              if (!roomMusicTransitionPending) showRoomMusicPausedTransition();
-              setRoomMusicStatus('PAUSED: '+(roomMusicTitles[roomMusicIndex]||'UNKNOWN SONG'));
+              // A track switch can produce a late PAUSED event after the new
+              // video has briefly entered PLAYING. Confirm the pause is stable
+              // before releasing the record player's media slot.
+              if (roomMusicTrackLoadPending) return;
+              if (roomMusicPauseConfirmTimer !== null) clearTimeout(roomMusicPauseConfirmTimer);
+              const pausedIndex = roomMusicIndex;
+              const pausedRequest = roomMusicRequest;
+              roomMusicPauseConfirmTimer = setTimeout(() => {
+                roomMusicPauseConfirmTimer = null;
+                if (pausedRequest !== roomMusicRequest || pausedIndex !== roomMusicIndex || roomMusicTrackLoadPending) return;
+                let state = null;
+                try { state = roomMusicPlayer && roomMusicPlayer.getPlayerState(); } catch (_) { }
+                if (state !== 2) return;
+                roomMusicPlaying = false;
+                releaseBackgroundMedia('record');
+                if (!roomMusicTransitionPending) showRoomMusicPausedTransition();
+                setRoomMusicStatus('PAUSED: ' + (roomMusicTitles[roomMusicIndex] || 'UNKNOWN SONG'));
+              }, 500);
             } else if (event.data === 0) {
               roomMusicSnippetStopPending = false;
               roomMusicIndex++;
@@ -5254,6 +5264,7 @@
           },
           onError:event => {
             if (request !== roomMusicRequest || roomMusicSources[roomMusicIndex] === 'smule-audio') return;
+            roomMusicTrackLoadPending = false;
             roomMusicPlaying = false;
             const failedTitle = roomMusicTitles[roomMusicIndex] || 'THIS VIDEO';
             const nextIndex = roomMusicIndex + 1;
@@ -5861,7 +5872,7 @@
     };
     uiRetroSfxHook = (kind) => retroSfx.play(kind);
 
-    // Inject custom CSS for pets, surface overlays, SIMS UI, and Jakarta sky/rain
+    // Inject custom CSS for pets, surface overlays, SIMS UI, and the time-of-day sky
     const extraStyle = document.createElement('style');
     extraStyle.textContent = `
     .tama-pet {
@@ -5890,6 +5901,25 @@
     }
     .tama-pet > * {
       pointer-events: none !important;
+    }
+    /* Match Danjoshi's restrained two-frame walk bob without animating the
+       pet button transform (which is responsible for world-space movement). */
+    .tama-pet.walking .pet-fig {
+      animation: bob .5s steps(2) infinite;
+    }
+    .tama-pet .pet-fig {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Give Mochi the same alternating two-step foot cycle as Danjoshi. */
+    .tama-pet.walking .pet-feet rect {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: foot .5s steps(2) infinite;
+    }
+    .tama-pet.walking .pet-feet rect:last-child {
+      animation-direction: reverse;
     }
     .tama-pet:focus-visible {
       outline: 3px solid #ff69b4;
@@ -5994,94 +6024,6 @@
     }
     #world[data-sky="night"] .sky-b {
       fill: #302b63;
-    }
-    .jkt-weather-credit {
-      position: absolute;
-      right: 7px;
-      bottom: 5px;
-      z-index: 45;
-      display: inline-block;
-      padding: 2px 4px;
-      border: 1px solid rgba(44,62,80,.55);
-      background: rgba(255,247,237,.76);
-      color: #344054;
-      font: 15px/1.25 ui-monospace, SFMono-Regular, Consolas, monospace;
-      letter-spacing: .15px;
-      text-decoration: none;
-      pointer-events: auto;
-      white-space: nowrap;
-    }
-    .jkt-weather-credit:hover,
-    .jkt-weather-credit:focus-visible {
-      background: rgba(255,247,237,.96);
-      text-decoration: underline;
-      outline: 1px solid #344054;
-    }
-    .jkt-rain-layer {
-      position: absolute;
-      inset: 10px;
-      pointer-events: none;
-      overflow: hidden;
-      display: none;
-    }
-    #world[data-jkt-weather="rainy"] .jkt-rain-layer,
-    #world[data-jkt-weather="stormy"] .jkt-rain-layer {
-      display: block;
-    }
-    #stormLightning {
-      position: absolute;
-      inset: 0;
-      z-index: 19;
-      pointer-events: none;
-      opacity: 0;
-      background: rgba(255,255,255,.82);
-    }
-    #world[data-jkt-weather="stormy"] #stormLightning {
-      animation: stormFlash 8s steps(1,end) infinite;
-    }
-    #world[data-jkt-weather="stormy"] {
-      --sky-a: #34445f;
-      --sky-b: #64748b;
-    }
-    #stormLightning::after {
-      content: '⚡';
-      position: absolute;
-      left: 62%;
-      top: 34px;
-      font: bold 250px/1 sans-serif;
-      color: #fff8b8;
-      text-shadow: 0 0 18px #fff;
-      opacity: 0;
-      animation: boltFlash 8s steps(1,end) infinite;
-    }
-    @keyframes stormFlash {
-      0%, 69%, 72%, 100% {
-        opacity: 0;
-      }
-      70%, 71% {
-        opacity: .72;
-      }
-    }
-    @keyframes boltFlash {
-      0%, 69%, 72%, 100% {
-        opacity: 0;
-      }
-      70%, 71% {
-        opacity: 1;
-      }
-    }
-    .jkt-drop {
-      position: absolute;
-      top: -14px;
-      width: 2px;
-      height: 9px;
-      background: rgba(224, 242, 254, 0.85);
-      animation: jktRainFall 0.65s linear infinite;
-    }
-    @keyframes jktRainFall {
-      to {
-        transform: translateY(112px) translateX(-10px);
-      }
     }
     .cas-intro {
       padding: 12px;
@@ -6801,8 +6743,9 @@
 
 
     // Create the Tamagotchi dog sprite
-    // 10.3 Pet rendering, clocks, weather, and ambient visuals.
+    // 10.3 Pet rendering, clocks, and ambient visuals.
     const petEls = {};
+    const petRenderCache = Object.create(null);
     ['dog'].forEach((id) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -6831,7 +6774,9 @@
         earMarkup +
         accSvg +
         svgRect(19, 16, 2, 3, INK) + svgRect(27, 16, 2, 3, INK) +
-        svgRect(16, 34, 4, 6, bodyCol) + svgRect(28, 34, 4, 6, bodyCol)
+        '<g class="pet-feet">' +
+          svgRect(16, 34, 4, 6, bodyCol) + svgRect(28, 34, 4, 6, bodyCol) +
+        '</g>'
       );
     }
 
@@ -6966,30 +6911,41 @@
       Object.values(tamaState.pets).forEach((pet) => {
         const el = petEls[pet.id];
         if (!el) return;
-        el.hidden = !!pet.outside;
+        const cache = petRenderCache[pet.id] || (petRenderCache[pet.id] = {});
+        const isHidden = !!pet.outside;
+        if (cache.hidden !== isHidden) { el.hidden = isHidden; cache.hidden = isHidden; }
         if (pet.outside) return;
         const sc = depthScaleForFloorY(pet.y) * 0.92 * (characterCall?.who === pet.id ? characterCall.scale : 1);
-        el.classList.toggle('character-call-fading', characterCall?.who === pet.id && (characterCall.phase === 'fading' || characterCall.phase === 'restoring'));
-        el.classList.toggle('character-call-jumping', characterCall?.who === pet.id && characterCall.phase === 'jumping');
+        const fading = characterCall?.who === pet.id && (characterCall.phase === 'fading' || characterCall.phase === 'restoring');
+        const jumping = characterCall?.who === pet.id && characterCall.phase === 'jumping';
+        const walking = pet.mode === 'walk';
+        if (cache.walking !== walking) { el.classList.toggle('walking', walking); cache.walking = walking; }
+        if (cache.fading !== fading) { el.classList.toggle('character-call-fading', fading); cache.fading = fading; }
+        if (cache.jumping !== jumping) { el.classList.toggle('character-call-jumping', jumping); cache.jumping = jumping; }
         const hopY = pet.hop > 0 ? -Math.sin(pet.hop * Math.PI) * 9 : 0;
-        el.style.zIndex = '46';
+        if (cache.zIndex !== '46') { el.style.zIndex = '46'; cache.zIndex = '46'; }
         // Keep the pet container (especially its name label) unmirrored.
         // Only flip the creature SVG so its direction changes without mirroring the name label.
         // 64x58 hit target; center the 48x42 sprite so the visible pet stays in the same world position.
-        el.style.transform = `translate(${(pet.x - 32).toFixed(1)}px, ${(pet.y - 48 + hopY).toFixed(1)}px) scale(${sc})`;
+        const transform = `translate(${(pet.x - 32).toFixed(1)}px, ${(pet.y - 48 + hopY).toFixed(1)}px) scale(${sc})`;
+        if (cache.transform !== transform) { el.style.transform = transform; cache.transform = transform; }
         const hBar = Math.round(pet.hunger / 20);
         const cBar = Math.round(pet.cleanliness / 20);
         const pBar = Math.round(pet.happiness / 20);
-        el.innerHTML =
-          `<span class="pet-tag">${pet.id.toUpperCase()}</span>` +
-          drawPetSvg(pet) +
-          `<span class="pet-stat-mini" title="Hunger / Clean / Happy">` +
-          `<i style="background:${hBar >= 2 ? '#ffe66d' : '#ff6b8b'}"></i>` +
-          `<i style="background:${cBar >= 2 ? '#6ec6ff' : '#ff6b8b'}"></i>` +
-          `<i style="background:${pBar >= 2 ? '#6ee7b7' : '#ff6b8b'}"></i>` +
-          `</span>`;
-        const petSvg = el.querySelector('svg');
-        if (petSvg) { petSvg.style.transformOrigin = 'center'; petSvg.style.transform = pet.dir < 0 ? 'scaleX(-1)' : 'none'; }
+        const renderKey = pet.outfit + '|' + hBar + '|' + cBar + '|' + pBar + '|' + pet.dir;
+        if (cache.renderKey !== renderKey) {
+          el.innerHTML =
+            '<span class="pet-tag">' + pet.id.toUpperCase() + '</span>' +
+            '<span class="pet-fig">' + drawPetSvg(pet) + '</span>' +
+            '<span class="pet-stat-mini" title="Hunger / Clean / Happy">' +
+            '<i style="background:' + (hBar >= 2 ? '#ffe66d' : '#ff6b8b') + '"></i>' +
+            '<i style="background:' + (cBar >= 2 ? '#6ec6ff' : '#ff6b8b') + '"></i>' +
+            '<i style="background:' + (pBar >= 2 ? '#6ee7b7' : '#ff6b8b') + '"></i>' +
+            '</span>';
+          const petSvg = el.querySelector('svg');
+          if (petSvg) { petSvg.style.transformOrigin = 'center'; petSvg.style.transform = pet.dir < 0 ? 'scaleX(-1)' : 'none'; }
+          cache.renderKey = renderKey;
+        }
       });
     }
 
@@ -7008,18 +6964,6 @@
           badge.className = 'live-clock-badge live-clock-readout wall-clock-readout';
           badge.style.top = '15px'; badge.style.left = '50%'; badge.style.right = 'auto'; badge.style.transform = 'translateX(-50%)'; badge.style.textAlign = 'center';
           el.appendChild(badge);
-        }
-        if (p.id === 'window') {
-          const rainWrap = document.createElement('div');
-          rainWrap.className = 'jkt-rain-layer';
-          for (let i = 0; i < 16; i++) {
-            const d = document.createElement('i');
-            d.className = 'jkt-drop';
-            d.style.left = `${(i * 7 + 4) % 94}%`;
-            d.style.animationDelay = `${(i * 0.07) % 0.65}s`;
-            rainWrap.appendChild(d);
-          }
-          el.appendChild(rainWrap);
         }
         if (p.id === 'bed' || p.id === 'displayShelf' || p.id === 'shelf') {
           const items = tamaState.surfacePlacements[p.id] || [];
@@ -7064,12 +7008,7 @@
     setInterval(updateClocks, 1000);
     updateClocks();
 
-    // Time-of-day sky + Jakarta weather sync.
-    // Open-Meteo is the weather source. Avoid reading BMKG radar image pixels here:
-    // the radar host does not expose image pixels through browser CORS.
-    world.dataset.jktWeather = 'clear';
-    world.dataset.jktWeatherStatus = 'starting';
-
+    // Time-of-day sky cycle only. The room does not request or display live weather.
     function getSkyPeriod(d = new Date()) {
       const parts = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
@@ -7086,65 +7025,16 @@
       return 'night';
     }
 
-    async function refreshTimeAndJakartaWeather() {
+    function updateTimeOfDaySky() {
       world.dataset.sky = getSkyPeriod(new Date());
-      try {
-        const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=-6.2088&longitude=106.8456' +
-          '&current=weather_code,precipitation,rain,showers&hourly=precipitation_probability' +
-          '&forecast_days=1&timezone=Asia%2FJakarta';
-        const weatherResponse = await fetch(weatherUrl, { cache: 'no-store' });
-        if (!weatherResponse.ok) throw new Error(`Jakarta weather request failed (${weatherResponse.status})`);
-        const json = await weatherResponse.json();
-        const current = json?.current || {};
-        const rawCode = current.weather_code;
-        if (rawCode === null || rawCode === undefined || !Number.isFinite(Number(rawCode))) {
-          world.dataset.jktWeather = 'clear';
-          world.dataset.jktWeatherStatus = 'no-current-weather-code';
-          return;
-        }
-        const code = Number(rawCode);
-        // Open-Meteo current precipitation/rain/showers are recent totals.
-        // Require a rain-related weather code plus a recent amount or meaningful probability.
-        const recentRainMm = Math.max(
-          Number.isFinite(Number(current.precipitation)) ? Number(current.precipitation) : 0,
-          Number.isFinite(Number(current.rain)) ? Number(current.rain) : 0,
-          Number.isFinite(Number(current.showers)) ? Number(current.showers) : 0
-        );
-        const hourlyTimes = Array.isArray(json?.hourly?.time) ? json.hourly.time : [];
-        const currentHourKey = String(current.time || '').slice(0, 13) + ':00';
-        const hourIndex = hourlyTimes.indexOf(currentHourKey);
-        const precipProbability = hourIndex >= 0 && Array.isArray(json?.hourly?.precipitation_probability)
-          ? Number(json.hourly.precipitation_probability[hourIndex]) || 0
-          : 0;
-
-        const isThunderstorm = code >= 95 && code <= 99;
-        const isRainCode = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code);
-        const openMeteoRainConfirmed = (isRainCode || isThunderstorm) &&
-          (recentRainMm >= 0.1 || precipProbability >= 45);
-
-        if (openMeteoRainConfirmed && isThunderstorm) {
-          world.dataset.jktWeather = 'stormy';
-          world.dataset.jktWeatherStatus = 'confirmed-storm';
-        } else if (openMeteoRainConfirmed && isRainCode) {
-          world.dataset.jktWeather = 'rainy';
-          world.dataset.jktWeatherStatus = 'confirmed-rain';
-        } else {
-          world.dataset.jktWeather = 'clear';
-          world.dataset.jktWeatherStatus = 'no-rain-confirmed';
-        }
-        world.dataset.jktWeatherUpdated = new Date().toISOString();
-      } catch (_) {
-        // Never leave rain running after a failed or incomplete data refresh.
-        world.dataset.jktWeather = 'clear';
-        world.dataset.jktWeatherStatus = 'weather-unavailable';
-      }
     }
-    refreshTimeAndJakartaWeather();
-    setInterval(refreshTimeAndJakartaWeather, 5 * 60 * 1000);
+    updateTimeOfDaySky();
+    setInterval(updateTimeOfDaySky, 60 * 1000);
 
     // Pet care & wandering step loop
     let petDecayAccum = 0;
     function stepTamaPets(dt) {
+      let needsRender = false;
       petDecayAccum += dt;
       if (petDecayAccum >= 12) {
         petDecayAccum -= 12;
@@ -7152,9 +7042,10 @@
           p.hunger = clamp(p.hunger - 1, 0, 100);
           p.cleanliness = clamp(p.cleanliness - 1, 0, 100);
           p.happiness = clamp(p.happiness - 1, 0, 100);
+          needsRender = true;
         });
       }
-      if (buildOpen) return;
+      if (buildOpen) { if (needsRender) renderPets(); return; }
       Object.values(tamaState.pets).forEach((p) => {
         if (characterCall?.who === p.id) return;
         if (p.focusBotFrozen) return;
@@ -7162,6 +7053,7 @@
           if (Date.now() >= p.outsideUntil) {
             p.outside = false; p.outsideUntil = 0; p.mode = 'idle'; p.t = rand(2.2, 5.2);
             p.x = clamp(p.x, SIDE_MARGIN + 24, W - SIDE_MARGIN - 24);
+             needsRender = true;
             p.happiness = clamp(p.happiness + 9, 0, 100);
             if (dressOpen && tamaState.simsTab === p.id) buildDressDrawer();
             say(`${p.name} is back from a little walk!`, 2300);
@@ -7170,14 +7062,15 @@
         }
         p.poopIn = (Number(p.poopIn) || 120) - dt;
         if (p.poopIn <= 0) { spawnPetPoop(p); p.poopIn = 135 + Math.random() * 115; }
-        if (p.hop > 0) p.hop = Math.max(0, p.hop - dt * 2.4);
+        if (p.hop > 0) { p.hop = Math.max(0, p.hop - dt * 2.4); needsRender = true; }
         if (p.mode === 'walk') {
+          needsRender = true;
           const dx = p.tx - p.x;
           const dy = p.ty - p.y;
           const dist = Math.hypot(dx, dy);
-          const movementStep = 34 * dt;
+          const movementStep = 46 * dt; // Match Danjoshi's 46 px/s walking speed.
           if (dist <= movementStep) {
-            p.x = p.tx; p.y = p.ty; p.mode = 'idle'; p.t = rand(2.2, 5.5);
+            p.x = p.tx; p.y = p.ty; p.mode = 'idle'; p.t = rand(2.2, 6);
           } else {
             p.x += (dx / dist) * movementStep;
             p.y += (dy / dist) * movementStep;
@@ -7187,17 +7080,27 @@
           p.t -= dt;
           if (p.t <= 0) {
             if (Math.random() < 0.7) {
-              p.tx = rand(SIDE_MARGIN + 20, W - SIDE_MARGIN - 20);
-              p.ty = rand(NPC_MIN_Y, NPC_MAX_Y);
-              p.mode = 'walk';
+              const nextX = rand(SIDE_MARGIN + 14, W - SIDE_MARGIN - 14);
+              const nextY = rand(NPC_MIN_Y, NPC_MAX_Y);
+              // Danjoshi ignores very short destinations instead of darting a
+              // few pixels and immediately switching back to idle.
+              if (Math.hypot(nextX - p.x, nextY - p.y) >= 12) {
+                p.tx = nextX;
+                p.ty = nextY;
+                p.mode = 'walk';
+                needsRender = true;
+              } else {
+                p.t = rand(2.2, 6);
+              }
             } else {
               p.dir = -p.dir;
+              needsRender = true;
               p.t = rand(1.6, 3.6);
             }
           }
         }
       });
-      renderPets();
+      if (needsRender) renderPets();
     }
 
     cancelAnimationFrame(raf);
@@ -8253,7 +8156,8 @@
     };
 
     // Let the NPC perform the supplied ukulele track with a small looping strum animation.
-    const ukuleleAudio = new Audio('../assets/audio/ukulele/uk1.m4a');
+    const UKULELE_AUDIO_URL = '../assets/audio/ukulele/uk1.m4a';
+    const ukuleleAudio = new Audio(UKULELE_AUDIO_URL);
     ukuleleAudio.preload = 'none';
     ukuleleAudio.volume = calibratedAudioVolume('ukulele', mediaVolumes.ukulele);
     let ukulelePlaybackRequest = 0;
@@ -8302,7 +8206,7 @@
         claimBackgroundMedia('ukulele');
         startAudio();
         // Force a fresh request so a previous failed/aborted attempt cannot leave a stale media state.
-        if (ukuleleAudio.error) { ukuleleAudio.src = '../assets/audio/ukulele/uk1.m4a'; ukuleleAudio.load(); }
+        if (ukuleleAudio.error) { ukuleleAudio.src = UKULELE_AUDIO_URL; ukuleleAudio.load(); }
         await ukuleleAudio.play();
         if (request !== ukulelePlaybackRequest || ukuleleAudio.paused || roomAudioBlocked || ufoOpen) return;
         state.ukuleleLastPlayedMonth = currentMonth;
@@ -9591,7 +9495,7 @@
       const stateLabel = mode === 'playing' ? 'LIVE' : mode === 'connecting' ? 'CONNECTING...' : mode === 'error' ? 'STREAM ERROR' : 'CLICK TO PLAY';
       const stateClass = mode === 'playing' ? 'is-live' : '';
       const bars = Array.from({ length: 28 }, (_, i) => `<i style="--bar:${(i % 7) + 1};--delay:${(i % 9) * -0.13}s"></i>`).join('');
-      return `<div class="radio-screen-inner" aria-live="polite"><div class="radio-screen-header"><span class="radio-screen-station">${RADIO_STATION_DETAILS.name}</span></div><div class="radio-screen-state-line"><span class="radio-screen-state ${stateClass}">${stateLabel}</span></div><div class="radio-soundbar ${mode === 'playing' ? 'is-active' : 'is-idle'}" aria-hidden="true">${bars}</div></div><span class="radio-inline-led ${mode === 'playing' ? 'is-live' : ''}"></span>`;
+      return `<div class="radio-screen-inner" aria-live="polite"><div class="radio-screen-header"><span class="radio-screen-station">${RADIO_STATION_DETAILS.name}</span></div><div class="radio-screen-state-line"><span class="radio-screen-state ${stateClass}">${stateLabel}</span></div><div class="radio-soundbar ${mode === 'playing' ? 'is-active' : ''}" aria-hidden="true">${bars}</div></div><span class="radio-inline-led ${mode === 'playing' ? 'is-live' : ''}"></span>`;
     }
     function ensureRadioInlineScreen(propEl) {
       if (!propEl) return null;
@@ -9618,7 +9522,18 @@
       // Clicking the boombox itself toggles playback off; no tiny close button is needed.
       if (activeRadioPropEl) {
         const screen = ensureRadioInlineScreen(activeRadioPropEl);
-        if (screen) screen.innerHTML = radioScreenMarkup(radioLastError ? 'error' : 'idle');
+        if (screen) {
+          screen.innerHTML = radioScreenMarkup(radioLastError ? 'error' : 'idle');
+          const soundbar = screen.querySelector('.radio-soundbar');
+          if (soundbar) {
+            soundbar.classList.remove('is-active');
+            soundbar.querySelectorAll('i').forEach(bar => {
+              bar.style.animation = 'none';
+              bar.style.animationPlayState = 'paused';
+              bar.style.transform = 'scaleY(1)';
+            });
+          }
+        }
       }
       activeRadioPropEl = null;
       if (wasActive) releaseBackgroundMedia('radio');
@@ -10061,11 +9976,10 @@
     .poster-preview { max-width:150px; max-height:110px; display:grid; place-items:center; margin-left:auto; overflow:hidden; }
     .poster-preview svg { max-width:100%; max-height:110px; width:auto; height:auto; image-rendering:pixelated; }
     .focus-care-robot { position:absolute; z-index:2147483001; width:50px; display:flex; flex-direction:column; align-items:center; gap:1px; pointer-events:none; filter:drop-shadow(2px 3px 0 rgba(44,62,80,.25)); }
-    .focus-care-bot { display:block; font:72.5px/1 sans-serif; animation:focusBotBob .55s steps(2,end) infinite alternate; }
+    .focus-care-bot { display:block; font:72.5px/1 sans-serif; }
     .focus-care-robot small { padding:2px 3px; border:1px solid #2c3e50; background:#e4f8ef; color:#2c3e50; font:5px 'Press Start 2P','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Segoe UI Symbol','Noto Sans Symbols 2',monospace; white-space:nowrap; }
     .focus-care-task { max-width:75px; padding:2px 3px; background:#fff7ed; border:1px solid #2c3e50; color:#2c3e50; font:5px 'Press Start 2P','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Segoe UI Symbol','Noto Sans Symbols 2',monospace; text-align:center; white-space:nowrap; }
     .focus-care-robot.working .focus-care-bot { animation:focusBotWork .18s steps(2,end) infinite alternate; }
-    @keyframes focusBotBob { to { transform:translateY(-3px); } }
     @keyframes focusBotWork { to { transform:rotate(8deg) translateY(-2px); } }
     #world[data-focus-mode="true"] .prop { pointer-events:none !important; cursor:default !important; }
     #world[data-focus-mode="true"] .prop[data-id="desk"],
@@ -10450,7 +10364,6 @@
       #world > .tama-rainbow-poop { pointer-events:auto !important; z-index:2147483646 !important; }
       .tama-rainbow-poop::before { inset:2px !important; opacity:.28 !important; filter:blur(1px) !important; }
       .tama-rainbow-poop:focus-visible { outline:2px solid #ff69b4; outline-offset:1px; }
-      .jkt-weather-credit { display:none !important; }
 
       /* Full-screen overlay + centered, independently scrollable menu panel.
          This mirrors DAN1122-0328's Options menu without scaling the room world. */
@@ -10613,22 +10526,6 @@
       width: 2820px !important;
       height: 2000px !important;
       pointer-events: none !important;
-    }
-
-/* The storm flash washes the buffer as well; keep its lightning bolt
-       anchored over the same spot in the actual room. */
-    #world > #stormLightning {
-      left: -800px !important;
-      top: -800px !important;
-      width: 2820px !important;
-      height: 2000px !important;
-      right: auto !important;
-      bottom: auto !important;
-      pointer-events: none !important;
-    }
-    #world > #stormLightning::after {
-      left: 55.21% !important;
-      top: 834px !important;
     }
 
     /* Construction boundary: visible only while arranging the room.
@@ -10995,8 +10892,8 @@
 #world, #world * { scroll-behavior: auto !important; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .npc-body, .eye { animation: none !important; }
     #world *, #stage * { scroll-behavior: auto !important; }
-    .led, .arm, .marquee span { animation: none !important; }
   }
 
   /* Character controls, HUD, and camera shortcut sizing — consolidated from #requested-menu-size-overrides. */
@@ -11036,7 +10933,6 @@
   /* Left / center / right camera shortcuts: 3x button footprint and glyph. */
   /* Place the camera shortcuts opposite the left-side HUD controls. */
   .room-nav-switcher { top:12px !important; right:14px !important; left:auto !important; gap:16px !important; }
-  .hud .marquee { margin-right:274px !important; }
   .room-nav-switcher button {
     box-sizing:border-box !important; display:grid !important; place-items:center !important;
     width:76px !important; min-width:76px !important; height:76px !important; min-height:76px !important;
