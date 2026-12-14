@@ -57,7 +57,7 @@ html,body{width:100%!important;height:100%!important;margin:0!important;padding:
   win.addEventListener("orientationchange",function(){sendViewport();win.setTimeout(sendViewport,140);});
   if(win.visualViewport){win.visualViewport.addEventListener("resize",scheduleViewport);win.visualViewport.addEventListener("scroll",scheduleViewport);}
   win.addEventListener("message",function(event){if(event&&event.data&&event.data.djRequestViewport===true)sendViewport();});
-  fetch(PAGE_URL).then(function(response){if(!response.ok)throw new Error("HTTP "+response.status);return response.text();})
+  fetch(PAGE_URL + "?v=" + Date.now(),{cache:"no-store"}).then(function(response){if(!response.ok)throw new Error("HTTP "+response.status);return response.text();})
     .then(function(html){if(!html||!html.trim())throw new Error("The room page was empty.");frame.srcdoc=addBase(html);win.setTimeout(sendViewport,80);win.setTimeout(sendViewport,250);})
     .catch(function(error){console.error("DJ room could not be loaded:",error);});
 })(document,window);
