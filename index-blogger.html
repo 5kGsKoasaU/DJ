@@ -10,11 +10,6 @@ html,body{width:100%!important;height:100%!important;margin:0!important;padding:
 (function(doc,win){
   var PAGE_URL="https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/pages/room.html";
   var BASE_URL="https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/pages/";
-  var APP_URLS={
-    "dress-up.html":"https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/pages/dress-up.html",
-    "music-player.html":"https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/pages/music-player.html",
-    "ufo-catcher.html":"https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/pages/ufo-catcher.html"
-  };
   var wrap=doc.getElementById("dj-blogger-room"),frame=doc.getElementById("dj-room-frame");
   if(!wrap||!frame)return;
   if(wrap.parentElement!==doc.body&&doc.body)doc.body.appendChild(wrap);
@@ -48,10 +43,6 @@ html,body{width:100%!important;height:100%!important;margin:0!important;padding:
     var scriptMarker = /(<\!--\s*=====\s*4\. Script\s*=====\s*-->\s*<script\b[^>]*>)/i;
     if (!scriptMarker.test(html)) throw new Error("Could not locate the room runtime script.");
     return html.replace(scriptMarker, function(opening) { return opening + helper; });
-  }
-
-  function addBase(html) {
-    return addBaseAndPatch(html);
   }
 
   function sendViewport(){
