@@ -685,3 +685,18 @@ The room's main BGM track list is defined inline in `pages/room.html`; it was no
 No relative CSS `url(...)` asset references were identified in this pass. This is a source-text scan, not proof that every runtime-generated resource has been captured.
 
 **Step 1 result:** the explicit relative paths are anchored from the `pages/` directory and are structurally consistent with the current page locations. Actual HTTP status, MIME type, and successful media decoding still require local-server verification. No code changes were made.
+
+### Step 2 — verify referenced project data files exist and parse
+
+Checked the repository's current `main` directory listings and fetched every JSON file identified as a project-data dependency in Step 1.
+
+**Result: all 13 referenced JSON files exist and parse as valid JSON.** The files were:
+
+- `data/images/`: `gft.json`, `artrepo.json`, `oshirepo.json`.
+- `data/playlists/`: `jp-song-catalog.json`, `livestream.json`, `utbep.json`, `smule-catalog.json`, `albums.json`, `spotifywrapped.json`, `JPtop100.json`, `uploader-romaji.json`, `title-romaji.json`, `jp-song-unavailable-resolved.json`.
+
+The largest checked file was `jp-song-catalog.json` (about 1.99 MB of fetched UTF-8 JSON text). The JSON parser accepted it successfully. The directory listing also shows adjacent source/support files such as `smule.json`, `smule-metadata.json`, `jp-song-unavailable-active.json`, `jp-song-unavailable.json`, `wsilt1.json`, and `wsilt2.json`; these were not counted as direct callers in this step.
+
+**Step 2 result:** no missing referenced JSON files and no JSON syntax errors were found. This verifies repository presence and parseability only; it does not verify local HTTP responses, runtime schema assumptions, or external URLs contained inside the JSON.
+
+No runtime files were changed.
