@@ -119,7 +119,7 @@ Work in order. A later phase should not conceal an unresolved dependency from an
 - [x] Record `references/ROOM.html` as the historical Blogger source used for the independent copy; reviewed baseline blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`. `pages/room.html` is now the standalone application source of truth.
 - [x] Record known room regressions/quirks and current mini-app behaviour (see **Known behaviour and regression notes — 2026-12-15** below).
 - [x] Identify a rollback point before creating the independent copy: baseline commit `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd`.
-- [ ] Keep this document and the repository guide aligned with actual implementation status.
+- [x] Keep this document and the repository guide aligned with actual implementation status (README and repository guide corrected on 2026-12-15; see note below).
 
 #### Known behaviour and regression notes — 2026-12-15
 
@@ -139,6 +139,14 @@ This records previously observed behaviour and user-reported smoke-test results.
 - UFO catcher: direct and room-embedded opening reported successful. Its prize album is shared with the room through the existing storage/message integration; standalone game and scrapbook behaviour still need explicit regression coverage.
 - Dress-up: direct and room-embedded opening reported successful. Embedded outfit updates are sent back to the room; standalone operation should not require a parent.
 - These are user-reported smoke-test outcomes, not a recorded exhaustive test matrix. Shared audio switching, save/progress persistence and synchronization, close/reopen lifecycle, and root-entry redirect remain separate checks.
+
+#### Documentation alignment — 2026-12-15
+
+Updated `docs/REPOSITORY-GUIDE.md` and the root `README.md` to match the current `index-blogger.html` implementation. The Blogger entry is room-only: it fetches `pages/room.html` from jsDelivr and mounts it with `srcdoc`; it also patches the room's three mini-app launchers to fetch and mount app HTML. The old guide incorrectly described a DAN/UFO switcher, a direct room/UFO choice, and local/GitHub source controls. The repository guide now also records that the room, music-player, and UFO-catcher JSON loaders retain jsDelivr `@main` fallbacks after relative requests.
+
+Documentation commits:
+- `docs/REPOSITORY-GUIDE.md`: `65deadfd204d3dc25c30a4f8a51552d1cf2ed3a6`
+- `README.md`: `2474c89c9af641f35c990a4eecae1c06926b8ce7`
 
 **Exit gate:** We can identify exactly which source version is being ported and how to roll back.
 
