@@ -700,3 +700,14 @@ The largest checked file was `jp-song-catalog.json` (about 1.99 MB of fetched UT
 **Step 2 result:** no missing referenced JSON files and no JSON syntax errors were found. This verifies repository presence and parseability only; it does not verify local HTTP responses, runtime schema assumptions, or external URLs contained inside the JSON.
 
 No runtime files were changed.
+
+### Step 3 — verify local audio asset files exist
+
+Checked both audio paths identified in Step 1 against the repository's current `main` branch. GitHub returned both files when requested as base64 (binary audio cannot be decoded as UTF-8 text):
+
+- `assets/audio/ukulele/uk1.m4a` — present; blob `2acef8c96095498644299495447428fcc6633eb5`.
+- `assets/audio/bgm/nocturneop9no2chopin8bitclassics .m4a` — present; blob `0da9ffd04cf23e63e486a6ede01da9bb5ab03790`. The filename contains a space before `.m4a`, matching the URL-encoded space in the source reference.
+
+**Step 3 result:** both referenced audio files exist. This confirms repository presence, not successful browser decoding or playback.
+
+No runtime files were changed.
