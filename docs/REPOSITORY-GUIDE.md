@@ -1,7 +1,7 @@
 # DJ Repository Guide
 
 > Repository-wide orientation for the DJ browser application and its current Blogger deployment.
-> Verified against `main` at commit `68a9615` (2026-12-13).
+> Reviewed against `main` at commit `17955bd94bcd84e83bf3109fda14aab2e09c61c7` (2026-12-15).
 > This guide describes files that currently exist. Proposed room modules are documented separately and are not presented as implemented files.
 
 ## What this repository contains
@@ -57,7 +57,7 @@ The repository is a static, browser-first application rather than a bundled fram
 |---|---|---|
 | `references/MAIN.html` | Blogger theme/template source | Blogger template, not a standalone mini-app. Contains Blogger template expressions and must be rendered by Blogger to behave as intended. |
 | `pages/room.html` | Standalone virtual-room application | Clean host-independent base and source of truth for room application changes. Loads the three sibling mini-app pages and project data/assets via document-relative paths. |
-| `index-blogger.html` | Blogger page wrapper | Small Blogger HTML snippet with DAN/UFO navigation and one fullscreen iframe. Fetches `pages/room.html` or `pages/ufo-catcher.html` from the canonical repository and injects the matching `/pages/` base URL so relative assets, data, and sibling app pages resolve. Includes local/GitHub source controls for testing. |
+| `index-blogger.html` | Blogger room-only wrapper | Small Blogger HTML snippet with one fullscreen room iframe. Fetches `pages/room.html` from jsDelivr, injects a `/pages/` base URL, and patches the three app launchers to fetch mini-app HTML into their iframes with `srcdoc`. No DAN/UFO switcher or local/GitHub source controls remain. This wrapper is Blogger-specific and is parked during local-first verification. |
 | `references/ROOM.html` | Historical Blogger room source | Preserved reference/rollback copy; not the standalone base. |
 | `references/ROOM_clean.html` | Cleaner room-source/reference copy | A reference/cleaned counterpart. Do not assume it is the deployed source or overwrite it without comparing the current room and its purpose. |
 | `references/archive/ROOM-cleanup-archive-2026-12-04.md` | Historical cleanup notes | Archive/documentation, not runtime code. |
@@ -122,7 +122,7 @@ Treat JSON files as data contracts. Check their consuming page/script before cha
 | `assets/audio/voice/.gitkeep` | Placeholder for future voice assets. |
 | `assets/audio/smule/.gitkeep`, `assets/.gitkeep` | Directory placeholders. |
 
-The standalone room and mini-app pages use project-relative paths for tracked local resources. `index-blogger.html` fetches the standalone page HTML from the canonical GitHub raw URLs and mounts it into `iframe.srcdoc` with a correct base URL. The historical references and `ROOM_clean.html` are not the active standalone runtime. The UFO BGM filename contains a literal space before `.m4a`, encoded as `%20` in its URL; preserve that exact path unless both the file and every reference are deliberately renamed.
+The standalone room and mini-app pages use project-relative paths for tracked local resources, with jsDelivr `@main` fallback loaders still present for JSON requests in the room, music player, and UFO catcher. `index-blogger.html` fetches the room and mini-app HTML from jsDelivr and mounts those documents into `iframe.srcdoc` with base URLs; this is a separate Blogger compatibility path, not the local/static runtime. The historical references and `ROOM_clean.html` are not the active standalone runtime. The UFO BGM filename contains a literal space before `.m4a`, encoded as `%20` in its URL; preserve that exact path unless both the file and every reference are deliberately renamed.
 
 ### Scripts in `scripts/`
 
