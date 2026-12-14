@@ -154,7 +154,7 @@ Documentation commits:
 
 Audit before changing runtime code. Inspect the room and all three mini-apps.
 
-- [ ] Find every internal `https://raw.githubusercontent.com/...` and `github.com/.../raw/...` reference.
+- [x] Find every internal `https://raw.githubusercontent.com/...` and `github.com/.../raw/...` reference (current-source scan of all four `pages/` runtime documents found zero matches; reviewed blobs are listed below).
 - [ ] Find every absolute Blogger URL, Blogger-specific DOM selector, widget/feed/comment dependency, template expression, and assumption about the parent page.
 - [ ] Find every relative URL and determine which document it resolves against.
 - [ ] Find all CSS `url(...)`, JavaScript `fetch()`, image/audio/video sources, iframe sources, font imports, and dynamically constructed URLs.
@@ -166,6 +166,7 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 
 **Audit output:** Add a concise dependency table to this document or a linked audit file. Include file, exact code location/identifier, current behaviour, portability risk, proposed treatment, and verification method. Do not replace URLs until their intended path and base are understood.
 
+#### Internal raw-GitHub URL scan — 2026-12-15\n\nScanned the complete current contents of all four runtime documents for absolute `raw.githubusercontent.com` URLs and `github.com/.../raw/...` URLs:\n\n| File | Blob SHA reviewed | Matching references |\n|---|---|---:|\n| `pages/room.html` | `95cb5092142d586676925773afa53e979d58b891` | 0 |\n| `pages/music-player.html` | `5befe6720e7b967b0bad71f0c8c8bf2fe38b35a7` | 0 |\n| `pages/ufo-catcher.html` | `4f285661a80900964bc949acbcebe2cbc67f841f` | 0 |\n| `pages/dress-up.html` | `b3bd1404d7403e011938c71d7cd4c75d9c927903` | 0 |\n\n**Result:** no internal raw-GitHub URL references remain in the four current runtime pages. This does not mean the repository has no GitHub/CDN coupling: the Blogger wrapper intentionally fetches from jsDelivr, and three JSON loaders retain jsDelivr fallbacks. Those are tracked separately.\n
 #### Preliminary scan — 2026-12-13 (not a complete audit)
 
 A first source scan of the current room and three app pages found:
