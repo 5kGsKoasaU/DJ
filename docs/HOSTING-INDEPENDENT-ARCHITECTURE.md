@@ -574,3 +574,53 @@ This checkpoint supersedes the earlier Blogger-wrapper notes above that describe
 - [ ] User-test all three app launchers in the actual Blogger page. This change is committed but not browser-verified in Blogger.
 
 **Reason:** direct navigation of a jsDelivr `.html` URL can display the response as plain text when the CDN serves it with a text MIME type. Fetching the HTML source and assigning it to `iframe.srcdoc` makes the browser parse it as a document. The injected `<base>` keeps the app's relative data and asset URLs anchored at the repository's `/pages/` directory. The app-to-room integration continues to use the existing `postMessage` handshake.
+
+## Local-first development focus — 2026-12-15
+
+The immediate development focus is local verification through a local HTTP static server. Blogger deployment, jsDelivr delivery/cache behaviour, and hosted-preview comparisons are parked for now; they are not the next acceptance gate. This is a sequencing decision, not a decision to delete the Blogger wrapper or abandon the hosting-independent goal. Keep Blogger-specific work isolated and return to it after the standalone application is stable.
+
+Do not make runtime changes merely to advance this checklist. Complete the source audit first, then verify the existing implementation locally and fix only demonstrated problems.
+
+## Current-source portability audit — 2026-12-15 (first pass)
+
+Reviewed the current `main` versions of:
+
+| File | Blob SHA |
+|---|---|
+| `pages/room.html` | `95cb5092142d586676925773afa53e979d58b891` |
+| `pages/music-player.html` | `5befe6720e7b967b0bad71f0c8c8bf2fe38b35a7` |
+| `pages/ufo-catcher.html` | `4f285661a80900964bc949acbcebe2cbc67f841f` |
+| `pages/dress-up.html` | `b3bd1404d7403e011938c71d7cd4c75d9c927903` |
+| `index.html` | `595d915cfbc02f9a307ec951995954de19a80bb7` |
+| `index-blogger.html` | `7f21f7b6787ab4222529949b845479b54d765019` |
+
+This is a source inspection, not a complete audit or browser test.
+
+### Findings that need to be reflected in the remaining audit
+
+| Area | Current source finding | Classification / next action |
+|---|---|---|
+| Room JSON loading | `pages/room.html` resolves a project-relative URL against `document.baseURI`, then retries against `https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/` if the first request fails (around line 1987). | GitHub/CDN-host-coupled fallback. Verify whether any current local workflow needs it; do not remove until the loader's callers and Blogger compatibility are fully traced. |
+| Music-player JSON loading | `pages/music-player.html` tries the supplied relative URL, then retries through jsDelivr `@main` (around lines 2123–2131). | GitHub/CDN-host-coupled fallback. Inventory every caller and confirm the relative path works from the app document on a local server. |
+| UFO catalogue loading | `pages/ufo-catcher.html` similarly tries a relative URL and then jsDelivr `@main` (around lines 1898–1907). | GitHub/CDN-host-coupled fallback. Verify local catalogue loading before considering removal. |
+| Mini-app navigation | The room defines sibling-page URLs (`music-player.html`, `dress-up.html`, `ufo-catcher.html`) relative to `pages/room.html`. The Blogger wrapper currently rewrites room launch code and fetches app HTML into `srcdoc`. | Relative app navigation is portable in the standalone room. The wrapper rewrite is Blogger-only and remains parked. |
+| Third-party services | Source references Google Fonts, YouTube iframe/API and thumbnails, Twitch player, TheAudioDB artwork lookup, StreamAudio radio, and YouTube Data API. | External-service dependencies, not project-host dependencies. Record which are optional, which require network access/API configuration, and their failure behaviour. |
+| Browser storage | Room key family begins with `danjoshiRoom.v1` and includes desk notes/tasks, build presets, media volume/mute, audio-normalization migration state, artwork/standee URLs, poster designs, hourly chime, and meal check-ins. Music player uses `danjoshiMusicLibraryV1`, `danjoshiWrappedArtistImagesV1`, `danjoshiWrappedAlbumImagesV1`, and `jpSongUnavailableNotesV1`. UFO catcher uses `danjoshiRoom.ufoPrizeAlbum.v1`. | Origin-scoped user data. Complete the exact schema/ownership inventory and export/import design before any host cutover. Dress-up currently exchanges outfit state with the room and does not independently persist it. |
+| Room/app messaging | All three app pages use `postMessage`; receiver handlers check `event.source` against `window.parent` or the expected iframe. Messages currently target `*`. | Shared integration contract. Inventory every discriminator and payload at both ends; test direct-open behaviour and embedded handshakes locally. Do not change message names or origins as part of the audit. |
+| Entry points | Root `index.html` is the standard local/static entry; `index-blogger.html` remains a separate Blogger-specific wrapper. | Keep the standard local path independent of Blogger. Blogger is parked, not removed. |
+
+### Documentation correction
+
+Some earlier prose in this document says the standalone room and mini-apps no longer retry through GitHub/CDN URLs. That statement is not accurate for the current source: the room, music player, and UFO catcher still contain jsDelivr `@main` fallback loaders. The findings above supersede that broad claim. The fallback code is not proof that the local relative paths fail; that must be established by local network inspection.
+
+### Audit work still outstanding
+
+- [ ] Trace all callers of the three JSON loaders and list every JSON/data file requested.
+- [ ] Enumerate all CSS `url(...)`, image/audio/video URLs, dynamically built URLs, and external font/service requests.
+- [ ] Inventory every `postMessage` discriminator, payload fields, sender, receiver, and lifecycle timing.
+- [ ] Complete the exact storage-key/schema inventory, including generated versus user-created values.
+- [ ] Inspect iframe creation, load/readiness timeout, abort, close/reopen, and media ownership paths.
+- [ ] Verify local relative paths and resource status/MIME types using a local HTTP server.
+- [ ] Classify each remaining dependency and record its local verification result.
+
+**Phase 1 remains in progress.** No runtime files were changed during this audit pass.
