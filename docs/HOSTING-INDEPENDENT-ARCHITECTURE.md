@@ -624,3 +624,47 @@ Some earlier prose in this document says the standalone room and mini-apps no lo
 - [ ] Classify each remaining dependency and record its local verification result.
 
 **Phase 1 remains in progress.** No runtime files were changed during this audit pass.
+
+### Loader callers and data inventory — source review pass 2
+
+The current shared JSON-loader callers are:
+
+| Page | Loader callers | Project data requested |
+|---|---|---|
+| `pages/room.html` | Room prize catalogue, JP song catalogue, artwork repository, livestream playlist JSON, TV playlist JSON, oshi/standee repository | `data/images/gft.json`, `data/playlists/jp-song-catalog.json`, `data/images/artrepo.json`, `data/playlists/livestream.json`, `data/playlists/utbep.json`, `data/images/oshirepo.json` |
+| `pages/music-player.html` | Smule catalogue, albums, Wrapped archive, JP Top 100, uploader romanization, title romanization, resolved unavailable-song list, JP song catalogue | `data/playlists/smule-catalog.json`, `albums.json`, `spotifywrapped.json`, `JPtop100.json`, `uploader-romaji.json`, `title-romaji.json`, `jp-song-unavailable-resolved.json`, `jp-song-catalog.json` |
+| `pages/ufo-catcher.html` | Prize catalogue | `data/images/gft.json` |
+
+The room's playlist and catalogue requests use the same `fetchRepoJsonResponse()` helper as its other repository JSON requests. The room also makes direct API fetches to YouTube Data API endpoints and TheAudioDB endpoints; those are not project JSON loader calls.
+
+### External service inventory — source review pass 2
+
+| Service | Current use | Portability treatment |
+|---|---|---|
+| Google Fonts | Press Start 2P, Noto Sans JP, Noto Sans Symbols 2 | Optional visual dependency; local fallback font stacks exist but should be visually checked offline. |
+| YouTube | IFrame API, video embeds, thumbnails, watch/share links, Data API v3 channel/search requests | External media integration. Test playback and API failure separately from project asset loading. The Data API key is read from `data/playlists/livestream.json`; verify its Google Cloud referrer/API restrictions outside the repository. |
+| YouTube no-cookie | UFO catcher video playback embeds | External media integration; subject to browser/network/embed restrictions. |
+| Twitch | Player script and embeds in the room TV feature | Optional external media integration; test failure and absence of the service. |
+| TheAudioDB | Music-player artist and album artwork lookup | Optional metadata/artwork lookup; the music UI must tolerate failed requests. |
+| StreamAudio | Radio stream URL in the room | External live audio source; cannot be made available by hosting the project files alone. |
+| jsDelivr | Fallback source for project-owned JSON in the room, music player and UFO catcher | Hosting-provider coupling that remains in runtime source. Verify the relative path locally, then decide whether the fallback is still required for any supported deployment. |
+
+The scan also found YouTube thumbnail URL construction in the music player and UFO catcher. These URLs are external media thumbnails, not project-owned image files. SVG namespace URLs (`http://www.w3.org/2000/svg` and XLink namespace identifiers) are markup namespaces, not network dependencies.
+
+### Room/app launch and message-path notes — source review pass 2
+
+The standalone room currently uses sibling page URLs for its three app frames: `music-player.html`, `dress-up.html`, and `ufo-catcher.html`. These resolve under `pages/` when the room is served from `pages/room.html`. The room source creates and removes app iframes, waits for readiness messages, and has readiness timeouts and abort/request tracking for app loads. The Blogger wrapper has separate source rewriting and `srcdoc` app mounting logic; it is outside the local-first test path.
+
+Observed message discriminators in the current source include:
+
+- Music player: `musicReady`, `musicRoomState`, `musicGetLikeState`, `musicLikeState`, `musicToggleLike`, `musicRefreshLikes`, `musicOpenUploader`, `musicPlay`, `musicStop`, `musicPrevious`, `musicNext`, `musicToggle`, `closeMusicPlayer`.
+- Dress-up: `dressUpReady`, `dressUpState`, `dressUpApplyOutfit`, `closeDressUp`.
+- UFO catcher: `ufoReady`, `roomPrizeAlbumSync`, `roomOpenScrapbook`, `prizeAlbumUpdated`, `closeUfo`.
+
+The room's receivers check that the message source is the relevant iframe's `contentWindow`; app receivers check that the source is `window.parent`. The current messages use wildcard target origins. This is an observed implementation detail, not a recommendation to change the protocol during portability work.
+
+### Source comments needing cleanup later
+
+The room's JSON loader comment still describes a Blogger wrapper setting the document base to jsDelivr, and another comment describes a Blogger-specific YouTube playback distinction. These comments should be checked against current runtime behaviour during a later focused documentation/code cleanup. They are not, by themselves, evidence of active Blogger dependencies.
+
+**Pass 2 remains source-only.** The local HTTP-server resource/network inspection and browser interaction checks are still outstanding; no runtime changes were made.
