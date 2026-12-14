@@ -117,9 +117,28 @@ Work in order. A later phase should not conceal an unresolved dependency from an
 
 - [x] Record the exact current default-branch commit used as the migration baseline: `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd` (immediately before the independent-copy commit).
 - [x] Record `references/ROOM.html` as the historical Blogger source used for the independent copy; reviewed baseline blob SHA: `ee1e6db998a5bf660e9a1f545299787b9bbde676`. `pages/room.html` is now the standalone application source of truth.
-- [ ] Record known room regressions/quirks and current mini-app behaviour.
+- [x] Record known room regressions/quirks and current mini-app behaviour (see **Known behaviour and regression notes — 2026-12-15** below).
 - [x] Identify a rollback point before creating the independent copy: baseline commit `5e8be6ba82c28223ecac6fc742b150cddcdbd1bd`.
 - [ ] Keep this document and the repository guide aligned with actual implementation status.
+
+#### Known behaviour and regression notes — 2026-12-15
+
+This records previously observed behaviour and user-reported smoke-test results. It is not a claim that every interaction has passed a fresh regression suite.
+
+**Room behaviour and known quirks**
+
+- The standalone room is intended to preserve the existing room state, furniture, camera, NPCs/pets, Build Mode, audio, and mini-app launch behaviour. The independent-copy work is a host-separation change, not a room redesign.
+- Historical room regressions from earlier cleanup work included clock flicker when toggling the lamp, a changed lamp-glow overlay, fullscreen/layout and camera-control regressions, UFO catcher/boombox breakage, and lost coffee dialogue. These are recorded as regression watch-items; their presence in the current pages/room.html baseline has not been established by this note.
+- Audio ownership/arbitration is a sensitive shared behaviour: room background music must not overlap active media, and switching between room media sources must not leave stale playback. A dedicated local interaction check remains necessary.
+- The current room, music-player, and UFO-catcher JSON loaders still contain jsDelivr @main fallbacks after their relative requests. Their presence is a known portability quirk, not evidence that local relative requests fail.
+
+**Mini-app behaviour — user-reported localhost smoke tests**
+
+- The user previously reported successful local HTTP smoke tests for the room and all three mini-apps, both embedded in the room and opened directly.
+- Music player: direct and room-embedded opening reported successful. Its room integration includes readiness/state messaging and room-owned playback coordination; direct mode must remain usable without a parent room.
+- UFO catcher: direct and room-embedded opening reported successful. Its prize album is shared with the room through the existing storage/message integration; standalone game and scrapbook behaviour still need explicit regression coverage.
+- Dress-up: direct and room-embedded opening reported successful. Embedded outfit updates are sent back to the room; standalone operation should not require a parent.
+- These are user-reported smoke-test outcomes, not a recorded exhaustive test matrix. Shared audio switching, save/progress persistence and synchronization, close/reopen lifecycle, and root-entry redirect remain separate checks.
 
 **Exit gate:** We can identify exactly which source version is being ported and how to roll back.
 
