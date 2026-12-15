@@ -1894,23 +1894,11 @@ document.addEventListener("DOMContentLoaded", async function () {
   // Keep this URL in sync with the room's catalogue setting.
   const UFO_PRIZE_JSON_URL = '../data/images/gft.json';
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const rawPath = String(localPath).split('?')[0];
-    const pathPart = /^https?:\/\//i.test(rawPath) ? new URL(rawPath).pathname : rawPath;
-    const dataMarker = pathPart.lastIndexOf('/data/');
-    const repoPath = dataMarker >= 0 ? pathPart.slice(dataMarker + 1) : pathPart.replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
-    const urls = [localPath, 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath];
-    let lastError;
-    for (const url of [...new Set(urls)]) {
-      try {
-        const response = await fetch(url, options);
-        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
-        await response.clone().json();
-        return response;
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
+    const url = new URL(localPath, document.baseURI).href;
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
+    await response.clone().json();
+    return response;
   }
   let loadedPrizeRows = [];
   let prizeCatalogLoadError = null;
