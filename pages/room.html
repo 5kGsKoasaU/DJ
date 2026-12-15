@@ -1978,26 +1978,14 @@
     return { x: nextX, y: Math.round(clamp(y, 302, 392)), support: null };
   }
   const $ = (s, el = document) => el.querySelector(s);
-  // Try the document-relative URL first, then the public CDN copy.
-  // The Blogger wrapper sets the document base to jsDelivr so nested pages
-  // resolve data/assets against the repository rather than the Blogger domain.
+  // Repository data must resolve from this app document. Do not silently
+  // fall back to a hosted copy: local testing should expose missing local files.
   async function fetchRepoJsonResponse(localPath, options = {}) {
-    const repoPath = String(localPath).split('?')[0]
-      .replace(/^(?:\.\.\/)+/, '').replace(/^\/+/, '');
-    const primaryUrl = new URL(localPath, document.baseURI).href;
-    const fallbackUrl = 'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/' + repoPath;
-    let lastError;
-    for (const url of [...new Set([primaryUrl, fallbackUrl])]) {
-      try {
-        const response = await fetch(url, options);
-        if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
-        await response.clone().json();
-        return response;
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError || new Error('Repository JSON could not be loaded: ' + localPath);
+    const url = new URL(localPath, document.baseURI).href;
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
+    await response.clone().json();
+    return response;
   }
   // Shared helpers and DOM references.
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
