@@ -158,13 +158,57 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 - [x] Find every absolute Blogger URL, Blogger-specific DOM selector, widget/feed/comment dependency, template expression, and assumption about the parent page (current runtime-page scan findings recorded below; remaining Blogger-specific URL handling is classified, not removed).
 - [x] Find every relative URL and determine which document it resolves against (current runtime references and base-document rules recorded below).
 - [x] Find all CSS `url(...)`, JavaScript `fetch()`, image/audio/video sources, iframe sources, font imports, and dynamically constructed URLs (source-level inventory recorded below; runtime delivery remains unverified).
-- [ ] Inventory every `postMessage` message name, payload, sender/receiver, and origin check between room and mini-apps.
+- [x] Inventory every `postMessage` message name, payload, sender/receiver, and origin check between room and mini-apps.
 - [ ] Inventory iframe creation, load/ready handshakes, open/close/unload behaviour, and media ownership.
 - [ ] Inventory localStorage/sessionStorage/IndexedDB keys, data shapes, and which page owns each key.
 - [ ] Identify browser features and external services that are optional versus essential.
 - [ ] Classify each finding as: Blogger-coupled, GitHub-host-coupled, external-service dependency, portable already, or unknown/needs test.
 
 **Audit output:** Add a concise dependency table to this document or a linked audit file. Include file, exact code location/identifier, current behaviour, portability risk, proposed treatment, and verification method. Do not replace URLs until their intended path and base are understood.
+
+#### Room and mini-app postMessage contracts — 2026-12-15
+
+Reviewed the current postMessage() calls and message event listeners in the four runtime documents. This table records the application protocol identified by the djRoom discriminator. Payload fields below are the fields read or written by the current code; optional arrays are not guaranteed to have equal lengths unless the sender constructs them that way.
+
+| Direction | Message name (djRoom) | Payload | Sender → receiver / behaviour |
+|---|---|---|---|
+| Room → music player | musicRoomState | status string; playing boolean; hasQueue boolean; index number; queue, songIds, titles, uploaders, sources, smuleUrls arrays; vinyl string. | Room sends current record-player state through setRoomMusicStatus(). Music player updates its now-playing bar and recent-list state. |
+| Room → music player | musicRefreshLikes | id string (current track identifier). | Room sends after changing Likes from the record-player bar; music player reloads its library and rerenders Likes when that view is active. |
+| Room → music player | musicOpenUploader | uploader string. | Room sends after the music player reports ready, or immediately if it is already ready; music player switches to the selected uploader's archive channel. |
+| Music player → room | musicReady | No additional fields. | Music player sends after installing its message listener and starting its initial render/load calls. Room clears its readiness timeout, marks the overlay ready, sends current room state, and flushes any pending uploader request. |
+| Music player → room | musicPlay | queue array of video IDs; songIds, titles, uploaders, sources, smuleUrls, audioUrls, audioImages, startSeconds, endSeconds arrays; vinyl string; startIndex number; allowUploaderBrowse boolean; mode string (currently sequential). | Music player sends a selected collection/queue. Room validates queue IDs, replaces the active room music session, and starts playback using the room-owned player/audio path. |
+| Music player → room | musicLikeState | id string; liked boolean. | Music player can report a Like state. Room updates the record-player Like control only when the ID matches the current track. |
+| Room receiver only | musicStop, musicPrevious, musicNext, musicToggle, closeMusicPlayer | No payload fields read. | Room has receiver branches for these commands, but a full current-source scan of pages/music-player.html found no sender for them. Treat as currently unused/legacy-compatible receiver cases, not as confirmed active flows. |
+| Room → dress-up | dressUpState | outfit string. | Room sends its saved outfit after receiving dressUpReady; dress-up applies it without echoing an update back. |
+| Dress-up → room | dressUpReady | outfit string (current outfit ID). | Dress-up sends after installing its message listener and rendering. Room marks the overlay ready and sends the saved room outfit. |
+| Dress-up → room | dressUpApplyOutfit | outfit string (outfit ID). | Dress-up sends when the user selects an outfit; room checks the ID against OUTFITS, updates the room state, applies the outfit and saves. |
+| Dress-up → room | closeDressUp | No additional fields. | Dress-up sends on Escape; room closes the app window. |
+| Room → UFO catcher | roomPrizeAlbumSync | prizes array of prize objects. | Room sends the saved collection after ufoReady; UFO catcher validates entries against its loaded master prize catalogue, merges by prize URL and saves. |
+| Room → UFO catcher | roomOpenScrapbook | No additional fields. | Room sends after readiness when opened in scrapbook-only mode; UFO catcher opens the scrapbook overlay. |
+| UFO catcher → room | ufoReady | catalogOk boolean; catalogCount number. | UFO catcher sends after its message listener and game initialization are in place. Room clears its readiness timeout, marks the overlay ready, warns if the catalogue is empty, and sends the saved prize album. |
+| UFO catcher → room | prizeAlbumUpdated | prizes array of prize objects. | UFO catcher sends after saving its unlocked prizes. Room filters against its own prize catalogue, removes duplicate URLs, caches the sanitized collection and writes the shared room storage key. |
+| UFO catcher → room | closeUfo | No additional fields. | UFO catcher sends when the user requests exit/close while embedded; room closes the game window. |
+
+**Origin and source checks**
+
+- All three mini-app receivers check event.source === parent (or window.parent) before processing room messages. They do not check event.origin.
+- The room's music, dress-up and UFO receivers compare event.source with the corresponding iframe's contentWindow. They do not check event.origin.
+- App-protocol senders use '*' as the target origin. This works with the current same-origin local layout, but does not pin delivery to the expected origin.
+- The room's YouTube TV controls also call postMessage(), but those are third-party YouTube IFrame API commands: JSON strings with event: 'command', func values such as setVolume, mute/unMute, and playVideo, targeted to https://www.youtube.com. They are not part of the djRoom room/mini-app contract.
+- No separate app-protocol message listener was found in the other pages. The source scan found one application message listener in each mini-app and three room listeners (music, dress-up and UFO).
+
+**Readiness ordering**
+
+- Music player and dress-up install their message listeners before sending their respective musicReady / dressUpReady messages.
+- UFO catcher installs its message listener before sending ufoReady at the end of initialization.
+- The room registers its corresponding message listeners as part of room startup, before a user can open the app iframe. Its ready handlers send initial state only after the child announces readiness.
+- This is a source-order review, not a timing test in a browser.
+
+**Portability/security treatment**
+
+The message protocol itself is independent of Blogger and uses ordinary browser postMessage. For a hosting-independent hardening pass, consider replacing wildcard target origins with the expected same-origin value and adding explicit event.origin checks alongside the existing event.source checks. Do this only after confirming the supported hosting origins and any intentionally cross-origin deployment model. Keep the djRoom message names and payload shapes stable during the hosting migration unless a separately tested protocol change is approved.
+
+**Result:** current app message names, observed payload fields, senders, receivers, readiness order, and source/origin checks are inventoried. The music player's five room-receiver command branches without current senders are explicitly marked as unused/legacy-compatible. This completes the source-level message-contract audit only; no runtime messaging code was changed and no browser timing/security test was performed.
 
 #### CSS, fetch, media, iframe, font and constructed-URL inventory — 2026-12-15
 
