@@ -157,7 +157,7 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 - [x] Find every internal `https://raw.githubusercontent.com/...` and `github.com/.../raw/...` reference (current-source scan of all four `pages/` runtime documents found zero matches; reviewed blobs are listed below).
 - [x] Find every absolute Blogger URL, Blogger-specific DOM selector, widget/feed/comment dependency, template expression, and assumption about the parent page (current runtime-page scan findings recorded below; remaining Blogger-specific URL handling is classified, not removed).
 - [x] Find every relative URL and determine which document it resolves against (current runtime references and base-document rules recorded below).
-- [ ] Find all CSS `url(...)`, JavaScript `fetch()`, image/audio/video sources, iframe sources, font imports, and dynamically constructed URLs.
+- [x] Find all CSS `url(...)`, JavaScript `fetch()`, image/audio/video sources, iframe sources, font imports, and dynamically constructed URLs (source-level inventory recorded below; runtime delivery remains unverified).
 - [ ] Inventory every `postMessage` message name, payload, sender/receiver, and origin check between room and mini-apps.
 - [ ] Inventory iframe creation, load/ready handshakes, open/close/unload behaviour, and media ownership.
 - [ ] Inventory localStorage/sessionStorage/IndexedDB keys, data shapes, and which page owns each key.
@@ -165,6 +165,33 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 - [ ] Classify each finding as: Blogger-coupled, GitHub-host-coupled, external-service dependency, portable already, or unknown/needs test.
 
 **Audit output:** Add a concise dependency table to this document or a linked audit file. Include file, exact code location/identifier, current behaviour, portability risk, proposed treatment, and verification method. Do not replace URLs until their intended path and base are understood.
+
+#### CSS, fetch, media, iframe, font and constructed-URL inventory — 2026-12-15
+
+Source-level review of the current four `pages/` runtime documents. Line numbers below refer to the current blobs listed in the repository guide and should be refreshed if those files change.
+
+| File / location | Resource or construction | Current behaviour | Portability treatment / verification |
+|---|---|---|---|
+| `pages/room.html:32-33`; `pages/music-player.html:8`; `pages/ufo-catcher.html:8-10`; `pages/dress-up.html:8` | Google Fonts CSS (`fonts.googleapis.com`, `fonts.gstatic.com`) | Loads Press Start 2P and, in the room, Noto Sans JP and Noto Sans Symbols 2. | External optional presentation dependency; verify font requests and fallback rendering on the target host. No local `@import` or `@font-face` file URLs found. |
+| `pages/room.html:1984-2000`, `pages/music-player.html:2120-2137`, `pages/ufo-catcher.html:1896-1914` | JSON `fetch()` helpers | Each tries a document-relative project path first, then a jsDelivr `@main` URL derived from the path. | Local/static mode should succeed on the first request. CDN fallback is GitHub-host-coupled and can mask a broken local path; test local requests independently. |
+| `pages/room.html:8493-8535` | YouTube Data API `channels` and `search` endpoints | Fetches channel/live search metadata using the configured API key. | External service; verify API key restrictions, quota, referrer behaviour and graceful failure. |
+| `pages/room.html:4940`, `pages/room.html:8638`, `pages/room.html:8772`; `pages/music-player.html:1886`, `1937`, `2701`; `pages/ufo-catcher.html:3258`, `3484`, `3791-3818` | YouTube IFrame API, watch/playlist URLs, embed URLs and `i.ytimg.com` thumbnails | Room and music player use YouTube playback/queue URLs; UFO catcher uses YouTube thumbnails and a `youtube-nocookie.com` embed for video details. | External service dependency; verify playback, thumbnail fallback, referrer/embedding policy and local-vs-hosted behaviour. |
+| `pages/room.html:8665`, `pages/room.html:8690-8812` | Twitch embed script and dynamically generated player iframe document | Loads Twitch's embed library, constructs the player with the required ancestor `parent` host list, and assigns generated player markup to an iframe `src`. | External service; verify secure origin, all ancestor hosts, iframe lifecycle and graceful failure. |
+| `pages/room.html:8274`, `pages/room.html:9555` | StreamAudio OPM radio stream | Radio stream URL is assigned to an audio element at runtime. | External audio service; verify availability, CORS/media behaviour and stop/switch arbitration. |
+| `pages/music-player.html:2301-2302`, `2326-2327` | TheAudioDB artist and album artwork lookup endpoints | Fetches optional artwork metadata; results are cached in localStorage. | External optional enrichment; app should continue if unavailable. Verify network failure fallback. |
+| `pages/room.html:1617`, `2703`, `8209`, `pages/ufo-catcher.html:1680-1681`, `pages/music-player.html:2046-2050` | Local audio sources | Room BGM track list and ukulele audio; UFO catcher BGM `<audio><source>`; dynamically constructed Smule local fallback path. | Project-owned assets; verify HTTP status/MIME and actual browser decoding/playback. |
+| `pages/room.html:4112`, `5336`, `5454` | Dynamically created iframe `src` values | Room opens the sibling UFO catcher, music player and dress-up pages. | Relative to `pages/room.html`; target files resolve as sibling pages. Verify ready/timeout/close lifecycle in browser. |
+| `pages/room.html:5062`, `8069`, `8138`, `8154`, `9240`; `pages/ufo-catcher.html:3894-3897` | Dynamic image `src` values | Room artwork/standee images come from catalogue or user-provided URLs; UFO prize images come from `gft.json` and may be upgraded from `/s1600/` to `/s0/` for lightbox display. | Primarily external/data-driven image hosts; verify allowed URL schemes, image fallback and the remaining Blogger URL-size convention. |
+| `pages/ufo-catcher.html:3791-3797` | YouTube thumbnail URL construction | Builds thumbnail URLs from video ID and quality variants. | External; verify quality fallback when images are missing. |
+
+**CSS result:** no external CSS `url(...)` assets or `@import` rules were found in the four runtime documents. The room contains one `url(#oshi-standee-hard-outline)` SVG fragment reference; it refers to an inline SVG filter, not a network resource. SVG namespace URLs (`http://www.w3.org/2000/svg` and `http://www.w3.org/1999/xlink`) are markup namespaces, not fetches.
+
+**Other dynamic URL notes:**
+- Room art and standee URLs are loaded from `artrepo.json` and `oshirepo.json`; prize image URLs are loaded from `gft.json`. User-added art/standee URLs are user-provided and stored in browser storage. These values are not hardcoded project-relative paths.
+- Music-player catalogue data requests use the shared `RAW='../data/playlists/'` prefix and request `smule-catalog.json`, `albums.json`, `spotifywrapped.json`, `JPtop100.json`, `uploader-romaji.json`, `title-romaji.json`, `jp-song-unavailable-resolved.json`, `jp-song-unavailable-active.json`, and `jp-song-catalog.json`.
+- The current four pages contain no HTML `<iframe>` source attributes in static markup; the room creates its app/media iframes in JavaScript. The UFO catcher has a static audio/source element. The dress-up page has no fetch, media, or project-relative asset request in this scan.
+
+**Result:** source locations and categories for the requested URL/resource classes are recorded. This completes the source-inventory checklist item only; it does not verify remote service availability, local HTTP status/MIME, CORS, browser media decoding, or actual iframe behaviour. No runtime code was changed.
 
 #### Current relative URL inventory and base-document resolution — 2026-12-15
 
