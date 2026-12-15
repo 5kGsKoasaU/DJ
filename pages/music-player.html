@@ -2121,16 +2121,10 @@ button.px:disabled {
     }
   }
   function getJson(url){
-    var repoPath=String(url).replace(/^(?:\.\.\/)+/,'').replace(/^\/+/, '').split('?')[0];
-    var urls=[url,'https://cdn.jsdelivr.net/gh/5kGsKoasaU/DJ@main/'+repoPath];
-    var attempt=function(index,lastError){
-      if(index>=urls.length)return Promise.reject(lastError||Error('Could not load repository JSON: '+url));
-      return fetch(urls[index],{cache:'no-store'}).then(function(response){
-        if(!response.ok)throw Error('Request failed ('+response.status+') for '+urls[index]);
-        return response.json();
-      }).catch(function(error){return attempt(index+1,error);});
-    };
-    return attempt(0,null);
+    return fetch(url,{cache:'no-store'}).then(function(response){
+      if(!response.ok)throw Error('Request failed ('+response.status+') for '+response.url);
+      return response.json();
+    });
   }
   function header(t){return '<div class="back"><button class="px" data-a="home">← MUSIC PLAYER</button><h2>'+esc(t)+'</h2></div>';
   }
