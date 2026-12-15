@@ -156,7 +156,7 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 
 - [x] Find every internal `https://raw.githubusercontent.com/...` and `github.com/.../raw/...` reference (current-source scan of all four `pages/` runtime documents found zero matches; reviewed blobs are listed below).
 - [x] Find every absolute Blogger URL, Blogger-specific DOM selector, widget/feed/comment dependency, template expression, and assumption about the parent page (current runtime-page scan findings recorded below; remaining Blogger-specific URL handling is classified, not removed).
-- [ ] Find every relative URL and determine which document it resolves against.
+- [x] Find every relative URL and determine which document it resolves against (current runtime references and base-document rules recorded below).
 - [ ] Find all CSS `url(...)`, JavaScript `fetch()`, image/audio/video sources, iframe sources, font imports, and dynamically constructed URLs.
 - [ ] Inventory every `postMessage` message name, payload, sender/receiver, and origin check between room and mini-apps.
 - [ ] Inventory iframe creation, load/ready handshakes, open/close/unload behaviour, and media ownership.
@@ -166,8 +166,59 @@ Audit before changing runtime code. Inspect the room and all three mini-apps.
 
 **Audit output:** Add a concise dependency table to this document or a linked audit file. Include file, exact code location/identifier, current behaviour, portability risk, proposed treatment, and verification method. Do not replace URLs until their intended path and base are understood.
 
-#### Blogger coupling and parent-page assumptions — 2026-12-15\n\nScanned all four current `pages/` runtime documents for absolute Blogspot/Blogger URLs, Blogger template syntax, Blogger DOM selectors, feed/comment/widget integration, and parent-window assumptions.\n\n- No absolute `blogspot`/`blogger` URLs, Blogger template expressions (`b:`/`data:`/`expr:`), Blogger DOM selectors, or blog feed/comment/widget integrations were found in the four runtime pages.\n- `pages/room.html` still has two Blogger-named comments: the JSON-loader comment around line 1982 explains the Blogger wrapper's injected jsDelivr base URL; the playback comment around line 4641 describes a YouTube playback workaround as Blogger-specific. These comments should be checked/rewritten during a later focused code-comment cleanup; they are not Blogger DOM or template dependencies themselves.\n- `pages/ufo-catcher.html` around line 3887 rewrites Blogger-hosted image URL size segments from `/s1600/` to `/s0/` for the lightbox, with fallback to the original URL. This is an active Blogger image-URL convention dependency in the prize-image path. The actual image URLs are data-driven from `gft.json`; retain this as a known compatibility treatment until the catalogue's image hosts and desired full-size behaviour are deliberately reviewed.\n- The mini-apps use `window.parent` only for guarded room integration: music-player readiness/state and playback messages; UFO prize-album sync, readiness, scrapbook and close messages; dress-up readiness, outfit sync and close messages. Their code checks whether a parent exists before sending and checks `event.source` when receiving. This is an intentional embedded-mode contract, not a requirement that a room parent exist for standalone opening.\n- `pages/room.html` has no `window.parent`, `parent.document`, `parent.location`, `window.top`, or `document.referrer` dependency in this scan. Its `location.ancestorOrigins` use around line 4573 builds the `parent` hostname list required by the Twitch embed API; that `parent` parameter is a provider requirement, not access to a parent-page DOM.\n\n**Classification:** no Blogger template/wrapper coupling remains in the standalone runtime structure, but the UFO prize lightbox still understands Blogger image URL conventions. The Blogger wrapper itself remains intentionally Blogger-specific and is outside this four-page runtime scan.\n
-#### Internal raw-GitHub URL scan — 2026-12-15\n\nScanned the complete current contents of all four runtime documents for absolute `raw.githubusercontent.com` URLs and `github.com/.../raw/...` URLs:\n\n| File | Blob SHA reviewed | Matching references |\n|---|---|---:|\n| `pages/room.html` | `95cb5092142d586676925773afa53e979d58b891` | 0 |\n| `pages/music-player.html` | `5befe6720e7b967b0bad71f0c8c8bf2fe38b35a7` | 0 |\n| `pages/ufo-catcher.html` | `4f285661a80900964bc949acbcebe2cbc67f841f` | 0 |\n| `pages/dress-up.html` | `b3bd1404d7403e011938c71d7cd4c75d9c927903` | 0 |\n\n**Result:** no internal raw-GitHub URL references remain in the four current runtime pages. This does not mean the repository has no GitHub/CDN coupling: the Blogger wrapper intentionally fetches from jsDelivr, and three JSON loaders retain jsDelivr fallbacks. Those are tracked separately.\n
+#### Current relative URL inventory and base-document resolution — 2026-12-15
+
+Reviewed the current runtime HTML files and the two entry documents. Relative references are resolved against the requesting document's `document.baseURI` (normally its own page URL). They are not resolved against the page that opened an iframe.
+
+| Requesting document | Relative URL / construction | Resource | Resolution under the normal local layout |
+|---|---|---|---|
+| `index.html` (repository root) | `pages/room.html` | Canonical room entry | `<repo>/pages/room.html` |
+| `pages/room.html` | `ufo-catcher.html`, `music-player.html`, `dress-up.html` | Three sibling app iframe documents | `<repo>/pages/<app>.html` |
+| `pages/room.html` | `../data/images/gft.json`, `../data/images/artrepo.json`, `../data/images/oshirepo.json` | Room prize, art and standee catalogues | `<repo>/data/images/...` |
+| `pages/room.html` | `../data/playlists/jp-song-catalog.json`, `../data/playlists/livestream.json`, `../data/playlists/utbep.json` | Room music catalogue, livestream data and TV fallback playlist | `<repo>/data/playlists/...` |
+| `pages/room.html` | `../assets/audio/bgm/gymnopedieno1satie8bitclassics.m4a`, `../assets/audio/ukulele/uk1.m4a` | Room BGM and ukulele audio | `<repo>/assets/audio/...` |
+| `pages/music-player.html` | `../data/playlists/` + JSON filename | `smule-catalog.json`, `albums.json`, `spotifywrapped.json`, `JPtop100.json`, `uploader-romaji.json`, `title-romaji.json`, `jp-song-unavailable-resolved.json`, `jp-song-unavailable-active.json`, `jp-song-catalog.json` | `<repo>/data/playlists/<filename>` |
+| `pages/music-player.html` | `../assets/audio/smule/` + `encodeURIComponent(filename)` | Local Smule audio fallback files | `<repo>/assets/audio/smule/<encoded filename>` |
+| `pages/ufo-catcher.html` | `../data/images/gft.json` | Prize catalogue | `<repo>/data/images/gft.json` |
+| `pages/ufo-catcher.html` | `../assets/audio/bgm/nocturneop9no2chopin8bitclassics%20.m4a` | UFO catcher BGM; `%20` represents the literal space in the filename | `<repo>/assets/audio/bgm/...` |
+| `pages/dress-up.html` | No project-relative resource URL found | Self-contained app page | No additional local resource request identified |
+
+**Base-document rules and caveats**
+
+- In the standalone local/static layout, each app document lives under `pages/`, so its `../data/` and `../assets/` paths correctly resolve to repository-root folders. The room's sibling app URLs correctly resolve inside `pages/`.
+- The Blogger wrapper deliberately injects a jsDelivr `<base>` for the room and rewrites `../assets/` and `../data/` references to CDN-root URLs before assigning `srcdoc`. That is a separate Blogger-specific base-URL treatment; it is not the local/static resolution model.
+- The room and UFO catcher JSON loaders first request their relative paths and then try a jsDelivr `@main` fallback. The music player does the same for its `../data/playlists/` and generated local-audio paths. The fallback path is derived by stripping leading `../` segments and appending the remainder to the CDN repository root.
+- Catalogue-provided artwork/prize images, YouTube thumbnails/embeds, radio streams, Twitch embeds and user-added artwork URLs are data-driven or external absolute URLs, not project-relative references. They are covered by the URL/service audit, not this relative-path table.
+- `about:blank`, `/watch`, `/hqdefault.jpg`, `/s0`, `/s96/`, `/data/`, and SVG fragment references such as `url(#oshi-standee-hard-outline)` are not project-relative file paths. They are internal document/provider URL fragments or path components used when constructing external URLs.
+- No CSS `url(...)` file asset or `@import` font path was found in the four runtime pages. The room's one CSS `url(#...)` occurrence is an inline SVG fragment reference, not an external asset.
+
+**Result:** every project-owned relative resource reference identified in the current runtime pages is anchored from its own page under `pages/` and maps to an existing repository-root data/assets path or sibling app page. This is a source-level path/base audit only; actual HTTP delivery, subpath hosting, status codes, MIME types and media decoding remain unverified. No runtime code was changed.
+
+#### Blogger coupling and parent-page assumptions — 2026-12-15
+
+Scanned all four current `pages/` runtime documents for absolute Blogspot/Blogger URLs, Blogger template syntax, Blogger DOM selectors, feed/comment/widget integration, and parent-window assumptions.
+
+- No absolute `blogspot`/`blogger` URLs, Blogger template expressions (`b:`/`data:`/`expr:`), Blogger DOM selectors, or blog feed/comment/widget integrations were found in the four runtime pages.
+- `pages/room.html` still has two Blogger-named comments: the JSON-loader comment around line 1982 explains the Blogger wrapper's injected jsDelivr base URL; the playback comment around line 4641 describes a YouTube playback workaround as Blogger-specific. These comments should be checked/rewritten during a later focused code-comment cleanup; they are not Blogger DOM or template dependencies themselves.
+- `pages/ufo-catcher.html` around line 3887 rewrites Blogger-hosted image URL size segments from `/s1600/` to `/s0/` for the lightbox, with fallback to the original URL. This is an active Blogger image-URL convention dependency in the prize-image path. The actual image URLs are data-driven from `gft.json`; retain this as a known compatibility treatment until the catalogue's image hosts and desired full-size behaviour are deliberately reviewed.
+- The mini-apps use `window.parent` only for guarded room integration: music-player readiness/state and playback messages; UFO prize-album sync, readiness, scrapbook and close messages; dress-up readiness, outfit sync and close messages. Their code checks whether a parent exists before sending and checks `event.source` when receiving. This is an intentional embedded-mode contract, not a requirement that a room parent exist for standalone opening.
+- `pages/room.html` has no `window.parent`, `parent.document`, `parent.location`, `window.top`, or `document.referrer` dependency in this scan. Its `location.ancestorOrigins` use around line 4573 builds the `parent` hostname list required by the Twitch embed API; that `parent` parameter is a provider requirement, not access to a parent-page DOM.
+
+**Classification:** no Blogger template/wrapper coupling remains in the standalone runtime structure, but the UFO prize lightbox still understands Blogger image URL conventions. The Blogger wrapper itself remains intentionally Blogger-specific and is outside this four-page runtime scan.
+
+#### Internal raw-GitHub URL scan — 2026-12-15
+
+Scanned the complete current contents of all four runtime documents for absolute `raw.githubusercontent.com` URLs and `github.com/.../raw/...` URLs:
+
+| File | Blob SHA reviewed | Matching references |
+|---|---|---:|
+| `pages/room.html` | `95cb5092142d586676925773afa53e979d58b891` | 0 |
+| `pages/music-player.html` | `5befe6720e7b967b0bad71f0c8c8bf2fe38b35a7` | 0 |
+| `pages/ufo-catcher.html` | `4f285661a80900964bc949acbcebe2cbc67f841f` | 0 |
+| `pages/dress-up.html` | `b3bd1404d7403e011938c71d7cd4c75d9c927903` | 0 |
+
+**Result:** no internal raw-GitHub URL references remain in the four current runtime pages. This does not mean the repository has no GitHub/CDN coupling: the Blogger wrapper intentionally fetches from jsDelivr, and three JSON loaders retain jsDelivr fallbacks. Those are tracked separately.
+
 #### Preliminary scan — 2026-12-13 (not a complete audit)
 
 A first source scan of the current room and three app pages found:
