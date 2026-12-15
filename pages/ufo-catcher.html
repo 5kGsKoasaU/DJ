@@ -1897,7 +1897,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     const url = new URL(localPath, document.baseURI).href;
     const response = await fetch(url, options);
     if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
-    await response.clone().json();
     return response;
   }
   let loadedPrizeRows = [];
