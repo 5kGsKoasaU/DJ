@@ -1984,7 +1984,6 @@
     const url = new URL(localPath, document.baseURI).href;
     const response = await fetch(url, options);
     if (!response.ok) throw new Error('Request failed (' + response.status + ') for ' + url);
-    await response.clone().json();
     return response;
   }
   // Shared helpers and DOM references.
