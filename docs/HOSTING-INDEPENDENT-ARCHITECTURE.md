@@ -152,6 +152,10 @@ Documentation commits:
 
 ### Phase 1 — Audit portability dependencies (in progress)
 
+**Implementation update — local JSON loading — 2026-12-15**
+
+The room, music player, and UFO catcher now request project JSON only through their document-relative/local paths. Their automatic jsDelivr `@main` retries were removed so a missing local file produces a visible request failure instead of silently loading the current public branch. The Blogger wrapper remains a separate hosted entry point; it was not changed. This is the first runtime change in the local-first pass. Browser verification of every JSON request is still required.
+
 Audit before changing runtime code. Inspect the room and all three mini-apps.
 
 - [x] Find every internal `https://raw.githubusercontent.com/...` and `github.com/.../raw/...` reference (current-source scan of all four `pages/` runtime documents found zero matches; reviewed blobs are listed below).
