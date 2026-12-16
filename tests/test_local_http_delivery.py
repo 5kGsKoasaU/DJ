@@ -74,6 +74,7 @@ class LocalHttpDeliveryTests(unittest.TestCase):
             with self.subTest(path=path), self.fetch(path) as response:
                 self.assertEqual(response.status, 200)
                 self.assertIn("text/html", response.headers.get("Content-Type", ""))
+                self.assertTrue(response.read(), f"Empty response body for /{path}")
 
     def test_all_repository_json_files_are_served_and_parse(self):
         paths = sorted((REPOSITORY_ROOT / "data").rglob("*.json"))
