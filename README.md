@@ -1,23 +1,32 @@
 # DJ
 
-A browser-based virtual room with connected mini-applications, media libraries, game features and generated data catalogues. The current version is Blogger-hosted; the project is being made hosting-independent so it can run as an ordinary static web app.
+DJ is a browser-based virtual room with three connected mini-apps: a music player, a wardrobe, and a UFO catcher.
+
+## Run locally
+
+From the repository root:
+
+```bash
+python -m http.server 8000
+```
+
+Open http://localhost:8000/. Use an HTTP server rather than opening the HTML files with `file://`.
+
+## Project structure
+
+- `index.html` — standard entry point; redirects to `pages/room.html`.
+- `pages/room.html` — standalone room and integration host.
+- `pages/music-player.html`, `pages/dress-up.html`, `pages/ufo-catcher.html` — the three standalone mini-apps.
+- `index-blogger.html` — legacy Blogger wrapper; not part of the current local-first work.
+- `data/` and `assets/` — catalogues, JSON data, and media used by the room and apps.
+- `scripts/` — data-generation and maintenance scripts.
+- `tests/` and `.github/workflows/` — automated repository checks.
 
 ## Documentation
 
-- [Repository Guide](docs/REPOSITORY-GUIDE.md) — complete repository map, file inventory, data/script/workflow roles and publishing model.
-- [Room Dependencies](docs/ROOM-DEPENDENCIES.md) — current room runtime, app integrations, lifecycle and shared-state contracts.
-- [Room Module Architecture](docs/ROOM-MODULE-ARCHITECTURE.md) — proposed future room-module boundaries and migration plan.
-- [Hosting-Independent Architecture](docs/HOSTING-INDEPENDENT-ARCHITECTURE.md) — staged plan for a portable static app, standalone room, dual-mode mini-apps, portable paths and user-data migration.
+- [Repository guide](docs/REPOSITORY-GUIDE.md) — concise map of source files, data, scripts, and workflows.
+- [Hosting-independent architecture](docs/HOSTING-INDEPENDENT-ARCHITECTURE.md) — current structure, decisions, and local verification status.
+- [Room dependencies](docs/ROOM-DEPENDENCIES.md) — room/app messaging, shared audio, and saved-state contracts.
+- [Smule metadata editing](data/playlists/SMULE-METADATA.md) — how to refresh the source playlist and maintain manual metadata.
 
-## Main source files
-
-- `pages/room.html` — standalone virtual-room application and host for the mini-apps.
-- `index.html` — root entry point that redirects to `pages/room.html`.
-- `index-blogger.html` — compact Blogger room-only wrapper based on `references/SWITCH1123-1817.html`; fetches the standalone room and mounts it in one iframe, with Blogger-specific mini-app loading.
-- `references/ROOM.html` — historical Blogger-compatible room source.
-- `references/MAIN.html` — Blogger theme/template source.
-- `pages/music-player.html` — music player.
-- `pages/dress-up.html` — wardrobe / outfit editor.
-- `pages/ufo-catcher.html` — UFO catcher arcade and prize scrapbook.
-
-The current Blogger version remains the fallback during the portability work. No single hosting provider is assumed as the permanent deployment target; GitHub Pages is not required.
+The room is still a single HTML application; the proposed JavaScript module split has not been implemented and is not a current prerequisite.
