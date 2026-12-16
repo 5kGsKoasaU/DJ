@@ -1,6 +1,6 @@
 # DJ
 
-DJ is a browser-based virtual room with three connected mini-apps: a music player, a wardrobe, and a UFO catcher.
+A browser-based virtual room with three mini-apps: music player, wardrobe, and UFO catcher.
 
 ## Run locally
 
@@ -10,23 +10,24 @@ From the repository root:
 python -m http.server 8000
 ```
 
-Open http://localhost:8000/. Use an HTTP server rather than opening the HTML files with `file://`.
+Open http://localhost:8000/. Use HTTP rather than `file://`.
 
-## Project structure
+## Main files
 
-- `index.html` — standard entry point; redirects to `pages/room.html`.
-- `pages/room.html` — standalone room and integration host.
-- `pages/music-player.html`, `pages/dress-up.html`, `pages/ufo-catcher.html` — the three standalone mini-apps.
-- `index-blogger.html` — legacy Blogger wrapper; not part of the current local-first work.
-- `data/` and `assets/` — catalogues, JSON data, and media used by the room and apps.
-- `scripts/` — data-generation and maintenance scripts.
-- `tests/` and `.github/workflows/` — automated repository checks.
+- `index.html` — local entry point.
+- `pages/room.html` — room and mini-app host.
+- `pages/music-player.html`, `pages/dress-up.html`, `pages/ufo-catcher.html` — standalone mini-apps.
+- `data/` and `assets/` — runtime data and media.
+- `scripts/` — catalogue generators.
+- `tests/` — automated checks.
+- `index-blogger.html` — parked legacy Blogger wrapper.
 
-## Documentation
+## Notes
 
-- [Repository guide](docs/REPOSITORY-GUIDE.md) — concise map of source files, data, scripts, and workflows.
-- [Hosting-independent architecture](docs/HOSTING-INDEPENDENT-ARCHITECTURE.md) — current structure, decisions, and local verification status.
-- [Room dependencies](docs/ROOM-DEPENDENCIES.md) — room/app messaging, shared audio, and saved-state contracts.
-- [Smule metadata editing](data/playlists/SMULE-METADATA.md) — how to refresh the source playlist and maintain manual metadata.
+- [Architecture and current decisions](docs/HOSTING-INDEPENDENT-ARCHITECTURE.md)
+- [Repository map and data generation](docs/REPOSITORY-GUIDE.md)
+- [Room/app runtime contracts](docs/ROOM-DEPENDENCIES.md)
+- [Smule catalogue editing](data/playlists/SMULE-METADATA.md)
+- [Historical room cleanup archive](references/archive/ROOM-cleanup-archive-2026-12-04.md)
 
-The room is still a single HTML application; the proposed JavaScript module split has not been implemented and is not a current prerequisite.
+The room remains a single HTML document. A JavaScript module split is not currently implemented or required.
