@@ -51,7 +51,7 @@ class LocalHttpDeliveryTests(unittest.TestCase):
         cls.server_thread.join(timeout=5)
 
     def fetch(self, path: str, method: str = "GET"):
-        request = Request(f"{self.base_url}/{quote(path, safe=\"/\")}", method=method)
+        request = Request(f"{self.base_url}/{quote(path, safe='/')}", method=method)
         try:
             return urlopen(request, timeout=10)
         except HTTPError as error:
