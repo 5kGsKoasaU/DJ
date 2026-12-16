@@ -1,7 +1,7 @@
 """Smoke-test the repository's static app delivery over local HTTP.
 
 Run with:
-    python -m unittest tests.test_local_http_delivery -v
+    python -m unittest discover -s tests -p test_local_http_delivery.py -v
 
 This verifies static HTTP delivery only. It does not replace browser-level testing
 of iframe handshakes, media playback, or interactive behaviour.
@@ -15,6 +15,7 @@ import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 
@@ -50,7 +51,7 @@ class LocalHttpDeliveryTests(unittest.TestCase):
         cls.server_thread.join(timeout=5)
 
     def fetch(self, path: str, method: str = "GET"):
-        request = Request(f"{self.base_url}/{path}", method=method)
+        request = Request(f"{self.base_url}/{quote(path, safe=\"/\")}", method=method)
         try:
             return urlopen(request, timeout=10)
         except HTTPError as error:
